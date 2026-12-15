@@ -266,8 +266,6 @@ def _rename_sections(category: str, sections: list[dict], html: str) -> list[dic
 
 def read_only_section(category: str, name: str) -> bool:
     text=name.lower()
-    if category == 'Property':
-        return 'testimonial' in text or 'review' in text
     if category in ('Solution', 'Solution Category'):
         return 'consultation' in text or 'why us' in text
     return False
@@ -541,7 +539,7 @@ def hydrate_property(html: str) -> str:
         else:(soup.find('main') or soup.body).append(section)
 
     # Original four approved reviews from WE property's reference source.
-    # Keep the source text fixed and never offer editable testimonial fields.
+    # Preserve approved default reviews; editors can maintain verified testimonial content.
     testimonials=soup.find(id='testimonials')
     if testimonials and not testimonials.select_one('.property-cms-reviews'):
         approved_reviews=(
