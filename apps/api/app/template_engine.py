@@ -18,7 +18,7 @@ SECTION_NAMES = {
     'process': 'Process', 'cta': 'Call to Action', 'banner': 'Banner',
 }
 HEADINGS = {'h1', 'h2', 'h3', 'h4', 'h5', 'h6'}
-TEXT_TAGS = HEADINGS | {'p', 'li', 'button', 'a', 'label', 'span', 'summary'}
+TEXT_TAGS = HEADINGS | {'p', 'li', 'button', 'a', 'label', 'span', 'summary', 'blockquote', 'small'}
 SKIP_CONTAINERS = {'script', 'style', 'noscript', 'nav', 'head'}
 SAFE_URL = re.compile(r'^(?:https?://|/(?!/)|#|data:image/(?:png|jpeg|webp|gif);base64,)', re.I)
 SAFE_LINK = re.compile(r'^(?:https?://|/(?!/)|#|mailto:|tel:)', re.I)
@@ -277,7 +277,7 @@ def extract(source: str, max_fields_per_section: int = 160):
             elif tag.name in TEXT_TAGS:
                 # Parent headings/paragraphs/buttons own their text even when styled
                 # spans or inline icons occur inside. Never double-count nested spans.
-                if tag.name == 'span' and tag.find_parent(list(TEXT_TAGS)):
+                if tag.name in ('span','small') and tag.find_parent(list(TEXT_TAGS)):
                     continue
                 if tag.name in {'p', 'label', 'li'} and tag.find_parent(['a', 'button']):
                     continue
@@ -301,7 +301,7 @@ def extract(source: str, max_fields_per_section: int = 160):
                     prefix = {
                         'h1':'H1 heading','h2':'H2 heading','h3':'H3 heading',
                         'h4':'H4 heading','h5':'H5 heading','h6':'H6 heading',
-                        'p':'Paragraph','li':'List item','span':'Text','label':'Label'
+                        'p':'Paragraph','li':'List item','span':'Text','label':'Label','blockquote':'Review quote','small':'Attribution'
                     }.get(tag.name, 'Text')
                     add_field(tag, 'textarea' if len(value) > 110 else 'text', 'text', value, prefix)
     from .repeaters import overlay_metadata
