@@ -18,6 +18,8 @@ GROUPS = (
     ('solutions', 'Solutions cards', '.office-grid', 'a'),
     ('other_solutions', 'Other solutions', '.other-pill-grid', 'a'),
     ('benefits', 'Benefit cards', '.benefit-list', 'article'),
+    ('testimonials', 'Testimonials', '.property-cms-reviews', 'article'),
+    ('testimonials', 'Testimonials', '.testimonial-grid', 'article'),
     ('faqs', 'FAQs', '.faq-list', 'details'),
     ('faqs', 'FAQ questions and answers', '.faq-list', 'article'),
     ('benefit_bullets', 'Benefit bullet points', '.benefit-row ul', 'li'),

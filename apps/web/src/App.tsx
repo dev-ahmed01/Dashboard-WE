@@ -1557,9 +1557,7 @@ export default function App(){
                    onClick={()=>setPropertySolutionsTab(type)}>{type}</button>)}
                </div>}
                {ordered.items.length===0&&<div className="editor-locked-section"><LockKeyhole size={17}/>
-                   {editor.template.category==='Property'&&/testimonials|reviews/i.test(section.name)
-                     ?'Testimonials are read-only to protect approved reviews.'
-                     :'This section is Static. Its original design stays in the preview.'}</div>}
+                   This section is Static. Its original design stays in the preview.</div>}
                {sectionItems.map((part,i)=>part.kind==='group'&&part.group
                  ?renderRepeaterGroup(part.group,section)
                  :part.block?editorBlockControl(part.block,i):null)}
@@ -1671,7 +1669,7 @@ export default function App(){
         <div className="category-expanded-sections we-template-sections">
           {mapping.sections.map((sec,i)=>{
             const fields=mapping.fields.filter(f=>f.section_id===sec.id)
-            const isReadOnly=(mapping.category==='Property'&&/testimonials|reviews/i.test(sec.name))||(['Solution','Solution Category'].includes(mapping.category)&&/consultation|why us/i.test(sec.name))
+            const isReadOnly=(['Solution','Solution Category'].includes(mapping.category)&&/consultation|why us/i.test(sec.name))
             const isStatic=isReadOnly||fields.every(f=>f.mode==='static')
             const isOpen=openMappingSection===sec.id
             return <section key={sec.id} className={'category-section-card '+(isOpen?'is-open':'')+(isStatic?' is-static':'')+(dragSection===sec.id?' we-section-dragging':'')+(dropSection?.id===sec.id&&dragSection!==sec.id?(dropSection.after?' we-section-drop-after':' we-section-drop-before'):'')}
