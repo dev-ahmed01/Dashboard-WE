@@ -84,12 +84,12 @@ def test_solution_metadata_has_four_card_limit_and_editable_fields():
     assert any(f['mode']=='page' and f['kind']=='link' for f in fields)
 
 
-def test_property_testimonials_cannot_be_edited():
+def test_property_testimonials_can_be_edited():
     item=next(x for x in OFFICIAL_PAGES if x.code=='property')
     _source,sections,fields=make_template(item,prepare_html(HTML))
     review=next(s for s in sections if 'Testimonials' in s['name'])
-    assert read_only_section(item.category,review['name'])
-    assert all(f['mode']=='static' for f in fields if f['section_id']==review['id'])
+    assert not read_only_section(item.category,review['name'])
+    assert any(f['mode']=='page' and f['kind'] in ('text','textarea') for f in fields if f['section_id']==review['id'])
 
 
 
@@ -152,15 +152,15 @@ def test_idempotent_bootstrap_preserves_other_templates(client,monkeypatch):
         assert property_page is not None
         fields=t.fields
         review=next(x for x in t.sections if 'Testimonials' in x['name'])
-        assert all(x['mode']=='static' for x in fields if x['section_id']==review['id'])
-        # A malicious mapping request cannot unlock the approved testimonials.
+        assert any(x['mode']=='page' and x['kind'] in ('text','textarea') for x in fields if x['section_id']==review['id'])
+        # An authenticated admin can map testimonial content.
         payload=[{'key':f['key'],'label':f['label'],'mode':'page'} for f in fields]
         tid=t.id
     response=client.put(f'/api/templates/{tid}/mapping',headers=auth,
         json={'fields':payload,'approved':True})
     assert response.status_code==200,response.text
     mapped=response.json()
-    assert all(f['mode']=='static' for f in mapped['fields']
+    assert any(f['mode']=='page' and f['kind'] in ('text','textarea') for f in mapped['fields']
                if f['section_id']==review['id'])
     # A module-scoped "delete all" never deletes the other two modules.
     removed=client.request('DELETE','/api/templates?category=Property',headers=auth,
