@@ -163,7 +163,11 @@ def trusted_master_scripts(kind: str) -> tuple[tuple[str, bool], ...]:
             continue
         if ".." in parsed.path.split("/"):
             continue
-        scripts.append((parsed.path, tag.has_attr("defer")))
+        # The WE build exports stable, no-cache aliases for each reviewed
+        # fingerprinted JS bundle. This remains valid after future site releases.
+        match = re.fullmatch(r"/assets/js/(.+)[.]([0-9a-f]{10})[.]js", parsed.path)
+        current = "/assets/js/current/" + match.group(1) + ".js" if match else parsed.path
+        scripts.append((current, tag.has_attr("defer")))
     return tuple(scripts)
 
 
