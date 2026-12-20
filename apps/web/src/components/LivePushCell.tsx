@@ -12,9 +12,14 @@ type Props={
 
 export default function LivePushCell({pageId,pageTitle,category,targets,selected,
   loading,canPush,onSelect,onPush}:Props){
-  const available=targets.filter(item=>item.enabled&&item.category===category)
+  // Newly created pages publish only to their own URL. Never expose another
+  // draft page as a destination, or offer unrelated static targets to it.
+  const personal=targets.filter(item=>item.key==='page:'+pageId)
+  const available=personal.length?personal.filter(item=>item.enabled):
+    targets.filter(item=>item.enabled&&item.category===category&&!item.key.startsWith('page:'))
   const current=available.find(item=>item.key===selected) || available[0]
-  const other=targets.filter(item=>!available.includes(item))
+  const other=personal.length?[]:
+    targets.filter(item=>!available.includes(item)&&!item.key.startsWith('page:'))
   const effective=current?.key||''
   return <div className="we-push-cell" data-page-id={pageId}>
     <div className="we-push-select-wrap">
