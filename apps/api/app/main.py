@@ -38,6 +38,7 @@ from .dynamic_pages import (NAV_GROUPS, approved_master, safe_dynamic_slug,
     dynamic_navigation, public_ready_html)
 from .official_templates import (OFFICIAL_PAGES, official_key, legacy_official_key,
     fetch_official, make_template, refine_existing, read_only_section)
+from .shared_modules import MODULE_PREFIX, bootstrap_shared_modules
 
 
 @asynccontextmanager
@@ -414,6 +415,11 @@ def bootstrap_official(db:Session=Depends(get_db),user:User=Depends(admin)):
             logger.exception('Official template seed unavailable for %s',item.code)
             db.rollback()
             result['unavailable'].append(item.title)
+    # Seed the three editable-everywhere global content modules (Form,
+    # Experience, Reviews) with their real current copy. Idempotent: never
+    # touches a key an admin has already saved a value for.
+    result['shared_modules_created']=bootstrap_shared_modules(db)
+    db.commit()
     return result
 
 
@@ -1144,6 +1150,23 @@ def read_live_publication(target: str, db: Session=Depends(get_db)):
         fail(503,'Live snapshot unavailable')
     if data.get('route') != info['path'] or data.get('target') != target:
         fail(503,'Live route snapshot mismatch')
+    return Response(content=json.dumps(data,separators=(',',':')),
+                    media_type='application/json',
+                    headers={'Cache-Control':'no-store, max-age=0',
+                             'X-Robots-Tag':'noindex, nofollow'})
+
+
+@app.get('/api/live-shared-modules')
+def read_live_shared_modules(db: Session=Depends(get_db)):
+    """Public read-only feed of the Form/Experience/Reviews global content.
+
+    Reflects whatever an admin has saved in Shared Content *right now* -- no
+    separate publish step, matching Ahmed's choice that these three modules
+    update the live public site immediately, the same way the mega-menu and
+    legal-policy patches already apply without a full site rebuild."""
+    rows=db.scalars(select(SharedContent).where(
+        SharedContent.key.like(f'{MODULE_PREFIX}%'))).all()
+    data={row.key:row.value for row in rows}
     return Response(content=json.dumps(data,separators=(',',':')),
                     media_type='application/json',
                     headers={'Cache-Control':'no-store, max-age=0',
