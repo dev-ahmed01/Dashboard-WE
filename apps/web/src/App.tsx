@@ -43,7 +43,7 @@ async function api<T>(path:string, options:RequestInit={}):Promise<T>{
   if(accessToken)headers.Authorization=`Bearer ${accessToken}`
   if(options.body && !(options.body instanceof FormData))headers['Content-Type']='application/json'
   const res=await fetch(path,{...options,headers})
-  if(!res.ok){let message=`Request failed (${res.status})`;try{const j=await res.json();message=typeof j.detail==='string'?j.detail:JSON.stringify(j.detail)}catch{}throw new Error(message)}
+  if(!res.ok){let message=`${options.method||'GET'} ${path} failed (${res.status})`;try{const j=await res.json();if(j.detail)message=typeof j.detail==='string'?j.detail:JSON.stringify(j.detail)}catch{}throw new Error(message)}
   return res.json()
 }
 async function html(path:string,payload?:unknown):Promise<string>{
