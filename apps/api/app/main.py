@@ -30,6 +30,7 @@ from .section_editor import edit_sections
 from .repeaters import overlay_metadata, PREFIX as REPEAT_PREFIX, VARIANT_PREFIX, MAX_ADDITIONS, VARIANTS, DESIGN_KEY, validate_design
 from .seo import metadata_html, safe_slug
 from .solution_mapping import solution_mapping, select_solution_office
+from .approved_sync import sync_current_officials
 from .official_templates import (OFFICIAL_PAGES, official_key, legacy_official_key,
     fetch_official, make_template, refine_existing, read_only_section)
 
@@ -303,6 +304,16 @@ def official_catalog(_:User=Depends(current_user)):
     """The three source pages and their modules, without importing anything."""
     return [{'code':x.code,'name':x.title,'category':x.category,'source_url':'https://workspacebyemlen.co.uk'+x.path}
             for x in OFFICIAL_PAGES]
+
+
+@app.post('/api/official/sync-current')
+def sync_current_official_library(db: Session=Depends(get_db), user: User=Depends(admin)):
+    """Apply the explicitly requested three-page CMS library replacement.
+
+    Only unpublished drafts are archived; historical content remains recoverable.
+    This is version-gated and therefore never repeats on subsequent logins.
+    """
+    return sync_current_officials(db, user)
 
 
 @app.post('/api/official/bootstrap')

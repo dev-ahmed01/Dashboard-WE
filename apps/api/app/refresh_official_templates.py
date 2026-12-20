@@ -19,7 +19,7 @@ from .storage import ObjectStore
 
 NAMES = {"property": "Property Page", "managed": "Category Page",
          "one-person": "Solution Page"}
-EXPECTED = {"property": 9, "managed": 7, "one-person": 10}
+EXPECTED = {"property": 11, "managed": 7, "one-person": 9}
 PREFIX = "templates/official-workspace-"
 
 def prepare(directory):

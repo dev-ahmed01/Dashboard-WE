@@ -1,7 +1,11 @@
 import {useEffect, useRef, useState} from 'react'
-import {GripVertical, ArrowUpRight, Check, ChevronRight, CircleHelp, Copy, LayoutTemplate, LockKeyhole, EyeOff, LogOut, Plus, Search, ShieldCheck, UploadCloud, X, Eye, Save, AlertTriangle, MoreHorizontal, Trash2, Undo2, Redo2, Type, Image, Square, Link2, Layers, MousePointer2, Move, RotateCw, ArrowUp, ArrowDown, Grid3X3, Download} from 'lucide-react'
+import {GripVertical, ArrowUpRight, Check, ChevronRight, CircleHelp, Copy, LockKeyhole, EyeOff, Plus, Search, ShieldCheck, UploadCloud, X, Eye, Save, AlertTriangle, MoreHorizontal, Trash2, Undo2, Redo2, Type, Image, Square, Link2, Layers, MousePointer2, Move, RotateCw, ArrowUp, ArrowDown, Grid3X3, Download} from 'lucide-react'
 import SeoSettings from './SeoSettings'
 import AddPageWorkspace from './AddPageWorkspace'
+import BrandLogo from './components/BrandLogo'
+import ModuleSidebar from './components/ModuleSidebar'
+import {MODULE_INFO, isModuleNav, moduleOfCategory} from './modules'
+import type {ModuleNav} from './modules'
 
 type Mode='static'|'global'|'page'
 type Field={key:string;section_id:string;label:string;kind:string;attr:string;default:string;mode:Mode;global_key:string|null;tag?:string;heading_tag?:string|null;marker?:string}
@@ -31,35 +35,6 @@ type SEO={seo_title:string;description:string;noindex:boolean;nofollow:boolean;n
 type Page={id:number;template_id:number;template_name?:string;template_category?:string;title:string;slug:string;values:Record<string,string>;seo:SEO;status:'draft'|'published';published_version:number;edit_version:number;updated_at:string;has_unpublished_changes:boolean;archived:boolean}
 type Nav='Category'|'Solution'|'Property'|'Templates'|'Saved Drafts'|'Published'|'Archived'|'Shared Content'|'SEO'|'Team Access'|'Media Library'
 type Tab='All Pages'|'Add Page'|'Edit Template'
-type ModuleNav='Category'|'Solution'|'Property'
-const MODULE_INFO:Record<ModuleNav,{category:string;subtitle:string;source:string;sections:string[]}>={
-  Category:{category:'Solution Category',
-    subtitle:'Manage the approved Managed Offices category design and its pages.',
-    source:'Managed Offices in South Bangalore',
-    sections:['Hero','Office Types','Other Solutions','Guided Discovery','Benefits','Why Us','FAQs']},
-  Solution:{category:'Solution',
-    subtitle:'Build solution pages from the One Person Office design, with editable options, benefits and FAQs.',
-    source:'One Person Office',
-    sections:['1A · Hero: image, heading, description, highlights, offer tag','1B · Values: heading and description',
-      '3 · Options: up to four cards, image, name, description, CTA','4 · Customisation',
-      '6 · Benefits: heading, description, bullets, image','7 · How to Get Started',
-      '8 · Locations','9 · FAQs: questions and answers']},
-  Property:{category:'Property',
-    subtitle:'Create property pages with galleries, amenity cards, solutions and a locked Testimonials section.',
-    source:'Workspace Property',
-    sections:['1A · Hero: heading, subheading, right description','2 · Photos: featured and gallery (4 minimum)',
-      '4 · Amenities','5 · Solutions: Private Office / Coworking / Meeting Rooms / Additional',
-      '6 · Location & Landmarks: map','7 · Testimonials: read-only','9 · FAQs: questions and answers']}
-}
-const MODULE_NAV:ModuleNav[]=['Category','Solution','Property']
-const isModuleNav=(nav:Nav):nav is ModuleNav=>MODULE_NAV.includes(nav as ModuleNav)
-const moduleOfCategory=(category:string):ModuleNav=>{
-  if(category==='Property')return 'Property'
-  if(category==='Solution'||category==='Sub-solution')return 'Solution'
-  return 'Category'
-}
-
-
 let accessToken=sessionStorage.getItem('emlen_access_token')||''
 async function api<T>(path:string, options:RequestInit={}):Promise<T>{
   const headers:Record<string,string>={...(options.headers as Record<string,string>||{})}
@@ -394,21 +369,17 @@ export default function App(){
     preloadOfficialTemplates()
   },[user?.role])
   async function preloadOfficialTemplates(){
-    // Silent, automatic, idempotent setup on the administrator's first login.
-    // All three templates are bundled inside the private API image; no upload,
-    // public-site fetch, or manual "preload" action is required.
+    // Explicit approved v3 release: archive obsolete drafts once, seed three
+    // current-site references, and keep all published snapshots recoverable.
     try {
-      const result=await api<{templates_created:number;pages_created:number;existing:number;unavailable:string[]}>(
-        '/api/official/bootstrap',{method:'POST'})
+      const sync=await api<{already_current:boolean;drafts_created:number;drafts_archived:number}>(
+        '/api/official/sync-current',{method:'POST'})
+      await api('/api/official/bootstrap',{method:'POST'})
       await refresh()
-      if(result.unavailable.length) {
-        setError('Approved page templates are unavailable. Contact the dashboard administrator.')
-      } else {
-        setError('')
+      if(!sync.already_current){
+        notify('Approved designs installed. Existing drafts are available in Archived Drafts.')
       }
-    }catch(err){
-      showError(err)
-    }
+    }catch(err){showError(err)}
   }
   useEffect(()=>{if(!user)return;setMessage('');if(nav==='Shared Content'){api<Record<string,string>>('/api/shared').then(setShared).catch(showError);api<typeof sharedUsage>('/api/shared/usage').then(setSharedUsage).catch(showError)};if(nav==='SEO')api<typeof redirects>('/api/redirects').then(setRedirects).catch(showError);if(nav==='Team Access'&&user.role==='admin')api<typeof team>('/api/users').then(setTeam).catch(showError);if(nav==='Media Library')api<typeof media>('/api/media').then(setMedia).catch(showError);if(nav==='SEO')api<typeof seoStatus>('/api/seo/status').then(setSeoStatus).catch(showError);if(nav==='Archived')api<Page[]>('/api/pages?include_archived=true').then(ps=>setArchivedPages(ps.filter(p=>p.archived))).catch(showError)},[nav,user])
   function showError(e:unknown){setError(e instanceof Error?e.message:String(e));setMessage('')}
@@ -1436,7 +1407,7 @@ export default function App(){
     <div className="login-bg">
       <div className="login-card">
         <div className="login-brand">
-          <div className="logo dark"><span className="logo-dot"/>workspace<span className="by-emlen">BY EMLEN</span></div>
+          <BrandLogo variant="dark"/>
         </div>
 
         <div className="login-intro">
@@ -1491,12 +1462,7 @@ export default function App(){
     </div>
   )
 
-  return <div className="shell category-shell"><aside className="sidebar category-sidebar"><div className="brand"><span className="brand-mark"/> <div><strong>workspace</strong><small>BY EMLEN</small></div></div><div className="navigation">
-    {MODULE_NAV.map((module,index)=><button key={module} className={'nav-item '+(nav===module?'active':'')} type="button"
-      onClick={()=>navigate(module)} aria-current={nav===module?'page':undefined}>
-      {index===0?<LayoutTemplate size={19}/>:index===1?<Layers size={19}/>:<Grid3X3 size={19}/>}
-      {module}<ChevronRight className="right-chevron" size={16}/></button>)}
-  </div><button className="logout" onClick={logout}><LogOut size={17}/> Sign out</button></aside>
+  return <div className="shell category-shell"><ModuleSidebar active={nav} onNavigate={navigate} onSignOut={logout}/>
   <main className="main"><div className="topbar"><div className="breadcrumb">Workspace <ChevronRight size={14}/> <span>{editor?'Page Editor':nav}</span></div><div className="topbar-right"><button className="password-link" onClick={()=>setShowPassword(true)}>Change password</button><span className="role">{user.role}</span><div className="avatar">{user.email[0].toUpperCase()}</div></div></div>
   <div className="content">{error&&<div className="alert error"><CircleHelp size={16}/>{error}<button onClick={()=>setError('')}><X size={16}/></button></div>}{message&&<div className="alert success"><Check size={16}/>{message}<button onClick={()=>setMessage('')}><X size={16}/></button></div>}
 

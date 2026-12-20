@@ -6,7 +6,7 @@
 /* 1. Hero */
 .hero-section{position:relative;padding:132px 0 40px;background:radial-gradient(ellipse 60% 55% at 0 23%,rgba(255,185,0,.06),transparent 75%),radial-gradient(ellipse 48% 70% at 100% 35%,rgba(237,32,36,.07),transparent 72%),#fffaf7}.hero{position:relative;height:735px;max-width:1440px;margin:auto}.hero-photo{position:absolute;right:0;top:18px;width:66%;height:682px;border-radius:44px;overflow:hidden;background:#e4d9cd;box-shadow:0 16px 28px rgba(47,35,29,.07)}.hero-photo img{width:100%;height:100%;object-fit:cover;object-position:center center}.hero-panel{position:absolute;z-index:2;left:0;top:116px;width:59%;min-height:510px;border-radius:47px;padding:68px 52px 60px;background:linear-gradient(135deg,rgba(255,255,255,.96),rgba(255,255,255,.79) 65%,rgba(255,251,248,.83));border:1px solid rgba(255,255,255,.96);backdrop-filter:blur(18px) saturate(1.12);box-shadow:0 15px 48px rgba(56,42,37,.07),inset 0 1px 1px #fff}.hero h1{font:800 clamp(48px,5.45vw,82px)/1.06 var(--head);letter-spacing:-.06em;margin:0 0 26px;white-space:nowrap}.hero-intro{font-size:clamp(16px,1.65vw,22px);line-height:1.6;max-width:695px;color:#52525c;font-weight:500;margin-bottom:31px}.highlights{display:flex;flex-wrap:wrap;gap:13px 20px;align-items:center;margin:0 0 38px;padding:0;list-style:none;font-size:13px;font-weight:600}.highlights li{display:flex;align-items:center;gap:8px;white-space:nowrap}.highlights li:before{content:'';width:18px;height:18px;border-radius:50%;background:var(--red) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/11px no-repeat;flex:none}.highlights li+li{border-left:1px solid #ddd3d2;padding-left:19px}.hero .btn-red{padding:19px 31px;font-size:16px;border-radius:20px}.hero-ticket{position:absolute;z-index:4;bottom:39px;left:39%;width:min(445px,38%);transform:rotate(-3deg);background:linear-gradient(125deg,rgba(255,244,199,.98),#ffcf4f 95%);border:2px solid #fff7d6;border-radius:30px;box-shadow:0 14px 33px rgba(92,64,17,.19),inset 0 1px 1px white;padding:24px 32px}.hero-ticket:after{content:"";position:absolute;right:-10px;top:42%;width:23px;height:34px;border-radius:18px 0 0 18px;background:#fffaf7}.ticket-kicker{display:inline-flex;align-items:center;padding:7px 13px;border-radius:999px;background:var(--yellow);font-size:11px;font-weight:700;margin-bottom:9px;letter-spacing:.02em}.ticket-title{font:800 clamp(19px,2vw,30px)/1.14 var(--head);letter-spacing:-.045em}.ticket-small{font-size:12px;color:#494138;margin-top:6px}
 /* 2. Values */
-.values-section{padding:100px 0 104px;background:#fff}.small-accent{height:4px;width:60px;background:var(--red);border-radius:2px;margin-bottom:24px}.values-section h2{margin-bottom:44px}.values-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}.value-card{border-radius:27px;padding:28px 26px;min-height:285px;border:2px solid #fff;outline:1px solid rgba(251,198,40,.30);background:radial-gradient(circle at 100% 0%,rgba(255,255,255,.72),transparent 35%),linear-gradient(125deg,#fff9dc,#ffda68);box-shadow:0 16px 30px rgba(90,66,23,.08),inset 0 0 0 2px rgba(255,255,255,.55);position:relative;overflow:hidden}.value-card:before{content:"";position:absolute;top:-75px;right:-30px;width:180px;height:180px;border:1px solid rgba(255,255,255,.72);border-radius:50%}.value-card h3{font-size:clamp(20px,1.9vw,27px);line-height:1.17;letter-spacing:-.045em;margin-bottom:18px;position:relative}.value-card p{font-size:13px;line-height:1.7;color:#4d4336;position:relative;margin:0}
+.values-section{padding:100px 0 104px;background:linear-gradient(180deg,#fffaf7 0,#fff 170px,#fff 100%)}.small-accent{height:4px;width:60px;background:var(--red);border-radius:2px;margin-bottom:24px}.values-section h2{margin-bottom:44px}.values-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}.value-card{border-radius:27px;padding:28px 26px;min-height:285px;border:2px solid #fff;outline:1px solid rgba(251,198,40,.30);background:radial-gradient(circle at 100% 0%,rgba(255,255,255,.72),transparent 35%),linear-gradient(125deg,#fff9dc,#ffda68);box-shadow:0 16px 30px rgba(90,66,23,.08),inset 0 0 0 2px rgba(255,255,255,.55);position:relative;overflow:hidden}.value-card:before{content:"";position:absolute;top:-75px;right:-30px;width:180px;height:180px;border:1px solid rgba(255,255,255,.72);border-radius:50%}.value-card h3{font-size:clamp(20px,1.9vw,27px);line-height:1.17;letter-spacing:-.045em;margin-bottom:18px;position:relative}.value-card p{font-size:13px;line-height:1.7;color:#4d4336;position:relative;margin:0}
 /* 3. Options editorial mosaic */
 .options-section{padding:94px 0 100px;background:radial-gradient(ellipse at 100% 3%,rgba(237,32,36,.055),transparent 38%),#fff}.options-section h2{margin-bottom:36px}.mosaic{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:270px 270px;gap:17px}.office-option{position:relative;overflow:hidden;border-radius:29px;box-shadow:0 12px 29px rgba(24,19,19,.11);isolation:isolate;min-height:0;background:#ddd}.office-option img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .45s ease}.office-option:hover img{transform:scale(1.035)}.office-option::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(0deg,rgba(0,0,0,.3),transparent);z-index:0}.office-option .option-label{position:absolute;z-index:1;bottom:17px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:17px 18px;background:rgba(255,255,255,.85);backdrop-filter:blur(17px);border:1px solid rgba(255,255,255,.84);border-radius:19px;box-shadow:0 6px 19px rgba(25,20,20,.12)}.option-label h3{font-size:clamp(19px,1.72vw,26px);line-height:1.1;margin:0}.option-link{border-radius:99px;color:#fff;background:var(--red);font-size:12px;font-weight:700;padding:10px 14px;white-space:nowrap;border:0}.option-link:hover{background:#c9151a}.office-one{grid-row:span 2}.office-right-grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:270px 270px;gap:17px;min-height:0}.office-two{grid-column:1/-1}.office-small .option-label{padding:14px}.office-small .option-label h3{font-size:21px}.office-small .option-link{font-size:11px;padding:9px 11px}.option-label h3{max-width:75%}
 /* 5. lead magnet */
@@ -337,7 +337,7 @@ h2 { font-size:clamp(33px,3.04vw,43px); line-height:1.13; font-weight:760; margi
 .eyebrow { font-size:11.5px; font-weight:700; letter-spacing:.135em; }
 .btn { min-height:44px; display:inline-flex; align-items:center; justify-content:center; gap:12px; font-weight:650; letter-spacing:-.01em; transition:transform .2s ease,background .2s ease,box-shadow .2s ease; }
 .btn:hover, .submit-btn:hover { transform:translateY(-2px); }
-.btn-red,.submit-btn { background:#ed2024; box-shadow:0 10px 22px rgba(237,32,36,.15); }
+.btn-red,.submit-btn { background:#ED2024; box-shadow:0 10px 22px rgba(237,32,36,.15); }
 .btn:focus-visible, .option-link:focus-visible, .location-card:focus-visible, .faq-toggle:focus-visible, .card-trigger:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline:3px solid rgba(237,32,36,.58); outline-offset:3px; }
 
 /* Navigation: transparent single capsule with actual backdrop diffusion */
@@ -1664,10 +1664,7 @@ h2 { font-size:clamp(29px,2.65vw,38px); line-height:1.16; letter-spacing:-.038em
 #consultation.lm-section{position:relative;padding:var(--sp-6) 0 var(--sp-8);
  background:radial-gradient(ellipse 36% 70% at 12% 50%,rgba(255,185,0,.14),transparent 70%),radial-gradient(ellipse 36% 70% at 90% 45%,rgba(237,32,36,.12),transparent 70%),#fffaf7}
 #consultation .lm-banner{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:var(--sp-6);align-items:center;
- padding:var(--sp-6) var(--sp-8);border-radius:36px;
- background:linear-gradient(135deg,rgba(255,255,255,.86),rgba(255,247,240,.62) 60%,rgba(255,255,255,.8));
- border:1px solid #fff;-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);
- box-shadow:0 34px 70px rgba(90,40,20,.12),0 6px 18px rgba(90,40,20,.06),inset 0 1px 0 #fff}
+ padding:0;border-radius:0;background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 #consultation .lm-eyebrow{display:block;font:700 11px/1.5 var(--body);letter-spacing:.16em;color:var(--red)}
 #consultation .lm-copy h2{margin:var(--sp-1) 0 var(--sp-2);font:800 clamp(34px,3.8vw,56px)/1.04 var(--head);letter-spacing:-.055em;color:var(--ink);max-width:12em;text-wrap:balance}
 #consultation .lm-note{margin:0 0 var(--sp-2);max-width:31em;font:400 15px/1.7 var(--body);color:#5d5759;text-wrap:pretty}
@@ -1685,7 +1682,7 @@ h2 { font-size:clamp(29px,2.65vw,38px); line-height:1.16; letter-spacing:-.038em
 /* offer: perforated yellow ticket, layered over a red one, breaking out of the banner */
 #consultation .lm-offer{position:relative;justify-self:center;width:min(100%,470px);margin:calc(var(--sp-4)*-1) 0;filter:drop-shadow(0 26px 34px rgba(120,60,0,.28));transform:rotate(-2.4deg);transition:transform .55s cubic-bezier(.2,.8,.2,1)}
 #consultation .lm-offer::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:26px;transform:rotate(6deg) translate(16px,10px);
- background:linear-gradient(150deg,#ed2024,#a50f15);opacity:.95;
+ background:linear-gradient(150deg,#ED2024,#a50f15);opacity:.95;
  -webkit-mask:radial-gradient(circle 14px at 0 calc(100% - 72px),#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 14px at 100% calc(100% - 72px),#0000 97%,#000) right/51% 100% no-repeat;
  mask:radial-gradient(circle 14px at 0 calc(100% - 72px),#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 14px at 100% calc(100% - 72px),#0000 97%,#000) right/51% 100% no-repeat}
 #consultation .lm-banner:hover .lm-offer{transform:rotate(-0.6deg) translateY(-6px)}
@@ -1702,12 +1699,12 @@ h2 { font-size:clamp(29px,2.65vw,38px); line-height:1.16; letter-spacing:-.038em
 #consultation .lm-offer-after{font:700 15px/1.3 var(--body);color:var(--ink);letter-spacing:.01em}
 
 @media(max-width:1000px){
- #consultation .lm-banner{grid-template-columns:minmax(0,1fr);gap:var(--sp-4);padding:var(--sp-5,40px) var(--sp-4);border-radius:30px}
+ #consultation .lm-banner{grid-template-columns:minmax(0,1fr);gap:var(--sp-4);padding:0;border-radius:0}
  #consultation .lm-offer{justify-self:start;transform:rotate(-1.6deg)}
 }
 @media(max-width:600px){
  #consultation.lm-section{padding:var(--sp-4) 0 var(--sp-6)}
- #consultation .lm-banner{padding:var(--sp-4) 20px;border-radius:26px}
+ #consultation .lm-banner{padding:0;border-radius:0}
  #consultation .lm-note{font-size:14.5px}
  #consultation .lm-cta{display:flex;justify-content:space-between;width:100%;padding:0 22px}
  #consultation .lm-offer{justify-self:stretch;width:100%}
@@ -1723,7 +1720,7 @@ h2 { font-size:clamp(29px,2.65vw,38px); line-height:1.16; letter-spacing:-.038em
 @media(prefers-reduced-motion:reduce){#consultation .lm-cta::after{animation:none}}
 
 /* ===== Section 6: benefits, pinned stack of long rectangular cards ===== */
-#benefits.bn-section{position:relative;background:radial-gradient(ellipse 46% 50% at 6% 30%,rgba(237,32,36,.07),transparent 72%),radial-gradient(ellipse 40% 50% at 96% 78%,rgba(255,185,0,.12),transparent 72%),#fffaf7}
+#benefits.bn-section{position:relative;background:radial-gradient(ellipse 46% 50% at 6% 30%,rgba(237,32,36,.07),transparent 72%),radial-gradient(ellipse 40% 50% at 96% 78%,rgba(255,185,0,.12),transparent 72%),linear-gradient(180deg,#fff 0,#fffaf7 220px,#fffaf7 100%)}
 #benefits .bn-inner{width:min(1280px,calc(100% - 48px));margin:0 auto;padding:var(--sp-8) 0;display:flex;flex-direction:column;gap:var(--sp-4)}
 #benefits .eyebrow{display:flex;align-items:center;gap:12px;margin-bottom:var(--sp-1);font:700 11px/1.5 var(--body);letter-spacing:.16em;color:var(--red)}
 #benefits .eyebrow::before{content:'';width:40px;height:4px;border-radius:99px;background:var(--red)}
@@ -1813,6 +1810,41 @@ h2 { font-size:clamp(29px,2.65vw,38px); line-height:1.16; letter-spacing:-.038em
 @media(max-height:720px){#benefits.bn-live .bn-text{font-size:14px;margin-bottom:12px}#benefits.bn-live .bn-points{font-size:13px;gap:8px 24px}}
 @media(max-width:700px){#benefits .bn-text{font-size:15px}#benefits .bn-points{font-size:14px;gap:10px}}
 
+
+/* ===== v25: Benefits, rebuilt again. proper two-pane cards (text + photo, not overlaid), bigger glass-morphism numerals ===== */
+#benefits .bn-head{display:flex;flex-direction:column;gap:0}
+#benefits .bn-head h2.bn-heading{display:block}
+#benefits .bn-head h2 .bn-heading-line{display:block;color:var(--ink)}
+#benefits .bn-head h2 .bn-heading-line--accent{color:var(--red)}
+#benefits .bn-rows{display:flex;flex-direction:column;gap:clamp(44px,6vw,76px);margin:clamp(36px,5vw,56px) 0 0;padding:0;list-style:none}
+#benefits .bn-row{position:relative;display:flex;align-items:stretch;gap:clamp(22px,3vw,40px);margin:0}
+#benefits .bn-row[data-side="right"]{flex-direction:row-reverse}
+#benefits .bn-row::before{content:'';position:absolute;top:2%;bottom:2%;width:clamp(240px,38%,480px);border-radius:999px;filter:blur(50px);opacity:.9;pointer-events:none;z-index:-1}
+#benefits .bn-row[data-side="left"]::before{left:clamp(-24px,-4%,-8px)}
+#benefits .bn-row[data-side="right"]::before{right:clamp(-24px,-4%,-8px)}
+#benefits .bn-row[data-accent="red"]::before{background:radial-gradient(ellipse at center,rgba(237,32,36,.22) 0%,rgba(237,32,36,.09) 45%,transparent 75%)}
+#benefits .bn-row[data-accent="yellow"]::before{background:radial-gradient(ellipse at center,rgba(255,185,0,.26) 0%,rgba(255,185,0,.1) 45%,transparent 75%)}
+#benefits .bn-row-num{position:relative;z-index:1;flex:0 0 clamp(128px,13vw,196px);display:flex;align-items:center;justify-content:center}
+#benefits .bn-row-num::after{content:'';position:absolute;inset:6%;border-radius:50%;backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);-webkit-mask-image:radial-gradient(circle at center,#000 50%,transparent 100%);mask-image:radial-gradient(circle at center,#000 50%,transparent 100%);z-index:-1;pointer-events:none}
+#benefits .bn-row-num span{position:relative;font:800 clamp(100px,10.5vw,188px)/1 var(--head);letter-spacing:-.03em;background:linear-gradient(165deg,rgba(22,22,22,.82) 0%,rgba(22,22,22,.28) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;user-select:none}
+#benefits .bn-row-text{flex:1 1 300px;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:14px}
+#benefits .bn-row-heading{margin:0;font:800 clamp(22px,2.15vw,30px)/1.16 var(--head);letter-spacing:-.03em;color:var(--ink);text-wrap:balance}
+#benefits .bn-row-desc{margin:0;max-width:50ch;font:400 clamp(14.5px,1.1vw,16px)/1.68 var(--body);color:#5d5759}
+#benefits .bn-row-points{display:flex;flex-direction:column;gap:10px;margin:2px 0 0;padding:0;list-style:none;font:600 13.5px/1.4 var(--body);color:var(--ink)}
+#benefits .bn-row-points li{display:flex;align-items:flex-start;gap:10px}
+#benefits .bn-row-points li::before{content:'';flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;background:var(--red) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/11px no-repeat}
+#benefits .bn-row-photo{flex:0 0 clamp(280px,33vw,420px);min-width:0;margin:0;border-radius:24px;overflow:hidden;aspect-ratio:4/3;box-shadow:0 26px 56px -22px rgba(70,38,22,.26);background:#e8ded6}
+#benefits .bn-row-photo img{width:100%;height:100%;object-fit:cover;display:block}
+@media(max-width:760px){
+ #benefits .bn-row,#benefits .bn-row[data-side="right"]{flex-direction:column;align-items:stretch;gap:16px}
+ #benefits .bn-row-num{order:1;flex:0 0 auto;width:92px;height:92px;align-self:flex-start}
+ #benefits .bn-row-num span{font-size:50px}
+ #benefits .bn-row::before{top:0;bottom:auto;left:50%!important;right:auto!important;width:150px;height:150px;transform:translateX(-50%)}
+ #benefits .bn-row-photo{order:2;flex:0 0 auto;width:100%;aspect-ratio:4/3}
+ #benefits .bn-row-text{order:3}
+ #benefits .bn-rows{gap:36px}
+}
+
 /* ===== Section 7: how to get started. Steps rise like a staircase to the call button; the office is drawn along the floor ===== */
 #how-it-works.steps-section{position:relative;min-height:100vh;display:flex;flex-direction:column;padding:0;overflow:hidden;
  background:radial-gradient(ellipse 46% 50% at 6% 25%,rgba(237,32,36,.08),transparent 72%),radial-gradient(ellipse 40% 50% at 96% 70%,rgba(255,185,0,.14),transparent 72%),#fffaf7}
@@ -1830,11 +1862,12 @@ h2 { font-size:clamp(29px,2.65vw,38px); line-height:1.16; letter-spacing:-.038em
 #how-it-works.hs-js.hs-done .hs-cta{opacity:1;transform:none;transition:opacity .7s ease .15s,transform .9s cubic-bezier(.2,1,.3,1) .15s}
 /* staircase of step cards */
 #how-it-works .hs{width:100%;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--gapw);align-items:start}
-#how-it-works .hs-step{--ac:#ed2024;position:relative}
+#how-it-works .hs-step{--ac:#ED2024;position:relative}
 #how-it-works .hs-step:nth-child(1){margin-top:calc(var(--rise)*2)}
 #how-it-works .hs-step:nth-child(2){--ac:#ffb900;margin-top:var(--rise)}
 #how-it-works .hs-card{position:relative;min-height:clamp(150px,13vw,176px);padding:30px 28px 24px;border-radius:22px;background:#fff;border:1px solid #f0e6e0;box-shadow:0 18px 38px rgba(70,38,22,.1),0 2px 6px rgba(70,38,22,.05)}
-#how-it-works .hs-card::before{content:'';position:absolute;left:28px;top:0;width:48px;height:6px;border-radius:0 0 6px 6px;background:var(--ac)}
+#how-it-works .hs-card::before{content:'';position:absolute;right:28px;top:0;width:48px;height:6px;border-radius:0 0 6px 6px;background:var(--ac)}
+#how-it-works .hs-step-num{position:absolute;top:-17px;left:24px;z-index:2;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:var(--ac);color:#fff;font:800 15px/1 var(--head);letter-spacing:-.02em;box-shadow:0 10px 22px -6px rgba(0,0,0,.35),0 0 0 4px #fffaf7}
 #how-it-works .hs-card h3{margin:0 0 8px;font:800 clamp(20px,1.7vw,25px)/1.12 var(--head);letter-spacing:-.045em;color:var(--ink)}
 #how-it-works .hs-card p{margin:0;font:400 clamp(14px,1.05vw,15.5px)/1.6 var(--body);color:#4d4647;text-wrap:pretty}
 /* path: steps linking up the stairs, then up to the call button */
@@ -1851,10 +1884,10 @@ h2 { font-size:clamp(29px,2.65vw,38px); line-height:1.16; letter-spacing:-.038em
 #how-it-works .hs-draw{fill:none;stroke:#161616;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 #how-it-works .hs-draw.hs-g{stroke:#e0d3cc;stroke-width:1.5}
 #how-it-works .hs-ground{fill:none;stroke:#161616;stroke-width:3.4;stroke-linecap:round}
-#how-it-works .hs-tip{fill:#ed2024;stroke:rgba(237,32,36,.28);stroke-width:12}
+#how-it-works .hs-tip{fill:#ED2024;stroke:rgba(237,32,36,.28);stroke-width:12}
 #how-it-works .hs-glow{opacity:0;transition:opacity 1.2s ease}
 #how-it-works.hs-done .hs-glow{opacity:.9}
-@media(max-width:1000px){#how-it-works .hs-inner{--gapw:20px;--rise:32px}#how-it-works .hs-card{padding:26px 20px 20px}#how-it-works .hs-card::before{left:20px}}
+@media(max-width:1000px){#how-it-works .hs-inner{--gapw:20px;--rise:32px}#how-it-works .hs-card{padding:26px 20px 20px}#how-it-works .hs-card::before{right:20px}}
 @media(max-width:800px){
  #how-it-works.steps-section{min-height:0}
  #how-it-works .hs-inner{width:calc(100% - 32px);padding:var(--sp-6) 0 var(--sp-3);--rise:0px}
@@ -2030,13 +2063,14 @@ html body section#values.values-section{padding-top:56px !important;padding-bott
 html body section#options.options-section{padding-top:56px !important;padding-bottom:56px !important}
 html body section#customise.cz-section{padding-top:56px !important;padding-bottom:56px !important}
 html body section#consultation.lm-section{padding-top:56px !important;padding-bottom:56px !important}
+html body section#benefits.bn-section{padding-top:56px !important;padding-bottom:56px !important}
 html body section#locations.locations-section{padding-top:56px !important;padding-bottom:56px !important}
 html body section#why-us.why-section{padding-top:56px !important;padding-bottom:56px !important}
 html body section#faqs.faq-section{padding-top:56px !important;padding-bottom:64px !important}
 html body #how-it-works .hs-inner{padding-top:56px !important}
 @media(max-width:900px){
   html body section#values.values-section,html body section#options.options-section,html body section#customise.cz-section,
-  html body section#consultation.lm-section,html body section#locations.locations-section,html body section#why-us.why-section,
+  html body section#consultation.lm-section,html body section#benefits.bn-section,html body section#locations.locations-section,html body section#why-us.why-section,
   html body section#faqs.faq-section{padding-top:44px !important;padding-bottom:44px !important}
   html body #how-it-works .hs-inner{padding-top:44px !important}
 }
@@ -2049,10 +2083,2244 @@ html body #how-it-works .hs-inner{padding-top:56px !important}
   html body #home .hero{width:calc(100% - 34px) !important}
   html body #how-it-works .hs-inner{width:calc(100% - 34px) !important}
 }
-/* 3. Locations -> Why us: soften the cream-to-white step */
+/* 3. How-it-works -> Locations -> Why us: Locations was flat white between two cream sections, so both its edges snapped. Fade it cream-white-cream to match both neighbours */
+html body section#locations.locations-section{background:linear-gradient(180deg,#fffaf7 0,#fff 150px,#fff calc(100% - 150px),#fffaf7 100%) !important}
 html body section#why-us.why-section{background:linear-gradient(180deg,#fffaf7 0,#fff 160px) !important}
+/* 5. Customise -> Benefits: Benefits had no background of its own (fully transparent), so it cut straight from Customise's cream to the page's flat white with nothing to carry the eye across. Continue Customise's cream in and fade it out. */
+html body section#benefits.bn-section{background:linear-gradient(180deg,#fffaf7 0,#fff 170px,#fff 100%) !important}
 /* 4. Touch targets in the footer (mobile) */
 @media(max-width:700px){
   html body .footer-links{display:flex;flex-wrap:wrap;gap:0 6px}
   html body .footer-links a{display:inline-flex;align-items:center;min-height:44px;padding:0 8px}
 }
+
+/* One-Person Office illustration refinement */
+/* One-Person Office: fade only the Section 7 architectural drawing.
+ * Previous explicit opacity: 0.30; requested: exactly half -> 0.15.
+ * Keep the SVG paths, reveal timeline, floor, and existing fade mask. */
+html body #how-it-works .hs-stage {
+  opacity:.15!important;
+}
+
+/* Approved One-Person Office sections */
+
+/* Source: Emlen_Cards_Source_Matched(1).html. Scoped to the One Person Office values section. */
+html body section#values.values-section{background:#fffaf6!important;padding-top:clamp(40px,6vh,72px)!important;padding-bottom:clamp(48px,7vh,84px)!important}
+html body #values>.container{width:min(1460px, calc(100% - 76px))}
+html body #values .values-grid.we-hl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+#weHl .we-hl__card{--heading:'Bricolage Grotesque',Arial,sans-serif;--fg:#161616;--fg2:#5d5653;--art:#161616;--art-accent:#ED2024;--panel:#f8ede5;position:relative;display:flex;flex-direction:column;gap:clamp(18px,3vh,26px);padding:12px 12px clamp(24px,3.6vh,32px);border-radius:30px;overflow:hidden;isolation:isolate;color:var(--fg);background:linear-gradient(150deg,rgba(255,255,255,.94),rgba(255,255,255,.66));border:1px solid rgba(255,255,255,.95);box-shadow:0 22px 54px rgba(56,37,28,.08),inset 0 1px #fff;transition:transform .55s cubic-bezier(.22,1,.36,1),box-shadow .55s ease}
+#weHl .we-hl__card::before{content:"";position:absolute;z-index:-1;left:var(--mx,50%);top:var(--my,100%);width:300%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 50%,#ED2024 0%,#ED2024 55%,#d11a1e 100%);transform:translate(-50%,-50%) scale(0);transition:transform .8s cubic-bezier(.65,0,.25,1),left .8s cubic-bezier(.65,0,.25,1),top .8s cubic-bezier(.65,0,.25,1);pointer-events:none}
+#weHl .we-hl__art{position:relative;display:grid;place-items:center;height:clamp(150px,22vh,196px);padding:14px 18px;border-radius:20px;color:var(--art);background:radial-gradient(rgba(22,22,22,.09) 1px,transparent 1.4px) 0 0/16px 16px,var(--panel);transition:background-color .25s ease .3s,color .25s ease .3s;--shape:#fff;--shape-o:.85}
+#weHl .we-hl__art svg{display:block;width:100%;height:100%;overflow:visible}
+#weHl .we-hl__txt{padding:0 14px}
+#weHl .we-hl__txt h3{margin:0 0 12px;font:800 clamp(22px,1.75vw,27px)/1.1 var(--heading,'Bricolage Grotesque',Arial,sans-serif);letter-spacing:-.045em;color:var(--fg);transition:color .25s ease .36s}
+#weHl .we-hl__txt p{margin:0;font:400 15.5px/1.62 var(--body,'Poppins',Arial,sans-serif);color:var(--fg2);transition:color .25s ease .36s}
+#weHl .we-hl__art svg *{transition:stroke .25s ease .3s,fill .25s ease .3s}
+.we-motion #weHl .we-hl__card{opacity:0;transform:translateY(34px)}
+.we-motion #weHl.is-in .we-hl__card{opacity:1;transform:none;transition:opacity .8s ease calc(var(--i)*110ms),transform 1s cubic-bezier(.22,1,.36,1) calc(var(--i)*110ms)}
+.we-motion #weHl.is-in.is-done .we-hl__card{transition:transform .55s cubic-bezier(.22,1,.36,1),box-shadow .55s ease}
+@media (hover:hover) and (pointer:fine){#weHl .we-hl__card:hover,.we-motion #weHl.is-in.is-done .we-hl__card:hover{transform:translateY(-6px);box-shadow:0 30px 64px rgba(237,32,36,.24),inset 0 1px rgba(255,255,255,.3)}#weHl .we-hl__card:hover::before{transform:translate(-50%,-50%) scale(1)}#weHl .we-hl__card:hover .we-hl__txt h3{color:#fff}#weHl .we-hl__card:hover .we-hl__txt p{color:rgba(255,255,255,.92)}#weHl .we-hl__card:hover .we-hl__art{color:#fff;--art-accent:#FFB900;--shape:#fff;--shape-o:.18;background-color:rgba(255,255,255,.14);background-image:radial-gradient(rgba(255,255,255,.22) 1px,transparent 1.4px)}}
+@media(max-width:1100px){html body #values .values-grid.we-hl{grid-template-columns:repeat(2,minmax(0,1fr))}#weHl .we-hl__art{height:190px}}
+@media(max-width:640px){html body #values>.container{width:calc(100% - 32px)}html body #values .values-grid.we-hl{grid-template-columns:1fr;gap:12px}#weHl .we-hl__card{border-radius:26px}#weHl .we-hl__art{height:176px}}
+#weHl .outline{stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#weHl .paper{fill:var(--shape);fill-opacity:var(--shape-o)}#weHl .fine{stroke:currentColor;stroke-opacity:.55}
+#weHl .accent-stroke,#weHl .clock-hand{stroke:var(--art-accent)}#weHl .accent-fill{fill:var(--art-accent)}#weHl .check{stroke:#fff}
+#weHl .pulse{transform-box:fill-box;transform-origin:center}
+#weHl.is-done .pulse{animation:weApprovedRing 3s ease-out infinite}
+#weHl.is-done .clock-hand{transform-origin:199px 69px;animation:weApprovedClock 5s infinite ease-in-out}
+#weHl .ticks path{stroke-dasharray:16;stroke-dashoffset:0}#weHl.is-done .ticks path{animation:weApprovedTick 3.8s infinite}
+#weHl .ticks path:nth-child(2){animation-delay:.22s}#weHl .ticks path:nth-child(3){animation-delay:.44s}
+#weHl.is-done .expand-plan{animation:weApprovedFloat 5s ease-in-out infinite}
+@keyframes weApprovedRing{0%{transform:scale(.85);opacity:.9}100%{transform:scale(1.5);opacity:0}}
+@keyframes weApprovedFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes weApprovedClock{0%,20%{transform:rotate(0)}45%,70%{transform:rotate(90deg)}95%,100%{transform:rotate(360deg)}}
+@keyframes weApprovedTick{0%,12%{stroke-dashoffset:16}25%,95%{stroke-dashoffset:0}100%{stroke-dashoffset:16}}
+@media(prefers-reduced-motion:reduce){#weHl *,#weHl *::before,#weHl *::after{animation:none!important;transition:none!important}#weHl .we-hl__card{opacity:1!important;transform:none!important}}
+
+/* Source: Emlen_Benefits_Expanded_Animated(1).html. Keep original website photo assets. */
+html body section#benefits.bn-section{position:relative;isolation:isolate;background:#fff!important;padding:clamp(44px,5.4vw,76px) 0!important;overflow-x:clip}
+html body #benefits .container{width:min(1280px,calc(100% - 76px));margin-inline:auto}
+html body #benefits .eyebrow{display:flex;align-items:center;gap:12px;margin-bottom:12px;font:700 11px/1.5 var(--body);letter-spacing:.16em;color:var(--red)}
+html body #benefits .eyebrow::before{content:'';width:40px;height:4px;border-radius:99px;background:var(--red)}
+html body #benefits .bn-head h2{margin:0;font:800 clamp(34px,3.6vw,52px)/1.05 var(--head);letter-spacing:-.055em;color:var(--ink);text-wrap:initial}
+html body #benefits .bn-heading-line{display:block}html body #benefits .bn-heading-line--accent{color:var(--red)}
+html body #benefits .section-intro{margin:16px 0 0;max-width:46em;font:400 15px/1.7 var(--body);color:#5d5759}
+html body #benefits .bn-rows{display:flex;flex-direction:column;gap:clamp(44px,6vw,76px);margin:clamp(36px,5vw,56px) 0 0}
+html body #benefits .bn-row,html body #benefits .bn-row[data-side="right"]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,3.2vw,44px);align-items:center}
+html body #benefits .bn-row::before,html body #benefits .bn-row-num{display:none!important}
+html body #benefits .bn-row[data-side="right"] .bn-row-photo{grid-column:1;grid-row:1}
+html body #benefits .bn-row[data-side="right"] .bn-row-text{grid-column:2;grid-row:1}
+html body #benefits .bn-row-text{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:14px}
+html body #benefits .bn-row-heading{margin:0;font:800 clamp(22px,2.15vw,30px)/1.16 var(--head);letter-spacing:-.03em;color:var(--ink);text-wrap:balance}
+html body #benefits .bn-row-desc{margin:0;max-width:none;font:400 clamp(14.5px,1.1vw,16px)/1.68 var(--body);color:#5d5759}
+html body #benefits .bn-row-points{display:flex;flex-direction:column;gap:10px;margin:2px 0 0;padding:0;list-style:none;font:600 13.5px/1.4 var(--body);color:var(--ink)}
+html body #benefits .bn-row-points li{display:flex;align-items:flex-start;gap:10px}
+html body #benefits .bn-row-photo{width:100%;max-width:none;justify-self:end;margin:0;border-radius:24px;overflow:hidden;aspect-ratio:3/2;background:#f3f3f3;box-shadow:0 14px 30px -18px rgba(22,22,22,.19)}
+html body #benefits .bn-row[data-side="right"] .bn-row-photo{justify-self:start}
+html body #benefits .bn-row-photo img{display:block;width:100%;height:100%;object-fit:cover}
+@media(max-width:760px){html body #benefits .container{width:calc(100% - 36px)}html body #benefits .bn-row,html body #benefits .bn-row[data-side="right"]{display:flex;flex-direction:column;align-items:stretch;gap:22px}html body #benefits .bn-row-photo{order:-1;flex:0 0 auto;max-width:none;border-radius:20px;aspect-ratio:4/3}html body #benefits .bn-rows{gap:40px}html body #benefits .bn-row-heading{font-size:24px}html body #benefits .bn-head h2{font-size:clamp(30px,7vw,38px)}}
+
+/* Source: Emlen_Enquiry_Refined_Glass(1).html. Preserve live form IDs, options and lead delivery. */
+html body section#why-us.why-section{background:#fff!important}
+html body #why-us .why-layout{width:min(1324px,calc(100% - 96px));gap:43px;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);align-items:stretch}
+#why-us .why-left{display:flex;flex-direction:column;min-width:0;padding:23px 0 0}
+#why-us .testimonial{flex:1;display:flex;flex-direction:column;justify-content:center}
+#why-us .glass-area{position:relative;isolation:isolate;min-width:0;display:flex;align-items:stretch;border-radius:30px;background:linear-gradient(145deg,#f0efed,#f8f7f5 52%,#e8e6e3);overflow:hidden;box-shadow:0 18px 42px rgba(28,25,24,.09)}
+#why-us .glass-area::before{content:'';position:absolute;z-index:-1;inset:-20% -24% 40% 43%;border-radius:42%;background:linear-gradient(145deg,#c7c9c7,#f0eeeb 70%);transform:rotate(-27deg);filter:blur(18px);opacity:.72;pointer-events:none}
+#why-us .glass-area::after{content:'';position:absolute;z-index:-1;inset:52% 47% -30% -25%;border-radius:44%;background:linear-gradient(130deg,#d8d1c9,#faf9f7 75%);transform:rotate(-24deg);filter:blur(20px);opacity:.7;pointer-events:none}
+html body #why-us .form-shell{width:100%;position:relative;display:flex;flex-direction:column;min-width:0;padding:34px 32px 29px;border:1px solid rgba(255,255,255,.95);border-radius:30px;background:linear-gradient(132deg,rgba(255,255,255,.79),rgba(255,255,255,.48) 60%,rgba(255,255,255,.70));backdrop-filter:blur(26px) saturate(125%);-webkit-backdrop-filter:blur(26px) saturate(125%);box-shadow:inset 0 2px 0 rgba(255,255,255,.98),inset 1px 0 1px rgba(255,255,255,.9),inset 0 -1px 0 rgba(255,255,255,.65)}
+#why-us .form-shell .form-kicker{margin-bottom:14px}
+#why-us .form-shell h3{font:800 clamp(27px,2.3vw,34px)/1.12 var(--head);letter-spacing:-.045em;margin:0}
+#why-us .form-shell .section-note{margin:11px 0 25px;color:#625e5d;font-size:13.5px;line-height:1.65}
+#why-us .form-shell .field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 15px}
+#why-us .field{position:relative;min-width:0;display:block;cursor:text}
+#why-us .field.wide{grid-column:1/-1}
+#why-us .field :is(input,select,textarea){width:100%;min-width:0;display:block;margin:0;height:54px;min-height:54px;border:1px solid rgba(100,94,89,.19);border-radius:13px;background:rgba(255,255,255,.60);box-shadow:inset 0 2px 5px rgba(55,42,35,.024),0 1px 0 rgba(255,255,255,.92);color:var(--ink);font:500 13.5px/1.4 var(--body);padding:0 14px;outline:none;transition:border-color .2s,background .2s,box-shadow .2s,padding .15s}
+#why-us .field textarea{height:108px;min-height:108px;resize:vertical;padding:15px 14px}
+#why-us .field select{appearance:none;padding-right:34px;cursor:pointer}
+#why-us .field label{position:absolute;z-index:1;pointer-events:none;top:27px;left:14px;right:14px;transform:translateY(-50%);color:#514e4c;font-size:13.5px;line-height:1.3;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:top .18s,font-size .18s,transform .18s,color .18s;margin:0}
+#why-us .field:has(textarea) label{top:16px;transform:none}
+#why-us .field label small{font-size:inherit;font-weight:400;opacity:.8}
+#why-us .field:focus-within label,#why-us .field:has(input:not(:placeholder-shown)) label,#why-us .field:has(textarea:not(:placeholder-shown)) label,#why-us .field:has(select option:checked:not([value=""])) label{top:6px;transform:none;font-size:10px;color:#55514f}
+#why-us .field:focus-within :is(input,select),#why-us .field:has(input:not(:placeholder-shown)) input,#why-us .field:has(select option:checked:not([value=""])) select{padding-top:13px}
+#why-us .field:focus-within textarea,#why-us .field:has(textarea:not(:placeholder-shown)) textarea{padding-top:24px}
+#why-us .field select:has(option:checked[value=""]){color:transparent}
+#why-us .field select option{color:var(--ink);background:#fff}
+#why-us .field:has(select) label{right:34px}
+#why-us .field:has(select)::after{content:'';position:absolute;right:15px;top:22px;width:7px;height:7px;border:solid #4c4745;border-width:0 1.6px 1.6px 0;transform:rotate(45deg);pointer-events:none}
+#why-us .field :is(input,textarea,select):focus{border-color:rgba(237,32,36,.65);background:rgba(255,255,255,.88);box-shadow:0 0 0 3px rgba(237,32,36,.07)}
+#why-us .form-shell .submit-btn{border:0;width:100%;min-height:50px;border-radius:13px;background:var(--red);color:#fff;font:700 14px var(--body);cursor:pointer;margin-top:22px;box-shadow:0 8px 18px rgba(237,32,36,.14);transition:background .2s,transform .2s}
+#why-us .form-shell .submit-btn:hover{background:#ED2024;transform:translateY(-1px)}
+#why-us .form-help{font-size:11px;color:#625e5d;margin:11px 0 0;line-height:1.5}
+#why-us .error-message:empty{display:none}
+#why-us .form-shell .submit-btn:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+@media(min-width:851px){html body #why-us .form-shell{justify-content:center}}
+@media(max-width:1100px){html body #why-us .why-layout{width:calc(100% - 60px);gap:26px}html body #why-us .form-shell{padding:28px 24px}}
+@media(max-width:850px){html body #why-us .why-layout{grid-template-columns:1fr;max-width:650px;gap:30px}#why-us .why-left{padding:0}html body #why-us .form-shell{padding:30px}}
+@media(max-width:520px){html body #why-us .why-layout{width:calc(100% - 30px)}html body #why-us .form-shell{padding:24px 18px;border-radius:25px}#why-us .glass-area{border-radius:25px}#why-us .form-shell .field-grid{grid-template-columns:1fr;gap:12px}#why-us .form-shell h3{font-size:27px}#why-us .form-shell .section-note{font-size:13px}#why-us .field :is(input,select,textarea){font-size:16px}}
+@media(prefers-reduced-motion:reduce){#why-us .glass-area *{transition:none!important}}
+
+/* Unified white page background */
+/* One site-wide background token. Component surfaces remain independently styled. */
+:root { --site-page-background: #FFFFFF; }
+html:root,
+html body,
+html body > main {
+  background: var(--site-page-background) !important;
+}
+/* Major page surfaces only. Never target nested section components, photos, cards or controls. */
+html body :is(
+  section.hero, section.feat#why, section.lm#find-fit, section.lc#locations,
+  section.tm#stories, section.ap#app, section.eq#enquire,
+  section#top.we-hero.hp.hp-b, section.section#photos, section.section#highlights,
+  section.section#amenities, section.section#solutions, section.section#locations,
+  section.section#testimonials, section.section#enquiry, section.section#faqs,
+  section.hero#top, section.solutions-section#offices, section.other-wrap,
+  section#office-checklist.consult-section, section#benefits.benefits-section.bn-section,
+  section#why-us.why-section, section.faq-section#faq,
+  section#home.hero-section, section#values.values-section, section#options.options-section,
+  section#customise.cz-section, section#benefits.bn-section, section#consultation.lm-section,
+  section#how-it-works.steps-section, section#locations.locations-section, section#faqs.faq-section,
+  .after-section
+) {
+  background: var(--site-page-background) !important;
+}
+/* Remove only page-wide decorative washes and section seam fades.
+   Keep the architectural drawings, their masks/timelines, and local component glows. */
+html body :is(section.solutions-section,section.why-section,section.faq-section,
+  section.benefits-section,section#office-checklist.consult-section)::before,
+html body :is(section.solutions-section,section.why-section,section.faq-section,
+  section.benefits-section,section#office-checklist.consult-section)::after,
+html body :is(section#customise,section#benefits,section#consultation,
+  section#how-it-works,section#locations.locations-section)::before,
+html body .after-section::before {
+  background: none !important;
+}
+/* White footer on every route; use the original colour logo and dark-on-white contrast. */
+html body > footer {
+  background: var(--site-page-background) !important;
+  color: #161616 !important;
+  border-top: 1px solid #E6E6E6;
+}
+html body footer.sl-footer .sl-brand { filter: none !important; }
+html body :is(footer.site-footer,footer.footer,footer.sl-footer) :is(p,small,.footer-bottom,.ft-bottom) {
+  color: #595959 !important;
+  opacity: 1;
+}
+html body :is(footer.site-footer,footer.footer,footer.sl-footer) :is(h4,.ft-brand-sub) {
+  color: #161616 !important;
+  opacity: 1;
+}
+html body :is(footer.site-footer,footer.footer,footer.sl-footer) a {
+  color: #161616 !important;
+}
+html body :is(footer.site-footer,footer.footer,footer.sl-footer) a:is(:hover,:focus-visible) {
+  color: #ED2024 !important;
+}
+html body footer.site-footer .ft-grid,
+html body footer.footer .footer-bottom {
+  border-color: #E6E6E6 !important;
+}
+
+/* WE Design System typography */
+/* WE Design System, section 1: Typography.
+   Shared across Home, Workspaces, Managed Offices and One Person Office.
+   Apply after the page-specific styles. Preserve component layout, animations,
+   decorative lettering, metric numerals and miniature app illustrations. */
+:root {
+  --we-type-heading: 'Bricolage Grotesque', Arial, sans-serif;
+  --we-type-body: 'Poppins', Arial, sans-serif;
+  --we-type-main: 48px;
+  --we-type-section: 36px;
+  --we-type-card: 21px;
+  --we-type-subheading: 16px;
+  --we-type-highlight: 16px;
+  --we-type-bullet: 16px;
+  --we-type-copy: 14px;
+  --we-type-button: 13px;
+  --we-type-anchor: 13px;
+  --we-type-nav: 14px;
+  --we-type-ink: #161616;
+  --we-type-red: #ED2024;
+}
+@media(max-width:760px) {
+  :root { --we-type-main: clamp(32px,8.8vw,38px); --we-type-section: clamp(27px,7.2vw,32px); }
+}
+html#we-site body {
+  font-family: var(--we-type-body);
+  font-size: var(--we-type-copy);
+  font-weight: 400;
+  color: var(--we-type-ink);
+}
+/* Main and section headings; semantic headings and existing accent spans. */
+html#we-site body h1 {
+  font-family: var(--we-type-heading) !important;
+  font-size: var(--we-type-main) !important;
+  font-weight: 700 !important;
+  color: var(--we-type-ink);
+}
+html#we-site body h2 {
+  font-family: var(--we-type-heading) !important;
+  font-size: var(--we-type-section) !important;
+  font-weight: 700 !important;
+  color: var(--we-type-ink);
+}
+html#we-site body :is(h1,h2) :is(.red,.accent,.bn-heading-line--accent,em) {
+  font-family: inherit !important;
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  color: var(--we-type-red);
+}
+/* Card headings, including non-heading markup used by existing office cards. */
+html#we-site body :is(h3,.card-title,.special-heading,.office-glass strong,.dp-t b,.rz h3,.mc h4,.fm .ok h4,.cz-result h4,.enquiry-panel h2,.we-lb__title),
+html#we-site body #benefits .bn-card .bn-title,
+html#we-site body .hero .cards .card-title,
+html#we-site body .office-tile:not(.office-special) .office-glass strong,
+html#we-site body .office-tile.office-special .office-glass strong {
+  font-family: var(--we-type-heading) !important;
+  font-size: var(--we-type-card) !important;
+  font-weight: 600 !important;
+}
+html#we-site body h3:not(.we-am__item h3,.cd h3,.location-label h3,.tk h3,.ph h3),
+html#we-site body :is(.card-title,.office-tile:not(.office-special) .office-glass strong,.cz-result h4) {
+  color: var(--we-type-ink);
+}
+/* Preserve contrast on image overlays, red cards, and dark surfaces. */
+html#we-site body .more-solutions h2 {color:#fff;}
+html#we-site body .cd :is(h3,p),html#we-site body .location-label h3,
+html#we-site body .office-special :is(.special-heading,.office-glass strong) {color:#fff;}
+@media(hover:hover) and (pointer:fine){
+  html#we-site body .we-hl__card:hover :is(h3,p) {color:#fff;}
+}
+/* Subheadings and highlight labels: separate from typographic card titles. */
+html#we-site body :is(.ql h4,.cz-label,.faq-toggle,.faq-item summary,.faq-q span:first-child,
+  .we-am__item h3,.cz-tile-name,.hp-eyebrow,.eyebrow,.eb,.cl-cap,
+  .why-label,.why-kicker,.form-kicker,.steps-kicker,.consult-kicker,
+  .cz-eyebrow,.we-eyebrow,.mini-eyebrow,.location-landmark-title,
+  .location-photo-kicker,.location-details-kicker,.ticket-kicker,.hs-cta-line,
+  .metric small,.eq-s span,.tq-p b,.testimonial strong) {
+  font-family: var(--we-type-body) !important;
+  font-size: var(--we-type-highlight) !important;
+  font-weight: 600 !important;
+}
+/* Lists intended to be read as bullet points; don't style nav, grid or card wrappers. */
+html#we-site body :is(.pts,.ap-ls,.highlights,.bn-points,.bn-row-points,
+  .consult-points,.lm-points,.points,.benefit-text ul) li {
+  font-family: var(--we-type-body) !important;
+  font-size: var(--we-type-bullet) !important;
+  font-weight: 400 !important;
+  color: var(--we-type-ink);
+}
+/* Body copy; branded headings, examples, form hints and special offer numerals
+   retain their own contrast and component-specific effects. */
+html#we-site body :is(section,footer,.modal-panel,.mc,.we-pop) p:not(.eyebrow,.eb,.hp-eyebrow,
+  .why-label,.why-kicker,.form-kicker,.steps-kicker,.consult-kicker,.cz-label,
+  .hs-cta-line,.tk p,.ph p,.er,.form-status,.form-help,.form-note,.modal-msg,.cz-note),
+html#we-site body :is(blockquote,.faq-answer,.section-copy,.right-copy,.we-lc__copy,
+  .we-mt__ov .we-mt__tags li,.ticket p,.form-help,.form-note,.cz-note,.modal-msg,.footer-bottom,.ft-bottom),
+html#we-site body .hero .cards .card p {
+  font-family: var(--we-type-body) !important;
+  font-size: var(--we-type-copy) !important;
+  font-weight: 400 !important;
+}
+html#we-site body :is(.desc,.section-copy,.section-intro,.hero-intro,.sol-desc,.bn-text,.bn-row-desc,
+  .solutions-desc,.consult-desc,.why-desc,.section-note,.form-subtitle,.faq-answer,
+  .enquiry-copy>p,.hp-b .hp-desc p,.we-hl__txt p,.benefit-card p,.eq-c p,.ap-d,.lm-l p) {
+  color:var(--we-type-ink);
+}
+html#we-site body .we-hl__card:hover .we-hl__txt p {color:#fff;}
+/* Text links: all normal anchors, not linked cards and action pills. */
+html#we-site body a:not(.brand,.we-brand,.em-nav__brand,.office-tile,.btn,.button,
+  .we-btn,.solid-btn,.pill-btn,.ghost-btn,.nav-cta,.em-nav__cta,.em-nav__mobile-cta,
+  .em-nav__call,.em-nav__mobile-call,.callback-btn,.consult-call,.lm-cta,.ticket-unlock,
+  .other-pill,.we-pop__cta,.unlock-btn,.dp a,.ap-bt a) {
+  font-family: var(--we-type-body) !important;
+  font-size: var(--we-type-anchor) !important;
+  font-weight: 400 !important;
+}
+html#we-site body :is(.em-nav__link,.em-nav__link.is-current,.em-nav__mobile-link) {
+  font-size:var(--we-type-nav) !important;
+  font-weight:500 !important;
+  font-family:var(--we-type-body) !important;
+}
+/* Buttons and button-like anchors, preserving icons and existing contrast. */
+html#we-site body :is(a.btn,a.button,a.we-btn,a.solid-btn,a.pill-btn,a.ghost-btn,
+  a.nav-cta,.em-nav__cta,.em-nav__mobile-cta,.em-nav__call,.em-nav__mobile-call,
+  .callback-btn,.consult-call,.lm-cta,.ticket-unlock,.other-pill,.other-pill span,
+  .we-pop__cta,.unlock-btn,.dp a,.ap-bt a,.cta,.form-submit,.submit-btn,
+  .fm button,.seg button,.pr button,.cat-pill,.we-pill,.we-am__more,.pill-btn,
+  .cz-seg-btn,.cz-cta,.sol-link,.option-link,button.btn,.checklist-cta) {
+  font-family: var(--we-type-body) !important;
+  font-size: var(--we-type-button) !important;
+  font-weight: 600 !important;
+}
+/* Form entry remains 14px. 16px on mobile avoids iOS input zoom.
+   Do not override the approved floating-label focus states. */
+html#we-site body :is(input,select,textarea) {
+  font-family: var(--we-type-body) !important;
+  font-size: var(--we-type-copy) !important;
+  font-weight: 400 !important;
+}
+html#we-site body :is(label,.field label,.fld span) {font-family:var(--we-type-body) !important;}
+@media(max-width:760px){
+  html#we-site body :is(input,select,textarea){font-size:16px!important;}
+}
+
+/* Keep the approved Managed Offices first-fold composition after reducing
+   its hero heading to the documented 48px. This affects only wide desktops. */
+@media(min-width:1480px) and (min-height:760px){
+  html#we-site body .hero#top .cards{margin-top:56px!important;}
+}
+
+/* Normalise the actual typography rhythm, not only nominal font size.
+   Preserve working text animations, accent spans, contrast, offer numerals and icons. */
+html#we-site body :is(h1,h2,h3) {font-optical-sizing:auto; font-style:normal;}
+html#we-site body h1 {line-height:1.1!important;letter-spacing:-.035em!important;}
+html#we-site body h2 {line-height:1.16!important;letter-spacing:-.025em!important;}
+html#we-site body :is(h3,.card-title,.bn-title,.office-glass strong,.sol-name,.special-heading) {line-height:1.25!important;letter-spacing:-.02em!important;}
+html#we-site body :is(h1,h2,h3) :is(span.red,span.accent,em,.wmask,.wmask i,.bn-heading-line,.nb) {font:inherit!important;letter-spacing:inherit!important;}
+html#we-site body :is(.desc,.section-copy,.section-intro,.hero-intro,.solutions-desc,.consult-desc,.why-desc,.section-note,.form-subtitle,.faq-answer,.bn-text,.bn-row-desc,.we-hl__txt p,.we-mt__ov p,.hero .cards .card p,.we-form-intro,.tq blockquote,.testimonial blockquote,.testimonial p,.review-author small,.reviewCompany,.form-help,.form-note,.form-status) {
+  font-family:var(--we-type-body)!important;font-size:14px!important;font-weight:400!important;line-height:1.65!important;letter-spacing:0!important;
+}
+html#we-site body :is(.eyebrow,.eb,.hp-eyebrow,.we-eyebrow,.why-kicker,.why-label,.form-kicker,.consult-kicker,.steps-kicker,.cz-eyebrow,.tq-e,.lk-e,.kicker,.we-am__item h3,.faq-item summary,.faq-toggle,.faq-q,.ql h4,.cz-label,.cz-tile-name) {
+  font-family:var(--we-type-body)!important;font-size:16px!important;font-weight:600!important;line-height:1.35!important;letter-spacing:0!important;
+}
+html#we-site body :is(.pts,.ap-ls,.highlights,.bn-points,.bn-row-points,.consult-points,.lm-points,.points,.benefit-text ul) li {
+  font-family:var(--we-type-body)!important;font-size:16px!important;font-weight:400!important;line-height:1.5!important;letter-spacing:0!important;
+}
+html#we-site body :is(.em-nav__link,.em-nav__mobile-link) {font:500 var(--we-type-nav)/1.5 var(--we-type-body)!important;letter-spacing:0!important;}
+html#we-site body :is(a.btn,a.button,a.we-btn,.callback-btn,.submit-btn,.form-submit,.em-nav__cta,.em-nav__call,.em-nav__mobile-cta,.em-nav__mobile-call,.cta,.cz-cta,.sol-link,.option-link,.other-pill) {font:600 13px/1.4 var(--we-type-body)!important;letter-spacing:0!important;}
+/* Preserve the text contrast of branded red hover cards and photo labels. */
+html#we-site body .we-hl__card:hover :is(h3,p){color:#fff!important}
+html#we-site body :is(.cd,.location-label,.office-special) :is(h3,.special-heading){color:#fff}
+
+/* Role-level corrections from the computed-style audit of all four deployed pages.
+   The legacy Workspaces ID-based rules must not override the global section tokens.
+   Numeric artwork, offer numerals and icon glyphs retain their existing treatment. */
+html#we-site body #testimonials .section-title,
+html#we-site body #enquiry .enquiry-copy h2,
+html#we-site body #faqs h2 {
+  font-family:var(--we-type-heading)!important;font-size:var(--we-type-section)!important;
+  font-weight:700!important;line-height:1.16!important;letter-spacing:-.025em!important;
+}
+/* Consistent subheadings, highlights, metric labels and reviewer names. */
+html#we-site body :is(.we-form-panel .we-form-kicker,.we-form-panel .form-kicker,.kk,.we-lc__eb,.t-badge,.cz-result-kicker,.lm-eyebrow,.dp-t>small,.testimonial strong,.review-author strong,.t-card strong,.metric>span:not(.star),.stat-card>span:not(.star),.eq-s>span,footer h4,.we-lc__near h4,.we-lc__near li b) {
+  font-family:var(--we-type-body)!important;font-size:16px!important;font-weight:600!important;line-height:1.35!important;letter-spacing:0!important;
+}
+html#we-site body .we-form-panel p.we-form-kicker.we-form-kicker,
+html#we-site body #enquiry .stat-card.glass p {
+  font-family:var(--we-type-body)!important;font-size:16px!important;font-weight:600!important;line-height:1.35!important;letter-spacing:0!important;
+}
+html#we-site body :is(.we-form-panel .we-form-kicker,.we-form-panel .form-kicker){color:var(--we-type-red)!important;}
+html#we-site body .we-lc__maptop>span:not(.we-lc__dot,.we-lc__maparea){font:600 16px/1.35 var(--we-type-body)!important;letter-spacing:0!important;}
+html#we-site body :is(.t-card small,.testimonial small,.review-author small,.dp-t>span,.special-lines>span,.cz-hint,.we-lc__maparea,.we-lc__mapbot>span,.ticket-small,footer small) {
+  font-family:var(--we-type-body)!important;font-size:14px!important;font-weight:400!important;line-height:1.65!important;letter-spacing:0!important;
+}
+/* Buttons with nested text must use the same font/weight as the common CTA. */
+html#we-site body :is(.sol-link,.consult-call,.lm-cta,.mc button.cta) {
+  font-family:var(--we-type-body)!important;font-size:13px!important;font-weight:600!important;line-height:1.4!important;letter-spacing:0!important;
+}
+html#we-site body :is(.consult-call,.lm-cta) :is(strong,.lm-cta-main,.lm-cta-num,span) {
+  font-family:var(--we-type-body)!important;font-size:13px!important;font-weight:600!important;line-height:1.4!important;letter-spacing:0!important;
+}
+html#we-site body :is(.we-lc__d,.lm-offer-intro,.lm-offer-after) {
+  font-family:var(--we-type-body)!important;font-size:16px!important;font-weight:600!important;line-height:1.35!important;letter-spacing:0!important;
+}
+html#we-site body :is(.ticket-title,#mt) {font-family:var(--we-type-heading)!important;font-size:21px!important;font-weight:600!important;line-height:1.25!important;letter-spacing:-.02em!important;}
+html#we-site body .ticket-title strong {font:inherit!important;letter-spacing:inherit!important;}
+html#we-site body :is(.review-author small,.testimonial small,.t-card small,.we-form-intro,.we-lc__near h4,footer h4){color:var(--we-type-ink)!important;}
+
+/* Approved One Person Office heading accent only. */
+html#we-site body #heroTitle > span.red {color:#ED2024!important;}
+
+/* Shared enquiry forms */
+/* Universal enquiry component, based on the selected One Person Office glass form.
+   Form presentation is reusable; individual business fields and bindings are not replaced. */
+html#we-site body .we-form-panel {
+  box-sizing:border-box; width:100%; min-width:0; max-width:100%;
+  padding:34px 32px 29px!important; border-radius:30px!important;
+  border:1px solid rgba(255,255,255,.95)!important;
+  background:linear-gradient(132deg,rgba(255,255,255,.88),rgba(255,255,255,.60) 60%,rgba(255,255,255,.82)),
+    linear-gradient(145deg,#e2e1de,#f8f7f5 55%,#d8d5d1)!important;
+  backdrop-filter:blur(26px) saturate(125%)!important;
+  -webkit-backdrop-filter:blur(26px) saturate(125%)!important;
+  box-shadow:0 18px 42px rgba(28,25,24,.09),inset 0 2px 0 rgba(255,255,255,.98),inset 0 -1px 0 rgba(255,255,255,.65)!important;
+}
+html#we-site body .we-form-panel::before {background:none!important}
+html#we-site body .glass-area {background:none;box-shadow:none;overflow:visible}
+html#we-site body .glass-area::before,html#we-site body .glass-area::after{display:none}
+html#we-site body .we-form-panel :is(h2,h3){
+  font:600 21px/1.25 var(--we-type-heading)!important;letter-spacing:-.025em!important;margin:0 0 10px!important;color:#161616!important;
+}
+html#we-site body .we-form-panel :is(.we-form-kicker,.form-kicker){
+  font:600 16px/1.35 var(--we-type-body)!important;letter-spacing:.08em!important;text-transform:uppercase;color:var(--we-type-red)!important;margin:0 0 14px!important;
+}
+html#we-site body .we-form-panel :is(.we-form-intro,.form-subtitle,.section-note){
+  font:400 14px/1.6 var(--we-type-body)!important;letter-spacing:0;margin:0 0 25px!important;color:#161616!important;
+}
+html#we-site body :is(#eqForm,#enquiryForm),html#we-site body .we-form-main .field-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 15px;min-width:0;
+}
+html#we-site body .we-form-main :is(.field.wide,.field.full,.we-field:has(textarea),button[type="submit"],.form-status){
+  grid-column:1/-1;
+}
+html#we-site body .we-form .we-field{position:relative;min-width:0;display:block;margin:0!important;cursor:text}
+html#we-site body .we-form-modal .we-field{margin:0 0 14px!important}
+html#we-site body .we-form .we-field :is(input,select,textarea){
+  box-sizing:border-box;width:100%;min-width:0;display:block;margin:0!important;
+  height:54px;min-height:54px;border:1px solid rgba(100,94,89,.19)!important;border-radius:13px!important;
+  background:rgba(255,255,255,.60)!important;box-shadow:inset 0 2px 5px rgba(55,42,35,.024),0 1px 0 rgba(255,255,255,.92)!important;
+  color:#161616;font:400 14px/1.4 var(--we-type-body)!important;padding:0 14px!important;outline:none;
+  transition:border-color .2s,background .2s,box-shadow .2s,padding .15s;
+}
+html#we-site body .we-form .we-field textarea{height:108px;min-height:108px;resize:vertical;padding:15px 14px!important}
+html#we-site body .we-form .we-field select{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:34px!important}
+html#we-site body .we-form :is(.we-field > label,.we-field.fld > span){
+  display:block;position:absolute;z-index:1;pointer-events:none;top:27px;left:14px;right:14px;
+  transform:translateY(-50%);color:#514e4c!important;font:400 14px/1.3 var(--we-type-body)!important;letter-spacing:0!important;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0!important;transition:top .18s,font-size .18s,transform .18s;
+}
+html#we-site body .we-form .we-field:has(textarea)>label{top:16px;transform:none}
+html#we-site body .we-form .we-field>label :is(small,span){font-size:inherit!important;font-weight:inherit!important}
+html#we-site body .we-form .we-field:has(select)>label{right:34px}
+/* Never draw a dropdown marker on a field wrapper. It belongs to the select itself. */
+html#we-site body .we-form .we-field::after{content:none!important;display:none!important}
+html#we-site body .we-form .we-field:is(:focus-within,:has(input:not(:placeholder-shown)),:has(textarea:not(:placeholder-shown)),:has(select option:checked:not([value=""]))) > :is(label,span){
+  top:6px;transform:none;font-size:11px!important;color:#55514f!important;
+}
+html#we-site body .we-form .we-field:is(:focus-within,:has(input:not(:placeholder-shown)),:has(select option:checked:not([value=""]))) :is(input,select){padding-top:13px!important}
+html#we-site body .we-form .we-field:is(:focus-within,:has(textarea:not(:placeholder-shown))) textarea{padding-top:24px!important}
+html#we-site body .we-form .we-field select:has(option:checked[value=""]){color:transparent!important}
+html#we-site body .we-form .we-field select option{color:#161616;background:#fff}
+html#we-site body .we-form .we-field :is(input,select,textarea):focus{
+  border-color:rgba(237,32,36,.65)!important;background:rgba(255,255,255,.88)!important;
+  box-shadow:0 0 0 3px rgba(237,32,36,.07)!important;
+}
+html#we-site body .we-form .we-field input.bad,html#we-site body .we-form .we-field [aria-invalid="true"]{border-color:#ED2024!important}
+html#we-site body .we-form button[type="submit"]{
+  display:flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;width:100%;min-height:50px;
+  padding:12px 16px!important;border:0!important;border-radius:13px!important;background:#ED2024!important;color:#fff!important;
+  font:600 13px/1.4 var(--we-type-body)!important;letter-spacing:0!important;text-align:center;margin:8px 0 0!important;
+  box-shadow:0 8px 18px rgba(237,32,36,.14)!important;cursor:pointer;transition:background .2s,transform .2s;
+}
+html#we-site body .we-form button[type="submit"]:hover{background:#ED2024!important;transform:translateY(-1px)}
+html#we-site body .we-form button[type="submit"]:disabled{opacity:.65;cursor:wait;transform:none}
+html#we-site body .we-form button[type="submit"]:focus-visible{outline:3px solid #161616;outline-offset:3px}
+html#we-site body .we-form :is(.form-note,.form-help,.form-status,.error-message,.modal-msg){
+  font:400 14px/1.6 var(--we-type-body)!important;margin:11px 0 0;letter-spacing:0;
+}
+html#we-site body .we-form .error-message:empty{display:none}
+html#we-site body .fm.done :is(.we-form-kicker,.we-form-intro){display:none}
+@media(max-width:1100px){html#we-site body .we-form-panel{padding:28px 24px!important}}
+@media(max-width:640px){
+  html#we-site body .we-form-panel{padding:24px 18px!important;border-radius:25px!important}
+  html#we-site body :is(#eqForm,#enquiryForm),html#we-site body .we-form-main .field-grid{grid-template-columns:1fr;gap:12px}
+  html#we-site body .we-form .we-field :is(input,select,textarea){font-size:16px!important}
+}
+
+/* A real native select is the only form control allowed a disclosure indicator.
+   Ordinary text, email, telephone and textarea controls remain icon-free. */
+html#we-site body .we-form .we-field :is(input,textarea),
+html#we-site body .we-form .we-field :is(input,textarea):focus{background-image:none!important}
+html#we-site body .we-form .we-field select,
+html#we-site body .we-form .we-field select:focus{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cpath d='M3 5l4 4 4-4' fill='none' stroke='%234c4745' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;
+  background-repeat:no-repeat!important;background-position:right 13px center!important;background-size:14px 14px!important;
+}
+
+/* Shared button and pill system */
+/* WE Design System / Buttons and pills — one shared implementation.
+   Roles use existing component selectors, including JS-generated controls.
+   Preserve hrefs, state attributes, card hit targets, accordion and gallery behaviour. */
+:root {
+  --we-button-red:#ED2024; --we-button-red-hover:#ED2024;
+  --we-button-yellow:#FFB900; --we-button-yellow-hover:#E5A600;
+  --we-button-ink:#161616; --we-button-ink-hover:#303030;
+  --we-button-height:50px; --we-button-radius:13px;
+  --we-pill-height:44px; --we-icon-size:44px;
+  --we-button-glow:0 8px 18px rgba(237,32,36,.16);
+  --we-button-shadow:0 6px 16px rgba(22,22,22,.07);
+}
+html#we-site body :is(.btn-red,
+  .we-btn--red,
+  .btn-yellow,
+  .nav-cta:not(div),
+  .em-nav__cta,
+  .em-nav__mobile-cta,
+  .hero .actions .button:first-child,
+  .callback-btn,
+  .submit-btn,
+  .form-submit,
+  .solid-btn,
+  .we-form button[type=submit],
+  .cta,
+  .lk-c,
+  .dp a,
+  .we-am__more,
+  .we-pop__cta,
+  .we-lc__cta,
+  .lx-btn:not(.is-ghost),
+  .ticket-unlock,
+  .sol-link,
+  .cz-cta,
+  .consult-call,
+  .lm-cta,
+  .btn-line,
+  .we-btn--line,
+  .em-nav__call,
+  .em-nav__mobile-call,
+  .hero .actions .button:nth-child(2),
+  .lx-btn.is-ghost,
+  .ap-bt a,
+  .we-lc__nbtn,
+  .we-lb__close,
+  .we-lb__arrow,
+  .modal-close,
+  .mx,
+  .em-nav__toggle,
+  .seg button[aria-pressed=true],
+  .lx-tab[aria-selected=true],
+  .cat-pill,
+  .we-pill,
+  .other-pill,
+  .motion-btn,
+  .we-dock button,
+  .cz-seg-btn,
+  .lx-tab,
+  .seg button:not([aria-pressed=true]),
+  .pr button,
+  .cz-tile) {
+  box-sizing:border-box;
+  font:600 13px/1.4 var(--we-type-body,'Poppins',Arial,sans-serif)!important;
+  letter-spacing:0!important;text-decoration:none!important;
+  cursor:pointer;max-width:100%;
+  -webkit-tap-highlight-color:transparent;
+}
+html#we-site body :is(.btn-red,
+  .we-btn--red,
+  .btn-yellow,
+  .nav-cta:not(div),
+  .em-nav__cta,
+  .em-nav__mobile-cta,
+  .hero .actions .button:first-child,
+  .callback-btn,
+  .submit-btn,
+  .form-submit,
+  .solid-btn,
+  .we-form button[type=submit],
+  .cta,
+  .lk-c,
+  .dp a,
+  .we-am__more,
+  .we-pop__cta,
+  .we-lc__cta,
+  .lx-btn:not(.is-ghost),
+  .ticket-unlock,
+  .sol-link,
+  .cz-cta,
+  .consult-call,
+  .lm-cta) {
+  --we-control-role:main;
+  min-height:var(--we-button-height)!important;height:auto!important;padding:12px 22px!important;
+  border:0!important;border-radius:var(--we-button-radius)!important;
+  background:var(--we-control-bg,var(--we-button-red))!important;color:var(--we-control-fg,#fff)!important;
+  box-shadow:var(--we-control-shadow,var(--we-button-glow))!important;
+  transition:background-color .22s ease,color .22s ease,box-shadow .22s ease!important;
+}
+html#we-site body :is(.btn-yellow,
+  .nav-cta:not(div)) {
+  --we-control-bg:var(--we-button-yellow);--we-control-hover:var(--we-button-yellow-hover);
+  --we-control-fg:var(--we-button-ink);--we-control-shadow:0 8px 18px rgba(255,185,0,.18);
+}
+html#we-site body :is(.sol-link,
+  .we-pop__close) {
+  --we-control-bg:var(--we-button-ink);--we-control-hover:var(--we-button-ink-hover);
+  --we-control-fg:#fff;--we-control-shadow:var(--we-button-shadow);
+}
+html#we-site body :is(#options .sol-card[data-highlight=true] .sol-link) {
+  --we-control-bg:var(--we-button-red);--we-control-hover:var(--we-button-red-hover);--we-control-shadow:var(--we-button-glow);
+}
+html#we-site body :is(.btn-red,
+  .we-btn--red,
+  .btn-yellow,
+  .nav-cta:not(div),
+  .em-nav__cta,
+  .em-nav__mobile-cta,
+  .hero .actions .button:first-child,
+  .callback-btn,
+  .submit-btn,
+  .form-submit,
+  .solid-btn,
+  .we-form button[type=submit],
+  .cta,
+  .lk-c,
+  .dp a,
+  .we-am__more,
+  .we-pop__cta,
+  .we-lc__cta,
+  .lx-btn:not(.is-ghost),
+  .ticket-unlock,
+  .sol-link,
+  .cz-cta,
+  .consult-call,
+  .lm-cta):is(:hover,:focus-visible) {
+  background:var(--we-control-hover,var(--we-button-red-hover))!important;color:var(--we-control-fg,#fff)!important;
+  transform:none!important;box-shadow:var(--we-control-shadow,var(--we-button-glow))!important;
+}
+html#we-site body :is(.btn-line,
+  .we-btn--line,
+  .em-nav__call,
+  .em-nav__mobile-call,
+  .hero .actions .button:nth-child(2),
+  .lx-btn.is-ghost,
+  .ap-bt a) {
+  --we-control-role:secondary;
+  min-height:var(--we-button-height)!important;height:auto!important;padding:12px 22px!important;
+  border:1px solid rgba(22,22,22,.22)!important;border-radius:var(--we-button-radius)!important;
+  background:linear-gradient(135deg,rgba(255,255,255,.68),rgba(255,255,255,.38))!important;color:var(--we-button-ink)!important;
+  box-shadow:var(--we-button-shadow)!important;backdrop-filter:blur(14px);
+  transition:background .22s ease,border-color .22s ease!important;
+}
+html#we-site body :is(.btn-line,
+  .we-btn--line,
+  .em-nav__call,
+  .em-nav__mobile-call,
+  .hero .actions .button:nth-child(2),
+  .lx-btn.is-ghost,
+  .ap-bt a):is(:hover,:focus-visible) {
+  background:linear-gradient(135deg,rgba(255,255,255,.98),rgba(255,255,255,.90))!important;
+  color:var(--we-button-ink)!important;transform:none!important;
+}
+html#we-site body :is(.cat-pill,
+  .we-pill,
+  .other-pill,
+  .motion-btn,
+  .we-dock button,
+  .cz-seg-btn,
+  .lx-tab) {
+  --we-control-role:pill-glass;
+  border-radius:999px!important;min-height:var(--we-pill-height);
+  font:600 13px/1.4 var(--we-type-body)!important;letter-spacing:0!important;
+}
+html#we-site body :is(.cat-pill,
+  .we-pill,
+  .motion-btn:focus-visible) {
+  background-color:rgba(255,255,255,.64)!important;
+  border:1px solid rgba(255,255,255,.72)!important;
+  box-shadow:var(--we-button-shadow)!important;backdrop-filter:blur(14px);
+  height:auto!important;min-height:var(--we-button-height)!important;
+}
+html#we-site body :is(.other-pill) {
+  padding:12px 18px!important;min-height:var(--we-button-height)!important;
+  background:rgba(255,255,255,.16)!important;color:#fff!important;
+  border-color:rgba(255,255,255,.62)!important;
+}
+html#we-site body :is(.other-pill):is(:hover,:focus-visible) {
+  background:rgba(255,255,255,.28)!important;color:#fff!important;transform:none!important;
+}
+html#we-site body :is(.we-pill:not(.active)):is(:hover,:focus-visible) {
+  background-color:rgba(255,255,255,.94)!important;color:var(--we-button-ink)!important;
+}
+html#we-site body :is(.we-pill__fill) {
+  background:var(--we-button-red)!important;
+}
+html#we-site body :is(.we-pill.active) {
+  border-color:rgba(255,255,255,.72)!important;
+}
+html#we-site body :is(.seg button:not([aria-pressed=true]),
+  .pr button,
+  .cz-tile) {
+  --we-control-role:pill-outline;
+  min-height:var(--we-pill-height)!important;border-radius:999px!important;
+  background:#fff!important;color:var(--we-button-ink)!important;
+  border:1px solid var(--we-button-ink)!important;box-shadow:none!important;
+  transition:background-color .22s ease,color .22s ease,border-color .22s ease!important;
+}
+html#we-site body :is(.seg button:not([aria-pressed=true]),
+  .pr button,
+  .cz-tile):is(:hover,:focus-visible) {
+  background:rgba(237,32,36,.045)!important;color:var(--we-button-red)!important;transform:none!important;
+}
+html#we-site body :is(.pr button,
+  .cz-tile) {
+  min-height:56px!important;padding:10px 16px!important;white-space:normal;
+}
+html#we-site body :is(.pr button[aria-pressed=true],
+  .cz-tile[aria-pressed=true]) {
+  background:rgba(237,32,36,.07)!important;color:var(--we-button-ink)!important;border-color:var(--we-button-red)!important;
+}
+html#we-site body :is(.seg button[aria-pressed=true],
+  .lx-tab[aria-selected=true]) {
+  --we-control-role:pill-solid;
+  border:0!important;border-radius:999px!important;background:var(--we-button-ink)!important;
+  color:#fff!important;box-shadow:none!important;min-height:var(--we-pill-height)!important;
+}
+html#we-site body :is(.lx-tab[aria-selected=true]) {
+  background:var(--we-button-red)!important;
+}
+html#we-site body :is(.seg button[aria-pressed=true]):hover {
+  background:var(--we-button-ink-hover)!important;color:#fff!important;
+}
+html#we-site body :is(.lx-tab[aria-selected=true]):hover {
+  background:var(--we-button-red-hover)!important;color:#fff!important;
+}
+/* Segmented controls keep their existing animated selection indicator. */
+html#we-site body :is(.we-dock button,
+  .cz-seg-btn,
+  .lx-tab) {
+  border-radius:999px!important;box-shadow:none!important;min-height:var(--we-pill-height)!important;
+}
+html#we-site body :is(.we-dock button) {
+  min-height:34px!important;
+}
+html#we-site body :is(.we-lc__nbtn,
+  .we-lb__close,
+  .we-lb__arrow,
+  .modal-close,
+  .mx,
+  .em-nav__toggle) {
+  --we-control-role:icon;box-sizing:border-box;
+  width:var(--we-icon-size)!important;height:var(--we-icon-size)!important;min-height:var(--we-icon-size)!important;
+  border:0!important;border-radius:50%!important;padding:0!important;
+  background:#fff!important;color:var(--we-button-red)!important;
+  box-shadow:var(--we-button-shadow)!important;
+  transition:background-color .22s ease,color .22s ease!important;
+}
+html#we-site body :is(.mx,
+  .modal-close) {
+  font-size:24px!important;line-height:1!important;
+}
+html#we-site body :is(.we-lc__nbtn,
+  .we-lb__close,
+  .we-lb__arrow,
+  .modal-close,
+  .mx,
+  .em-nav__toggle):is(:hover,:focus-visible) {
+  background:var(--we-button-red)!important;color:#fff!important;transform:none!important;
+}
+html#we-site body :is(.we-lc__nbtn svg,
+  .we-lb__arrow svg,
+  .we-lb__close svg) {
+  color:inherit;stroke:currentColor!important;transition:transform .22s ease;
+}
+html#we-site body :is(#weLcNext,.we-lb__arrow--next):hover svg{transform:translateX(2px)}
+html#we-site body :is(#weLcPrev,.we-lb__arrow--prev):hover svg{transform:translateX(-2px)}
+html#we-site body .em-nav__toggle span{background:currentColor!important}
+html#we-site body :is(.em-nav__link,
+  .em-nav__mobile-link,
+  footer a:not(:has(img)):not(.we-footer-login):where(:not(.we-footer-socials a)),
+  .we-lc__find,
+  .we-lc__mapbot a) {
+  --we-control-role:anchor;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  font:400 13px/1.5 var(--we-type-body)!important;letter-spacing:0!important;
+  transition:color .22s ease!important;
+}
+html#we-site body :is(.em-nav__link,
+  .em-nav__mobile-link,
+  footer a:not(:has(img)):not(.we-footer-login):where(:not(.we-footer-socials a)),
+  .we-lc__find,
+  .we-lc__mapbot a):is(:hover,:focus-visible) {
+  color:var(--we-button-red)!important;transform:none!important;
+}
+/* Navigation is an explicit 14px medium role; ordinary anchor typography remains 13px. */
+html#we-site body :is(.em-nav__link,.em-nav__mobile-link){font:500 var(--we-type-nav,14px)/1.5 var(--we-type-body)!important;letter-spacing:0!important}
+/* Existing page selection remains visible; keep all native hit areas and widths. */
+html#we-site body .em-nav__link.is-current,html#we-site body .em-nav__mobile-link.is-current{color:var(--we-button-red)!important}
+html#we-site body :is(.consult-call,.lm-cta){gap:12px!important;padding:12px 22px!important}
+html#we-site body :is(.consult-call,.lm-cta) i{height:18px!important}
+html#we-site body #consultation .lm-cta::after{animation:none!important;display:none!important}
+html#we-site body :is(.consult-call,.lm-cta,.we-am__more,.we-lc__cta,.callback-btn) :is(span,strong){font:inherit!important;color:inherit!important}
+html#we-site body :is(.sol-link,.ticket-unlock){padding:10px 16px!important}
+html#we-site body .we-form button[type=submit]{width:100%;margin-top:8px!important}
+html#we-site body :is(.we-am__more,.we-lc__cta) svg{width:18px;height:18px;flex:none;padding:0;background:none}
+html#we-site body .we-lc__cta i{width:30px;height:30px}
+html#we-site body :is(.em-nav__cta,.em-nav__call){padding-inline:18px!important}
+/* Compensate for the chevron SVG's built-in trailing whitespace, so the
+   visible text and arrow have equal optical padding on the yellow header CTA. */
+html#we-site body #we-global-nav :is(.em-nav__cta,.em-nav__mobile-cta) .we-action-chevron{
+  margin-inline-end:-5px!important;
+}
+/* Header-only CTAs: intrinsic content width, compact padding, unchanged mobile touch targets. */
+@media(min-width:1181px){
+  html#we-site body #we-global-nav .em-nav__actions :is(.em-nav__cta,.em-nav__call){
+    box-sizing:border-box!important;
+    min-height:42px!important;height:auto!important;
+    width:max-content!important;min-width:0!important;max-width:none!important;
+    flex:0 0 auto!important;
+    padding:8px 12px!important;gap:7px!important;white-space:nowrap!important;
+  }
+  html#we-site body #we-global-nav .em-nav__call svg,
+  html#we-site body #we-global-nav .em-nav__cta .we-action-chevron{
+    width:14px!important;height:14px!important;flex:0 0 14px!important;
+  }
+  html#we-site body #we-global-nav .em-nav__cta .we-action-chevron{
+    margin-inline-end:-4px!important;
+  }
+}
+html#we-site body :is(.we-form button[type=submit],.cz-cta,.we-lc__nbtn,.we-lb__arrow):disabled{opacity:.55!important;cursor:not-allowed!important}
+html#we-site body :is(button,a):focus-visible{outline:2px solid var(--we-button-red);outline-offset:3px}
+@media(max-width:600px){
+  html#we-site body .em-nav__cta{min-height:40px!important;padding:8px 12px!important}
+  html#we-site body .em-nav__toggle{width:40px!important;height:40px!important;min-height:40px!important}
+  html#we-site body :is(.em-nav__mobile-call,.em-nav__mobile-cta){padding-inline:10px!important}
+  html#we-site body :is(.consult-call,.lm-cta){padding-inline:14px!important;gap:8px!important;white-space:normal}
+}
+@media(prefers-reduced-motion:reduce){
+ html#we-site body :is(.btn-red,
+  .we-btn--red,
+  .btn-yellow,
+  .nav-cta:not(div),
+  .em-nav__cta,
+  .em-nav__mobile-cta,
+  .hero .actions .button:first-child,
+  .callback-btn,
+  .submit-btn,
+  .form-submit,
+  .solid-btn,
+  .we-form button[type=submit],
+  .cta,
+  .lk-c,
+  .dp a,
+  .we-am__more,
+  .we-pop__cta,
+  .we-lc__cta,
+  .lx-btn:not(.is-ghost),
+  .ticket-unlock,
+  .sol-link,
+  .cz-cta,
+  .consult-call,
+  .lm-cta,
+  .btn-line,
+  .we-btn--line,
+  .em-nav__call,
+  .em-nav__mobile-call,
+  .hero .actions .button:nth-child(2),
+  .lx-btn.is-ghost,
+  .ap-bt a,
+  .we-lc__nbtn,
+  .we-lb__close,
+  .we-lb__arrow,
+  .modal-close,
+  .mx,
+  .em-nav__toggle,
+  .seg button[aria-pressed=true],
+  .lx-tab[aria-selected=true],
+  .cat-pill,
+  .we-pill,
+  .other-pill,
+  .motion-btn,
+  .we-dock button,
+  .cz-seg-btn,
+  .lx-tab,
+  .seg button:not([aria-pressed=true]),
+  .pr button,
+  .cz-tile){transition:none!important}
+}
+
+/* Preserve the visually-hidden reduced-motion toggle until keyboard focus. */
+html#we-site body .motion-btn:not(:focus-visible){min-height:0!important}
+/* Do not let legacy card hover animations replace a CTA's own colour transition. */
+html#we-site body #options .sol-card:hover .sol-link:not(:hover):not(:focus-visible){background:var(--we-control-bg,var(--we-button-red))!important;color:var(--we-control-fg,#fff)!important;transform:none!important;box-shadow:var(--we-control-shadow,var(--we-button-glow))!important}
+
+/* Restore the original frosted glass gradient on the red panel.
+   Keep the contrast fix for the arrow, and isolate the decorative shine from the label. */
+html#we-site body #other-solutions .other-pill {
+  box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  position:relative;isolation:isolate;overflow:hidden;
+  min-height:60px!important;height:100%!important;padding:10px 14px!important;
+  background:linear-gradient(155deg,rgba(255,255,255,.27),rgba(72,0,0,.16) 55%,rgba(255,255,255,.12))!important;
+  color:#fff!important;border:1px solid rgba(255,255,255,.53)!important;border-radius:999px!important;
+  box-shadow:inset 0 1.2px 0 rgba(255,255,255,.42),0 9px 20px rgba(120,0,0,.13)!important;
+  backdrop-filter:blur(22px) saturate(140%)!important;-webkit-backdrop-filter:blur(22px) saturate(140%)!important;
+  transition:border-color .25s ease,box-shadow .25s ease!important;
+}
+html#we-site body #other-solutions .other-pill::before {
+  content:"";position:absolute;inset:1px 3px auto;height:48%;border-radius:999px;
+  background:linear-gradient(180deg,rgba(255,255,255,.14),transparent);pointer-events:none;z-index:-1;
+}
+html#we-site body #other-solutions .other-pill::after {
+  content:"";position:absolute;top:-45%;left:-65%;width:52%;height:190%;z-index:0;
+  background:linear-gradient(105deg,transparent 15%,rgba(255,255,255,.24) 50%,transparent 85%);
+  transform:skewX(-20deg);pointer-events:none;opacity:0;
+}
+html#we-site body #other-solutions .other-pill > span:first-child {
+  position:relative;z-index:1;min-width:0;overflow-wrap:break-word;
+  font:600 13px/1.4 var(--we-type-body)!important;color:#fff!important;
+  text-shadow:0 1px 2px rgba(72,0,0,.38);
+}
+html#we-site body #other-solutions .other-pill > .pill-arr {
+  position:relative;z-index:1;display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border-radius:50%;
+  background:#fff!important;color:#ED2024!important;font:600 18px/1 var(--we-type-body)!important;
+  transition:transform .22s ease,background-color .22s ease,color .22s ease!important;
+}
+html#we-site body #other-solutions .other-pill:is(:hover,:focus-visible) {
+  background:linear-gradient(155deg,rgba(255,255,255,.32),rgba(72,0,0,.12) 55%,rgba(255,255,255,.17))!important;
+  color:#fff!important;border-color:rgba(255,255,255,.72)!important;transform:none!important;
+}
+html#we-site body #other-solutions .other-pill:is(:hover,:focus-visible)::after {
+  animation:we-service-pill-shine .85s ease-out 1;
+}
+@keyframes we-service-pill-shine {
+  0%{left:-65%;opacity:0}
+  18%{opacity:1}
+  80%{opacity:.8}
+  100%{left:120%;opacity:0}
+}
+html#we-site body #other-solutions .other-pill:is(:hover,:focus-visible) > .pill-arr {
+  transform:translate(1px,-1px);background:#fff!important;color:#ED2024!important;
+}
+html#we-site body #other-solutions .other-pill:focus-visible {outline:2px solid #fff!important;outline-offset:3px;}
+@media(max-width:640px){html#we-site body #other-solutions .other-pill{min-height:56px!important;padding:9px 12px!important;gap:8px}}
+@media(prefers-reduced-motion:reduce){
+  html#we-site body #other-solutions .other-pill,html#we-site body #other-solutions .other-pill > .pill-arr {transition:none!important;transform:none!important}
+  html#we-site body #other-solutions .other-pill::after {animation:none!important;opacity:0!important}
+}
+
+/* Shared card families */
+/* WE Design System: nine card families, shared geometry and surface tokens.
+   This layer deliberately does not alter section grid order, animation measurements,
+   photo aspect ratios, carousel mechanics, or existing selection / form handlers. */
+:root{
+  --we-card-white:#fff;
+  --we-card-line:#E9E7E5;
+  --we-card-ink:#161616;
+  --we-card-radius:24px;
+  --we-card-radius-large:30px;
+  --we-card-radius-inner:20px;
+  --we-card-radius-small:18px;
+  --we-card-padding:24px;
+  --we-card-shadow:0 10px 28px rgba(22,22,22,.065),0 2px 6px rgba(22,22,22,.025);
+  --we-card-shadow-hover:0 17px 36px rgba(22,22,22,.11);
+  --we-card-glass:linear-gradient(145deg,rgba(255,255,255,.90),rgba(255,255,255,.68));
+  --we-card-glass-line:rgba(255,255,255,.86);
+  --we-card-glass-shadow:0 8px 24px rgba(22,22,22,.14),inset 0 1px 0 rgba(255,255,255,.95);
+}
+/* A. Highlight Illustration Explanation: identical white shell and dotted art
+   frame on Home, Workspaces, Managed Offices and One Person Office. */
+html#we-site body :is(#homeHighlights,#weHl,#managedHl,#highlights .we-hl) .we-hl__card{
+  --we-card-family:highlight-illustration;
+  --fg:#161616;--fg2:#161616;--art:#161616;--art-accent:#ED2024;--panel:#f7f1ec;
+  position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;
+  gap:clamp(18px,3vh,26px);padding:12px 12px clamp(24px,3.6vh,32px)!important;
+  border-radius:var(--we-card-radius-large)!important;
+  background:#fff!important;border:1px solid var(--we-card-line)!important;
+  box-shadow:var(--we-card-shadow)!important;overflow:hidden;isolation:isolate;
+}
+html#we-site body :is(#homeHighlights,#weHl,#managedHl,#highlights .we-hl) .we-hl__art{
+  position:relative;display:grid;place-items:center;box-sizing:border-box;
+  height:clamp(150px,22vh,196px);padding:14px 18px;border-radius:var(--we-card-radius-inner)!important;
+  --shape:#fff;--shape-o:.85;color:var(--art);
+  background:radial-gradient(rgba(22,22,22,.055) 1px,transparent 1.35px) 0 0/16px 16px,var(--panel);
+}
+html#we-site body :is(#homeHighlights,#weHl,#managedHl,#highlights .we-hl) .we-hl__txt{padding:0 14px}
+html#we-site body :is(#homeHighlights,#weHl,#managedHl,#highlights .we-hl) .we-hl__txt h3{
+  color:var(--fg)!important;font:600 21px/1.25 var(--we-type-heading)!important;letter-spacing:-.02em!important;margin:0 0 12px!important
+}
+html#we-site body :is(#homeHighlights,#weHl,#managedHl,#highlights .we-hl) .we-hl__txt p{
+  color:var(--fg2)!important;font:400 14px/1.65 var(--we-type-body)!important;letter-spacing:0!important;margin:0!important
+}
+html#we-site body #homeHighlights{max-width:1460px;gap:16px}
+#homeHighlights .we-hl__card::before{
+  content:"";position:absolute;z-index:-1;left:var(--mx,50%);top:var(--my,100%);width:300%;aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle,#ED2024 55%,#d11a1e);transform:translate(-50%,-50%) scale(0);
+  transition:transform .8s cubic-bezier(.65,0,.25,1),left .8s cubic-bezier(.65,0,.25,1),top .8s cubic-bezier(.65,0,.25,1);
+  pointer-events:none;
+}
+#homeHighlights .we-hl__art>svg{width:82%;height:82%;display:block;overflow:visible;shape-rendering:geometricPrecision}
+#homeHighlights .outline{stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#homeHighlights .paper{fill:var(--shape);fill-opacity:var(--shape-o)}
+#homeHighlights .fine{stroke:currentColor;stroke-opacity:.68}
+#homeHighlights .accent-fill{fill:var(--art-accent)}
+#homeHighlights .accent-stroke{stroke:var(--art-accent)}
+#homeHighlights .check{stroke:white;fill:none}
+#homeHighlights .we-hl__plus{position:absolute;right:12px;top:12px;width:18px;height:18px;transition:transform .35s ease}
+#homeHighlights .we-hl__plus .pl{width:100%;height:100%;display:block}
+#homeHighlights .we-hl__txt :is(h3,p),#homeHighlights .we-hl__art{transition:color .25s ease .3s,background-color .25s ease .3s}
+@media(hover:hover) and (pointer:fine){
+  html#we-site body :is(#homeHighlights,#weHl,#managedHl,#highlights .we-hl) .we-hl__card:hover{
+    box-shadow:0 24px 44px rgba(237,32,36,.20)!important
+  }
+  #homeHighlights .we-hl__card:hover::before{transform:translate(-50%,-50%) scale(1)}
+  html#we-site body :is(#homeHighlights,#weHl,#managedHl,#highlights .we-hl) .we-hl__card:hover .we-hl__txt :is(h3,p){color:#fff!important}
+  html#we-site body :is(#homeHighlights,#weHl,#managedHl,#highlights .we-hl) .we-hl__card:hover .we-hl__art{
+    color:#fff;--art:#fff;--art-accent:#FFB900;--shape:#fff;--shape-o:.18;
+    background:radial-gradient(rgba(255,255,255,.22) 1px,transparent 1.4px) 0 0/16px 16px,rgba(255,255,255,.14);
+  }
+  #homeHighlights .we-hl__card:hover .we-hl__plus{transform:rotate(90deg)}
+  #homeHighlights .we-hl__card:hover .we-hl__plus path:first-child{stroke:#fff}
+}
+/* B. Detailed Benefit A. Shared restrained white shell; no coloured border bars. */
+html#we-site body :is(.eq-c:not(.eq-s),.benefit-card){
+  --we-card-family:benefit-a;
+  background:var(--we-card-white)!important;border:1px solid var(--we-card-line)!important;
+  border-radius:var(--we-card-radius)!important;box-shadow:var(--we-card-shadow)!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  color:var(--we-card-ink)!important;
+  padding:var(--we-card-padding)!important;
+}
+html#we-site body :is(.eq-c:not(.eq-s),.benefit-card) h3{
+  font:600 21px/1.25 var(--we-type-heading)!important;color:var(--we-card-ink)!important;letter-spacing:-.02em!important;
+}
+html#we-site body :is(.eq-c:not(.eq-s),.benefit-card) p{
+  font:400 14px/1.65 var(--we-type-body)!important;color:var(--we-card-ink)!important;
+}
+/* C. Highlight Point: icon/label, or metric/label, on a clean white card. */
+html#we-site body :is(#weAm .we-am__item,#weAmPop .we-pop__tile,.eq-c.eq-s,.metric,.stat-card){
+  --we-card-family:highlight-point;
+  background:#fff!important;border:1px solid var(--we-card-line)!important;
+  border-radius:var(--we-card-radius-small)!important;
+  box-shadow:var(--we-card-shadow)!important;color:var(--we-card-ink)!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+html#we-site body :is(#weAm .we-am__item,#weAmPop .we-pop__tile) .we-am__ic{
+  background:#fff5f4!important;color:#ED2024!important;border:1px solid rgba(237,32,36,.16)!important;border-radius:12px!important
+}
+html#we-site body :is(#weAm .we-am__item,#weAmPop .we-pop__tile) h3{color:#161616!important;font:600 16px/1.35 var(--we-type-body)!important}
+html#we-site body :is(.eq-s>span,.metric>span:not(.star),.stat-card>span:not(.star),.stat-card>p){
+  font:600 16px/1.35 var(--we-type-body)!important;white-space:normal!important;color:#161616!important
+}
+/* D. Process cards. Retain staircase geometry, labels and illustrated sequence. */
+html#we-site body #how-it-works .hs-card{
+  --we-card-family:process;background:#fff!important;
+  border:1px solid var(--we-card-line)!important;border-radius:var(--we-card-radius)!important;
+  box-shadow:var(--we-card-shadow)!important;
+}
+html#we-site body #how-it-works .hs-card h3{font:600 21px/1.25 var(--we-type-heading)!important;color:var(--we-card-ink)!important}
+html#we-site body #how-it-works .hs-card p{font:400 14px/1.65 var(--we-type-body)!important;color:var(--we-card-ink)!important}
+/* E. Detailed Benefit B. Keep the pinned stack, red/yellow reveal faces, and
+   the approved alternating single-office layout. Only unify the resting surfaces. */
+html#we-site body #benefits .bn-card{
+  --we-card-family:benefit-b;border-radius:var(--we-card-radius)!important;
+}
+html#we-site body #benefits .bn-card .bn-front{
+  background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(250,249,248,.94))!important;
+  border:1px solid var(--we-card-line)!important;
+  box-shadow:var(--we-card-shadow)!important;
+}
+html#we-site body #benefits :is(.bn-front,.bn-back,.bn-photo,.bn-row-photo){border-radius:var(--we-card-radius-inner)!important}
+html#we-site body #benefits .bn-row{
+  --we-card-family:benefit-b;
+  border:1px solid var(--we-card-line);border-radius:var(--we-card-radius);
+  background:linear-gradient(145deg,#fff,rgba(250,249,248,.94));
+  padding:16px;box-shadow:var(--we-card-shadow);
+}
+html#we-site body #benefits .bn-row-photo{box-shadow:none!important}
+html#we-site body #benefits :is(.bn-title,.bn-row-heading){font:600 21px/1.25 var(--we-type-heading)!important}
+html#we-site body #benefits :is(.bn-text,.bn-row-desc){font:400 14px/1.65 var(--we-type-body)!important}
+/* F. Accordion: common white card and unambiguous +/- indicator. Keep native
+   disclosure semantics, max-height animations and existing event handling. */
+html#we-site body .faq-item{
+  --we-card-family:accordion;
+  background:#fff!important;border:1px solid var(--we-card-line)!important;
+  border-radius:var(--we-card-radius-small)!important;box-shadow:var(--we-card-shadow)!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+html#we-site body .faq-item:is([open],.open,.is-open){
+  background:#fff!important;border-color:rgba(237,32,36,.26)!important;
+  box-shadow:var(--we-card-shadow)!important
+}
+html#we-site body .faq-item :is(summary,.faq-q,.faq-toggle){
+  font:600 16px/1.4 var(--we-type-body)!important;color:#161616!important;letter-spacing:0!important;
+}
+html#we-site body .faq-item :is(.faq-sign,.plus){
+  color:#ED2024!important;background:#fff5f4!important;
+  flex:none;border-radius:50%!important;width:30px!important;height:30px!important;
+  font:500 19px/1 var(--we-type-body)!important;display:grid;place-items:center;
+}
+html#we-site body .faq-item :is(.faq-answer,.faq-a p){
+  font:400 14px/1.65 var(--we-type-body)!important;color:#161616!important;
+}
+/* G. Testimonial cards. Preserve the marquee, review timing and existing content. */
+html#we-site body :is(.tq,.t-card,.testimonial){
+  --we-card-family:testimonial;
+  background:#fff!important;border:1px solid var(--we-card-line)!important;
+  border-radius:var(--we-card-radius)!important;box-shadow:var(--we-card-shadow)!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+html#we-site body :is(.tq,.t-card,.testimonial) :is(blockquote,#reviewQuote){
+  font:400 14px/1.65 var(--we-type-body)!important;color:#161616!important;
+}
+html#we-site body :is(.tq,.t-card,.testimonial) :is(.t-author strong,.review-author strong,.tq-p b){
+  font:600 16px/1.35 var(--we-type-body)!important;color:#161616!important;
+}
+html#we-site body .testimonial > strong{font:600 16px/1.35 var(--we-type-body)!important;color:#161616!important}
+html#we-site body :is(.t-author,.review-author,.tq-p) small{
+  display:block;margin-top:4px;font:400 14px/1.5 var(--we-type-body)!important;color:#161616!important
+}
+/* H. Options Card A: clean photo tiles; the whole photo opens the existing lightbox. */
+html#we-site body #weGal .we-tile{
+  --we-card-family:option-a;
+  border-radius:var(--we-card-radius-inner)!important;
+}
+html#we-site body #weGal .we-tile::before{content:none!important;display:none!important}
+/* I. Options Card B: common photo enclosure and frosted content surface.
+   Selected office accents and special-offer dark card stay distinct. */
+html#we-site body :is(.lk,.office-tile,.sol-card,.location-card.choose-location,.we-lc__photo){
+  --we-card-family:option-b;
+  border-radius:var(--we-card-radius)!important;
+  box-shadow:var(--we-card-shadow)!important;
+}
+html#we-site body :is(.lk-g,.office-tile:not(.office-special) .office-glass,#options .sol-card .sol-glass,.location-card.choose-location .location-label,.we-lc__card){
+  border-radius:var(--we-card-radius-inner)!important;
+  background:var(--we-card-glass)!important;border:1px solid var(--we-card-glass-line)!important;
+  backdrop-filter:blur(22px) saturate(140%)!important;-webkit-backdrop-filter:blur(22px) saturate(140%)!important;
+  box-shadow:var(--we-card-glass-shadow)!important;color:#161616!important;
+}
+html#we-site body :is(.lk-g h3,.office-tile:not(.office-special) .office-glass strong,#options .sol-name,.location-card.choose-location .location-label h3){
+  font:600 21px/1.25 var(--we-type-heading)!important;color:#161616!important;
+}
+html#we-site body :is(.lk-a,.sol-desc){font:400 14px/1.65 var(--we-type-body)!important;color:#161616!important}
+html#we-site body :is(.office-tile:not(.office-special) .office-arrow,.location-label .round-arrow){
+  width:44px!important;height:44px!important;flex:0 0 44px;display:grid;place-items:center;
+  border-radius:50%;background:#ED2024!important;color:#fff!important;font-size:20px!important
+}
+html#we-site body #options .sol-card[data-highlight=true]{
+  box-shadow:0 0 0 2px #ED2024,var(--we-card-shadow-hover)!important;
+}
+@media(hover:hover) and (pointer:fine){
+  html#we-site body :is(#weAm .we-am__item,#weAmPop .we-pop__tile,.lk,.office-tile,.sol-card,.location-card.choose-location):hover{
+    box-shadow:var(--we-card-shadow-hover)!important
+  }
+  html#we-site body #options .sol-card[data-highlight=true]:hover{
+    box-shadow:0 0 0 2px #ED2024,var(--we-card-shadow-hover)!important
+  }
+}
+@media(max-width:1100px){
+  html#we-site body :is(#homeHighlights,#weHl,#managedHl,#highlights .we-hl) .we-hl__art{height:190px}
+}
+@media(max-width:640px){
+  :root{--we-card-radius-large:26px;--we-card-radius:22px;--we-card-radius-inner:18px;--we-card-radius-small:16px;--we-card-padding:18px}
+  html#we-site body :is(#homeHighlights,#weHl,#managedHl,#highlights .we-hl) .we-hl__art{height:176px}
+  html#we-site body #benefits .bn-row{padding:12px}
+
+}
+@media(prefers-reduced-motion:reduce){
+  #homeHighlights .we-hl__card::before,#homeHighlights .we-hl__plus,#homeHighlights .we-hl__art,#homeHighlights .we-hl__txt :is(h3,p){transition:none!important}
+}
+
+/* FAQ indicators: real plus/minus glyphs, never a rotated cross.
+   State comes from the existing native disclosure or ARIA-expanded controls. */
+html#we-site body .faq-item :is(.faq-q > .plus,button.faq-toggle > .faq-sign,summary > span.faq-toggle){
+  display:grid!important;place-items:center;flex:0 0 30px;
+  width:30px!important;height:30px!important;border-radius:50%!important;
+  background:#fff5f4!important;color:#ED2024!important;
+  font-size:0!important;line-height:1!important;
+  transform:none!important;rotate:none!important;transition:background-color .2s ease!important;
+}
+html#we-site body .faq-item :is(.faq-q > .plus,button.faq-toggle > .faq-sign,summary > span.faq-toggle)::before{
+  content:"+";display:block;font:600 19px/1 var(--we-type-body,'Poppins',sans-serif);
+  color:#ED2024;transform:none!important;
+}
+html#we-site body .faq-item :is(.faq-q[aria-expanded="true"] > .plus,button.faq-toggle[aria-expanded="true"] > .faq-sign)::before,
+html#we-site body details.faq-item[open] summary > span.faq-toggle::before{content:"−"}
+@media(prefers-reduced-motion:reduce){
+  html#we-site body .faq-item :is(.faq-q > .plus,button.faq-toggle > .faq-sign,summary > span.faq-toggle){transition:none!important}
+}
+
+/* Approved Managed Offices text-heading variant, shared by all four grids.
+   Keep existing section widths and responsive grid placement. */
+html#we-site body :is(#homeHighlights,#weHl,#managedHl)[data-card-variant="text-heading"] > .we-hl__card > .we-hl__art{
+  display:flex;flex-direction:column;align-items:stretch;justify-content:center;
+  box-sizing:border-box;flex:none;width:100%;min-width:0;height:auto!important;min-height:104px;
+  padding:18px 40px 18px 14px!important;
+  background:radial-gradient(rgba(22,22,22,.055) 1px,transparent 1.35px) 0 0/16px 16px,#f7f1ec;
+}
+html#we-site body :is(#homeHighlights,#weHl,#managedHl)[data-card-variant="text-heading"] > .we-hl__card > .we-hl__art h3{
+  margin:0!important;padding:0!important;box-sizing:border-box;display:block;
+  width:100%;max-width:100%!important;max-inline-size:100%!important;min-width:0;
+  font:600 21px/1.25 var(--we-type-heading,'Bricolage Grotesque',Arial,sans-serif)!important;
+  letter-spacing:-.02em!important;text-align:left!important;text-wrap:balance;
+  overflow-wrap:anywhere;color:#161616!important;transition:color .25s ease .36s;
+}
+@media(hover:hover) and (pointer:fine){
+  html#we-site body :is(#homeHighlights,#weHl,#managedHl)[data-card-variant="text-heading"] .we-hl__card:hover .we-hl__art{
+    background:radial-gradient(rgba(255,255,255,.22) 1px,transparent 1.4px) 0 0/16px 16px,rgba(255,255,255,.14);
+  }
+  html#we-site body :is(#homeHighlights,#weHl,#managedHl)[data-card-variant="text-heading"] .we-hl__card:hover .we-hl__art h3{color:#fff!important}
+  html#we-site body #homeHighlights[data-card-variant="text-heading"] .we-hl__card:hover{transform:translateY(-6px)}
+}
+@media(max-width:640px){
+  html#we-site body :is(#homeHighlights,#weHl,#managedHl)[data-card-variant="text-heading"] > .we-hl__card > .we-hl__art{min-height:96px;padding-block:16px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  html#we-site body [data-card-variant="text-heading"] .we-hl__art h3{transition:none!important}
+}
+
+/* Shared section families */
+/* WE Design System — Sections & Backgrounds.
+   Keep the site's approved white canvas. Hero atmosphere is the one documented
+   page-background exception. All other brand effects are local to components. */
+:root {
+  --we-section-white:#fff;
+  --we-section-hero:radial-gradient(ellipse at 8% 24%,rgba(255,185,0,.065),transparent 54%),
+    radial-gradient(ellipse at 94% 30%,rgba(237,32,36,.055),transparent 53%);
+  --we-section-panel-radius:30px;
+  --we-section-panel-line:rgba(255,255,255,.94);
+  --we-section-panel-glass:linear-gradient(145deg,rgba(255,255,255,.93),rgba(255,255,255,.68));
+  --we-section-panel-shadow:0 18px 42px rgba(22,22,22,.075),inset 0 1px 0 rgba(255,255,255,.95);
+  --we-section-panel-blur:22px;
+}
+/* Hero Section: full-width white base, gentle atmosphere, original entry motion. */
+html#we-site body :is(section.hero,section.hero-section,section.we-hero.hp.hp-b){
+  --we-section-family:hero;
+  background-color:var(--we-section-white)!important;
+  background-image:var(--we-section-hero)!important;
+  background-repeat:no-repeat!important;
+}
+/* Card Section: keep original grid/rail dimensions, stacking and content.
+   Do not add wrapper cards or introduce new coloured section backgrounds. */
+html#we-site body :is(section.feat,section.lc,section.tm,section#photos,section#highlights,
+  section#amenities,section#solutions,section#locations,section#testimonials,
+  section#offices,section#values,section#options,section#benefits,section#how-it-works,
+  section#faq,section#faqs){
+  --we-section-family:cards;
+  background:var(--we-section-white)!important;
+}
+/* Lead Magnet: the containing section stays white, approved offer/ticket glow
+   and animation stay local. The two consultation compositions remain unchanged. */
+html#we-site body :is(section#find-fit,section#property-brochure,section#office-checklist,section#consultation,section.ap#app,section.other-wrap){
+  --we-section-family:lead-magnet;
+  background:var(--we-section-white)!important;
+}
+html#we-site body :is(#find-fit .qb,.ap .dp,#consultation .lm-banner){
+  --we-section-panel:lead-magnet;
+  border-radius:var(--we-section-panel-radius)!important;
+  border:1px solid var(--we-section-panel-line)!important;
+  background:var(--we-section-panel-glass)!important;
+  box-shadow:var(--we-section-panel-shadow)!important;
+  backdrop-filter:blur(var(--we-section-panel-blur)) saturate(125%);
+  -webkit-backdrop-filter:blur(var(--we-section-panel-blur)) saturate(125%);
+}
+/* Other Solutions is an existing brand-gradient lead/navigation magnet.
+   Preserve the red enclosure and the recently approved glass pills. */
+html#we-site body #other-solutions{
+  --we-section-panel:lead-magnet;
+  border-radius:var(--we-section-panel-radius)!important;
+}
+/* Subsection: translucent white enclosures for interactive content.
+   Existing forms keep the approved dedicated shared-form treatment. */
+html#we-site body :is(section#customise,section#why-us,section#enquiry,section.eq#enquire){
+  --we-section-family:subsection;
+  background:var(--we-section-white)!important;
+}
+html#we-site body :is(.cz-panel,.we-gal__shell,.we-lc__mapcard){
+  --we-section-panel:subsection;
+  border-radius:var(--we-section-panel-radius)!important;
+  border:1px solid var(--we-section-panel-line)!important;
+  background:var(--we-section-panel-glass)!important;
+  box-shadow:var(--we-section-panel-shadow)!important;
+  backdrop-filter:blur(var(--we-section-panel-blur)) saturate(125%);
+  -webkit-backdrop-filter:blur(var(--we-section-panel-blur)) saturate(125%);
+}
+html#we-site body .we-form-panel{--we-section-panel:subsection;}
+/* Keep the original hero glass panel/ticket and all animated geometry intact. */
+@media(max-width:640px){:root{--we-section-panel-radius:25px}}
+
+/* Property overview and brochure follow the shared white section system. */
+html#we-site body section.we-property-about{--we-section-family:subsection;background:#fff!important;padding-block:45px!important}
+html#we-site body #property-brochure .we-property-download-link{font:600 13px/1.5 var(--we-type-body)!important}
+
+/* Final design consistency */
+/* Final consistency pass: shared rhythm, footer, illustration markers,
+   FAQ spacing, consultation composition and a single glass material scale. */
+:root{
+  --we-section-space:45px;
+  --we-section-space-mobile:45px;
+  --we-faq-pad-x:20px;
+  --we-faq-pad-y:12px;
+  --we-faq-gap:10px;
+  --we-glass-blur:22px;
+  --we-glass-strong-blur:26px;
+  --we-glass-saturation:125%;
+  --we-glass-surface:linear-gradient(145deg,rgba(255,255,255,.93),rgba(255,255,255,.68));
+  --we-glass-edge:rgba(255,255,255,.94);
+  --we-glass-shadow:0 18px 42px rgba(22,22,22,.075),inset 0 1px 0 rgba(255,255,255,.95);
+  --we-glass-overlay-shadow:0 8px 24px rgba(22,22,22,.14),inset 0 1px 0 rgba(255,255,255,.95);
+}
+/* Keep first-fold hero geometry and pinned scene internals unchanged. */
+html#we-site body section:is(.feat,.lc,.tm,#find-fit,section.ap#app,section.eq#enquire,
+  #photos,#highlights,#amenities,#solutions,#locations,#testimonials,#enquiry,
+  #offices,.other-wrap,#office-checklist,#values,#options,#customise,#consultation,#why-us,#faq,#faqs){
+  padding-block:var(--we-section-space) var(--we-section-end-space,var(--we-section-space))!important;
+}
+html#we-site body section#benefits:not(.benefits-section){padding-block:var(--we-section-space)!important}
+html#we-site body #benefits.benefits-section:not(.bn-live) .bn-inner{padding-block:var(--we-section-space)!important}
+html#we-site body #how-it-works .hs-inner{padding-block:var(--we-section-space)!important}
+/* Same two-tone plus marker on every highlight illustration, without a new
+   focus target. Use pseudo-element so existing SVG accessibility is preserved. */
+html#we-site body .we-hl__art .we-hl__plus{display:none!important}
+html#we-site body .we-hl__art::after{
+  content:"";display:block;position:absolute;top:13px;right:13px;width:20px;height:20px;
+  border-radius:0;pointer-events:none;z-index:2;
+  background:linear-gradient(#161616,#161616) center/18px 2.8px no-repeat,
+    linear-gradient(#ED2024,#ED2024) center/2.8px 18px no-repeat;
+  transform:rotate(0deg);transition:transform .35s ease,background .25s ease .3s;
+}
+html#we-site body .we-hl__art>svg[stroke-width="2"],
+html#we-site body .we-hl__art>svg [stroke-width="1.9"],
+html#we-site body .we-hl__art>svg [stroke-width="1.95"],
+html#we-site body .we-hl__art>svg [stroke-width="2"],
+html#we-site body .we-hl__art>svg [stroke-width="2.15"]{stroke-width:2.5!important}
+html#we-site body .we-hl__art>svg [stroke-width="1.35"],
+html#we-site body .we-hl__art>svg [stroke-width="1.4"]{stroke-width:1.65!important}
+html#we-site body .we-hl__art>svg [stroke-width="2.4"],
+html#we-site body .we-hl__art>svg [stroke-width="2.45"],
+html#we-site body .we-hl__art>svg [stroke-width="2.5"]{stroke-width:2.8!important}
+@media(hover:hover) and (pointer:fine){
+  html#we-site body .we-hl__card:hover .we-hl__art::after{
+    transform:rotate(90deg);
+    background:linear-gradient(#fff,#fff) center/18px 2.8px no-repeat,
+      linear-gradient(#FFB900,#FFB900) center/2.8px 18px no-repeat;
+  }
+}
+/* All three accordion implementations share geometry and typography;
+   the previously released real +/- indicator and ARIA states remain intact. */
+html#we-site body .faq-list{gap:var(--we-faq-gap)!important}
+html#we-site body .faq-item :is(summary,button.faq-q,button.faq-toggle){
+  box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;
+  min-height:56px!important;padding:var(--we-faq-pad-y) var(--we-faq-pad-x)!important;
+  gap:16px!important;font:600 16px/1.4 var(--we-type-body)!important;text-align:left;
+}
+html#we-site body .faq-item :is(.faq-q,button.faq-toggle)>span:first-child{font:inherit!important;letter-spacing:0!important}
+html#we-site body .faq-item .faq-answer{padding:0 var(--we-faq-pad-x) var(--we-faq-pad-y)!important;max-width:none!important}
+html#we-site body .faq-item .faq-a p{margin:0!important;padding:0 var(--we-faq-pad-x) var(--we-faq-pad-y)!important}
+html#we-site body .faq-item .faq-a{padding:0!important}
+html#we-site body .faq-item :is(.faq-answer,.faq-a p){font:400 14px/1.65 var(--we-type-body)!important;color:#161616!important}
+/* Approved flat consultation composition: one common layout, no detached
+   enclosing surface. Both original ticket constructions and content remain. */
+html#we-site body :is(#office-checklist .consult-card,#consultation .lm-banner){
+  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,.95fr)!important;
+  align-items:center;gap:44px!important;padding:0!important;overflow:visible!important;
+  background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+html#we-site body :is(#office-checklist>.frame,#consultation>.container){width:min(1324px,calc(100% - 96px))!important;margin-inline:auto}
+html#we-site body :is(.consult-copy,.lm-copy) h2{font:700 var(--we-type-section)/1.16 var(--we-type-heading)!important;letter-spacing:-.025em!important;margin:12px 0 16px!important;max-width:14em}
+html#we-site body :is(.consult-kicker,.lm-eyebrow){font:600 16px/1.35 var(--we-type-body)!important;color:#ED2024!important;margin:0!important;letter-spacing:0!important}
+html#we-site body :is(.consult-desc,.lm-note){font:400 14px/1.65 var(--we-type-body)!important;margin:0 0 20px!important;color:#161616!important}
+html#we-site body :is(.consult-points,.lm-points){display:flex!important;flex-wrap:wrap;gap:12px 20px!important;margin:0 0 24px!important;padding:0!important;list-style:none}
+html#we-site body :is(.consult-points,.lm-points) li{font:400 16px/1.5 var(--we-type-body)!important;color:#161616!important}
+html#we-site body :is(#office-checklist .consult-art,#consultation .lm-offer){
+  width:min(100%,510px)!important;max-width:510px!important;justify-self:center;margin:10px auto!important;
+}
+html#we-site body #office-checklist .consult-art{height:280px!important}
+html#we-site body #office-checklist .ticket{
+  inset:0!important;transform:rotate(-1.6deg);padding:28px 28px 0!important;
+  border-radius:26px!important;background:linear-gradient(150deg,#ffd04d,#ffb900 55%,#f5a800)!important;
+  --perf-y:calc(100% - 70px);--ticket-notch:14px;
+}
+html#we-site body #office-checklist .ticket-back{inset:0!important;border-radius:26px!important;transform:rotate(4deg) translate(8px,8px)!important;background:linear-gradient(150deg,#ED2024,#a50f15)!important}
+html#we-site body #office-checklist .ticket p,
+html#we-site body #consultation .lm-offer-intro{font:600 16px/1.35 var(--we-type-body)!important;color:#161616!important;margin:0!important}
+html#we-site body #office-checklist .ticket b,
+html#we-site body #consultation .lm-offer-big{font:800 clamp(44px,5vw,72px)/1 var(--we-type-heading)!important;letter-spacing:-.06em!important;color:#161616!important;white-space:nowrap}
+html#we-site body #office-checklist .ticket b{margin:auto 0!important}
+html#we-site body #office-checklist .ticket-perf{margin:0 -28px!important;border-top:2px dashed rgba(22,22,22,.34)!important}
+html#we-site body #office-checklist .ticket small{font:600 16px/1.35 var(--we-type-body)!important;display:flex;align-items:center;min-height:68px;margin:0!important}
+html#we-site body #consultation .lm-ticket{--stub:70px;min-height:280px;border-radius:26px!important}
+html#we-site body #consultation .lm-ticket-top{flex:1;justify-content:space-between;padding:28px!important}
+html#we-site body #consultation .lm-ticket-stub{min-height:70px;padding:0 28px!important}
+html#we-site body #consultation .lm-offer-after{font:600 16px/1.35 var(--we-type-body)!important;color:#161616!important}
+html#we-site body #office-checklist .ticket::after{
+  content:"";position:absolute;pointer-events:none;top:-30%;left:-45%;width:50%;height:160%;
+  transform:rotate(18deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);
+  animation:we-consult-sheen 6s ease-in-out 1.8s infinite;
+}
+@keyframes we-consult-sheen{0%,56%{left:-55%;opacity:0}62%{opacity:1}82%,100%{left:130%;opacity:0}}
+/* Shared glass material; strong form and navigation glass retain 26px,
+   overlays and decorative glass use 22px. Brand pills retain their own tint. */
+html#we-site body :is(.cz-panel,.we-gal__shell,.we-lc__mapcard,#find-fit .qb,.ap .dp){
+  background:var(--we-glass-surface)!important;border-color:var(--we-glass-edge)!important;
+  box-shadow:var(--we-glass-shadow)!important;
+  backdrop-filter:blur(var(--we-glass-blur)) saturate(var(--we-glass-saturation))!important;
+  -webkit-backdrop-filter:blur(var(--we-glass-blur)) saturate(var(--we-glass-saturation))!important;
+}
+html#we-site body :is(.lk-g,.office-tile:not(.office-special) .office-glass,#options .sol-card .sol-glass,.location-label,.we-lc__card,.hero-panel){
+  backdrop-filter:blur(var(--we-glass-blur)) saturate(var(--we-glass-saturation))!important;
+  -webkit-backdrop-filter:blur(var(--we-glass-blur)) saturate(var(--we-glass-saturation))!important;
+  border-color:var(--we-glass-edge)!important;box-shadow:var(--we-glass-overlay-shadow)!important
+}
+html#we-site body :is(.we-form-panel,.em-nav){
+  backdrop-filter:blur(var(--we-glass-strong-blur)) saturate(var(--we-glass-saturation))!important;
+  -webkit-backdrop-filter:blur(var(--we-glass-strong-blur)) saturate(var(--we-glass-saturation))!important;
+}
+@media(max-width:900px){
+  html#we-site body :is(#office-checklist .consult-card,#consultation .lm-banner){grid-template-columns:1fr!important;gap:28px!important}
+}
+@media(max-width:640px){
+  :root{--we-section-space:var(--we-section-space-mobile);--we-faq-pad-x:16px;--we-faq-pad-y:12px;--we-faq-gap:8px}
+  html#we-site body .faq-item :is(summary,button.faq-q,button.faq-toggle){min-height:54px!important;gap:12px!important}
+  html#we-site body :is(#office-checklist>.frame,#consultation>.container){width:calc(100% - 36px)!important}
+  html#we-site body #office-checklist .consult-art{height:238px!important}
+  html#we-site body #consultation .lm-ticket{min-height:238px}
+}
+@media(prefers-reduced-motion:reduce){
+  html#we-site body .we-hl__art::after{transition:none!important}
+  html#we-site body #office-checklist .ticket::after{animation:none!important;display:none!important}
+}
+
+
+/* Cross-page client refinements */
+/* Cross-page implementation of approved Managed Offices interaction and form rules. */
+html#we-site body :is(.btn-line,.we-btn--line,.em-nav__call,.em-nav__mobile-call,.lx-btn.is-ghost){
+  border-color:rgba(22,22,22,.22)!important;color:#161616!important;
+  background:linear-gradient(135deg,rgba(255,255,255,.9),rgba(255,255,255,.7))!important;
+  transition:border-color .25s ease,color .25s ease,box-shadow .25s ease!important;
+}
+html#we-site body :is(.btn-line,.we-btn--line,.em-nav__call,.em-nav__mobile-call,.lx-btn.is-ghost):is(:hover,:focus-visible){
+  border-color:#ED2024!important;color:#ED2024!important;
+  background:linear-gradient(135deg,rgba(255,255,255,.9),rgba(255,255,255,.7))!important;
+}
+html#we-site body .we-action-chevron{
+  display:inline-block;width:18px;height:18px;flex:0 0 18px;vertical-align:middle;stroke:currentColor;transition:transform .22s ease;
+}
+html#we-site body :is(a,button):hover > .we-action-chevron{transform:translateX(2px)}
+html#we-site body :is(.btn-red,.btn-yellow,.we-btn--red,.btn-line,.we-btn--line,.em-nav__cta,.em-nav__mobile-cta,.sol-link,.cz-cta,.ticket-unlock,.lm-cta,.we-pop__cta,.we-form button[type=submit]):has(> .we-action-chevron){
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+}
+html#we-site body .round-arrow:has(.we-action-chevron){display:grid;place-items:center}
+html#we-site body section#top.we-hero.hp.hp-b{padding-top:var(--we-workspaces-hero-top,156px)!important}
+html#we-site body :is(#eqForm,#enquiryForm,#officeEnquiry .field-grid){
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px 16px!important;align-content:start;
+}
+html#we-site body :is(#eqForm,#enquiryForm,#officeEnquiry .field-grid)>.we-field:not(:has(textarea)){grid-column:auto!important;grid-row:auto!important;min-width:0}
+html#we-site body :is(#eqForm,#enquiryForm,#officeEnquiry .field-grid)>.we-field:has(textarea){grid-column:1/-1!important}
+html#we-site body :is(#eqForm,#enquiryForm,#officeEnquiry) button[type=submit]{margin-top:18px!important}
+html#we-site body :is(#eqForm,#enquiryForm,#officeEnquiry) .form-help{margin-top:12px!important}
+html#we-site body .we-enquiry-section,html#we-site body .we-enquiry-layout{overflow:visible!important}
+html#we-site body .we-enquiry-layout{align-items:start!important}
+html#we-site body .we-sticky-enquiry{position:sticky!important;top:var(--we-sticky-top,104px);align-self:start!important;height:auto!important;min-height:0!important}
+html#we-site body #consultation .lm-copy h2{margin-bottom:12px!important}
+html#we-site body #consultation .lm-note{margin-top:0!important}
+html#we-site body #speak-dialog{width:min(540px,calc(100% - 32px));max-height:calc(100dvh - 32px);padding:0;border:0;border-radius:30px;background:none;overflow:auto;color:#161616;z-index:2000}
+html#we-site body #speak-dialog::backdrop{background:rgba(22,22,22,.35);backdrop-filter:blur(6px)}
+html#we-site body #speak-dialog .we-form-panel{position:relative;--we-section-panel:subsection}
+html#we-site body #speak-dialog .modal-close{position:absolute;top:14px;right:14px;font-size:22px!important;display:grid;place-items:center}
+html#we-site body #speak-dialog .field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px!important}
+html#we-site body #speak-dialog .field-grid .we-field{margin:0!important}
+@media(max-width:1100px){html#we-site body section#top.we-hero.hp.hp-b{padding-top:var(--we-workspaces-hero-top,132px)!important}}
+@media(max-width:640px){
+  html#we-site body section#top.we-hero.hp.hp-b{padding-top:var(--we-workspaces-hero-top,112px)!important}
+  html#we-site body :is(#eqForm,#enquiryForm,#officeEnquiry .field-grid,#speak-dialog .field-grid){grid-template-columns:1fr!important;gap:14px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  html#we-site body .we-action-chevron,html#we-site body :is(.btn-line,.we-btn--line,.em-nav__call,.em-nav__mobile-call,.lx-btn.is-ghost){transition:none!important}
+  html#we-site body :is(a,button):hover > .we-action-chevron{transform:none}
+}
+
+/* Preserve the navigation's narrow-screen visibility rule after action-icon styling. */
+@media(max-width:410px){html#we-site body .em-nav__cta{display:none!important}}
+
+/* November review: FAQ actions use the same right-facing chevron. */
+html#we-site body :is(#faq,#faqs) .solid-btn:has(> .we-action-chevron){display:inline-flex;align-items:center;justify-content:center;gap:16px}
+html#we-site body :is(#faq,#faqs) :is(.faq-grid,.faq-layout){align-items:start!important;overflow:visible!important}
+html#we-site body :is(#faq,#faqs){overflow:visible!important}
+html#we-site body :is(#faq,#faqs) :is(.faq-left,.faq-side,.faq-copy){align-self:start!important;justify-content:flex-start!important;margin-top:0!important;padding-top:0!important;transform:none!important;min-width:0}
+html#we-site body :is(#faq,#faqs) :is(.faq-left,.faq-side,.faq-copy) h2{margin-top:0!important}
+html#we-site body :is(#faq,#faqs) .faq-list{align-self:start!important;margin-top:0!important}
+@media(min-width:1101px){
+  html#we-site body :is(#faq,#faqs) :is(.faq-left,.faq-side,.faq-copy){position:sticky!important;top:var(--we-sticky-top,104px)!important}
+}
+@media(max-width:1100px){html#we-site body :is(#faq,#faqs) :is(.faq-left,.faq-side,.faq-copy){position:relative!important;top:auto!important}}
+/* Same compact numeric metric treatment as the Managed Offices reference. */
+html#we-site body :is(#why-us .metrics,#why-us .stat-grid,#enquiry .stats-grid){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px!important;align-items:stretch}
+html#we-site body :is(#why-us .metric,#why-us .stat-card,#enquiry .stat-card){box-sizing:border-box;min-width:0;display:flex;flex-direction:column;justify-content:flex-start;min-height:120px!important;padding:22px 26px!important;gap:6px!important}
+html#we-site body :is(#why-us .metric>strong,#why-us .stat-card>strong,#enquiry .stat-card .stat-big){font:800 34px/1.05 var(--we-type-heading)!important;letter-spacing:-.04em!important;margin:0!important;color:#ED2024!important}
+html#we-site body :is(#why-us .metric:nth-child(2)>strong,#why-us .stat-card:nth-child(2)>strong,#enquiry .stat-card:nth-child(2) .stat-big){color:#161616!important}
+html#we-site body :is(#why-us .metric>span,#why-us .stat-card>span,#enquiry .stat-card p){font:600 16px/1.35 var(--we-type-body)!important;white-space:normal!important;margin:0!important;color:#161616!important}
+@media(max-width:1100px){html#we-site body :is(#why-us .metric,#why-us .stat-card,#enquiry .stat-card){padding:16px!important}}
+@media(max-width:640px){html#we-site body :is(#why-us .metric,#why-us .stat-card,#enquiry .stat-card){padding:12px!important;min-height:94px!important}html#we-site body :is(#why-us .metric>strong,#why-us .stat-card>strong,#enquiry .stat-card .stat-big){font-size:28px!important}html#we-site body :is(#why-us .metrics,#why-us .stat-grid,#enquiry .stats-grid){gap:8px!important}}
+/* Keep benefit headings but retire the decorative dash. */
+html#we-site body #benefits .eyebrow::before,html#we-site body #benefits .eyebrow::after{display:none!important;content:none!important}
+html#we-site body #other-title .other-highlight::after{display:none!important;content:none!important}
+html#we-site body #other-title .other-highlight{padding-bottom:0!important}
+html#we-site body #offices .pre-line{display:none!important}
+/* Office option labels: same liquid glass geometry and travelling shine as other services.
+   Preserve the photographs and the original red icon tile. */
+html#we-site body #offices .office-tile .office-glass{position:relative!important;isolation:isolate;overflow:hidden;border-radius:999px!important;background:linear-gradient(155deg,rgba(255,255,255,.27),rgba(72,0,0,.16) 55%,rgba(255,255,255,.12)),#ED2024!important;border:1px solid rgba(255,255,255,.53)!important;box-shadow:inset 0 1.2px 0 rgba(255,255,255,.42),0 9px 20px rgba(120,0,0,.13)!important;backdrop-filter:blur(22px) saturate(140%)!important;min-width:0}
+html#we-site body #offices .office-tile .office-glass strong{position:relative;z-index:1;color:#fff!important;overflow-wrap:normal}
+html#we-site body #offices .office-tile .office-glass .office-arrow{position:relative;z-index:1}
+html#we-site body #offices .office-tile .office-glass::before{content:"";position:absolute;inset:1px 3px auto;height:48%;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.14),transparent);pointer-events:none;z-index:0}
+/* Benefits: equal top, right and bottom photo inset, and a consistent text inset. */
+@media(min-width:761px){
+ html#we-site body #benefits .bn-card .bn-photo{margin-top:calc(-1 * var(--strip) + 20px)!important}
+ html#we-site body #benefits .bn-card .bn-strip{padding-top:10px!important}
+ html#we-site body #benefits .bn-card .bn-copy{padding-top:20px!important}
+ html#we-site body #benefits .bn-row[data-side="left"] .bn-row-text{padding-left:22px}
+}
+/* One Person Office: match the section rhythm and form shell to Managed Offices. */
+html#we-site body #why-us:has(#officeEnquiry),html#we-site body #why-us .why-layout{overflow:visible!important}
+html#we-site body #why-us .why-layout{align-items:start!important;gap:32px!important}
+html#we-site body #why-us .why-left{padding-top:0!important;min-width:0}
+html#we-site body #why-us .why-left h2{margin-top:0!important}
+html#we-site body #why-us .why-left .testimonial{flex:0 0 auto}
+html#we-site body #why-us .glass-area:has(#officeEnquiry){align-self:start!important;background:none!important;box-shadow:none!important;overflow:visible!important}
+html#we-site body #why-us .glass-area:has(#officeEnquiry)::before,html#we-site body #why-us .glass-area:has(#officeEnquiry)::after{content:none!important}
+html#we-site body #why-us #enquiry:has(#officeEnquiry){padding:34px 32px 29px!important;box-sizing:border-box}
+html#we-site body #officeEnquiry .field-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px 16px!important;grid-auto-flow:row!important}
+html#we-site body #officeEnquiry .field-grid>.we-field{min-width:0;grid-row:auto!important}
+html#we-site body #officeEnquiry .field-grid>.we-field:has(textarea){grid-column:1/-1!important}
+@media(min-width:1101px){
+ html#we-site body #why-us .why-layout:has(#officeEnquiry){grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;min-height:var(--we-one-person-enquiry-height,0px)}
+ html#we-site body #why-us .glass-area:has(#officeEnquiry){position:sticky!important;top:var(--we-sticky-top,104px)!important;max-height:none!important;overflow:visible!important;overscroll-behavior:auto}
+}
+@media(max-width:850px){html#we-site body #why-us .why-layout:has(#officeEnquiry){grid-template-columns:minmax(0,1fr)!important}}
+@media(max-width:640px){html#we-site body #officeEnquiry .field-grid{grid-template-columns:1fr!important;gap:14px!important}html#we-site body #why-us #enquiry:has(#officeEnquiry){padding:24px 18px!important}}
+
+/* Match only the overlay to the approved red glass capsule; preserve the
+   existing larger office title and arrow hit area on photographic tiles. */
+html#we-site body #offices .office-tile .office-glass{min-height:60px!important;height:auto!important;max-height:none!important;padding:10px 14px!important;gap:10px!important;-webkit-backdrop-filter:blur(22px) saturate(140%)!important}
+html#we-site body #offices .office-tile .office-glass strong{text-shadow:0 1px 2px rgba(72,0,0,.38);min-width:0;overflow-wrap:anywhere}
+html#we-site body #offices .office-tile:is(:hover,:focus-visible) .office-glass{background:linear-gradient(155deg,rgba(255,255,255,.32),rgba(72,0,0,.12) 55%,rgba(255,255,255,.17)),#ED2024!important;border-color:rgba(255,255,255,.72)!important}
+@media(min-width:761px){
+ html#we-site body #benefits.bn-live .bn-card .bn-body,html#we-site body #benefits .bn-card .bn-body{padding-right:20px!important;padding-bottom:20px!important}
+}
+
+/* Match the effective header material, not the old gray-backed form material.
+   Navigation's own styles are unchanged. The fixed header's final shared
+   backdrop is blur(26px) saturate(125%); its 115deg surface comes from
+   site-navigation.css. Keep component radii, content and positioning. */
+:root{
+  --we-nav-material:linear-gradient(115deg,rgba(255,255,255,.51) 0%,rgba(255,255,255,.25) 38%,rgba(255,255,255,.33) 62%,rgba(255,255,255,.53) 100%);
+  --we-nav-edge:rgba(255,255,255,.62);
+  --we-nav-backdrop:blur(26px) saturate(125%);
+  --we-nav-shadow:0 12px 33px rgba(44,31,25,.105),0 2px 6px rgba(44,31,25,.035),inset 0 1px 0 rgba(255,255,255,.92),inset 0 -1px 0 rgba(255,255,255,.18);
+}
+html#we-site body :is(.we-form-panel,.cz-panel,.we-gal__shell,.we-lc__mapcard,#find-fit .qb,.ap .dp,.lk-g,#options .sol-card .sol-glass,.location-card.choose-location .location-label,.we-lc__card,.hero-panel){
+  background:var(--we-nav-material)!important;
+  border-color:var(--we-nav-edge)!important;
+  box-shadow:var(--we-nav-shadow)!important;
+  backdrop-filter:var(--we-nav-backdrop)!important;
+  -webkit-backdrop-filter:var(--we-nav-backdrop)!important;
+}
+/* Exact navigation optics on the form enclosure; no solid gray underlay.
+   Keep the floating labels and controls independent of the glass itself. */
+html#we-site body :is(#why-us #enquiry.we-form-panel,#enquiry .form-card.we-form-panel,.we-form-panel){
+  background:var(--we-nav-material)!important;border:1px solid var(--we-nav-edge)!important;
+  box-shadow:var(--we-nav-shadow)!important;
+  backdrop-filter:var(--we-nav-backdrop)!important;-webkit-backdrop-filter:var(--we-nav-backdrop)!important;
+  isolation:isolate;
+}
+html#we-site body :is(#why-us #enquiry.we-form-panel,#enquiry .form-card.we-form-panel,.we-form-panel)::before{
+  content:"";position:absolute;inset:2px;z-index:-1;pointer-events:none;border-radius:inherit;
+  background:radial-gradient(ellipse 21% 62% at 5% 3%,rgba(255,255,255,.45),transparent 100%),radial-gradient(ellipse 22% 78% at 96% 94%,rgba(255,255,255,.26),transparent 100%),linear-gradient(165deg,rgba(255,255,255,.12),transparent 45%)!important;
+  transform:none!important;filter:none!important;opacity:1!important;
+}
+/* The coloured glass remains coloured: same optical blur, original red
+   reflection, contrast, chevrons and left-to-right travelling shine. */
+html#we-site body #offices .office-tile .office-glass,
+html#we-site body #other-solutions .other-pill{
+  backdrop-filter:var(--we-nav-backdrop)!important;-webkit-backdrop-filter:var(--we-nav-backdrop)!important;
+}
+@supports not ((-webkit-backdrop-filter:blur(2px)) or (backdrop-filter:blur(2px))){
+  html#we-site body :is(.we-form-panel,.cz-panel,.we-gal__shell,.we-lc__mapcard,#find-fit .qb,.ap .dp,.lk-g,#options .sol-card .sol-glass,.location-card.choose-location .location-label,.we-lc__card,.hero-panel){background:rgba(255,252,248,.91)!important}
+}
+/* One-Person Office headings keep the normal 36px section role and become
+   single lines on desktop, with natural phone/tablet wrapping. */
+html#we-site body #customise #customise-heading,
+html#we-site body #benefits #benefits-title,
+html#we-site body #how-it-works #stepsTitle{
+  max-width:none!important;max-inline-size:none!important;text-wrap:wrap!important;
+}
+html#we-site body #customise #customise-heading .red,
+html#we-site body #how-it-works #stepsTitle .red,
+html#we-site body #benefits #benefits-title .bn-heading-line{display:inline!important;white-space:normal!important}
+@media(min-width:1101px){
+  html#we-site body #customise .cz-layout{grid-template-columns:minmax(max-content,.95fr) minmax(0,1.05fr)!important;gap:32px!important}
+  html#we-site body #customise .cz-intro,html#we-site body #how-it-works .steps-heading{min-width:0;max-width:none!important}
+  html#we-site body #customise #customise-heading,html#we-site body #benefits #benefits-title,html#we-site body #how-it-works #stepsTitle{white-space:nowrap!important;text-wrap:nowrap!important}
+  html#we-site body #benefits #benefits-title .bn-heading-line{display:inline-block!important}
+  html#we-site body #how-it-works .hs-head{grid-template-columns:minmax(0,1fr) minmax(0,.35fr)!important}
+}
+/* Reference enquiry layout: three rows of two fields on Managed Offices;
+   the same first/last, phone/email arrangement on One-Person Office, with
+   its existing location and office selections retained. */
+html#we-site body #why-us :is(#enquiry-form,#officeEnquiry) .field-grid{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px 16px!important;align-content:start!important;
+}
+html#we-site body #why-us #officeEnquiry .field-grid>.we-field:has(textarea){grid-column:1/-1!important}
+html#we-site body #why-us #officeEnquiry .form-help{margin-top:12px!important}
+@media(max-width:1100px){html#we-site body #why-us #enquiry:has(#officeEnquiry){padding:28px 24px!important}}
+@media(max-width:640px){
+  html#we-site body #why-us :is(#enquiry-form,#officeEnquiry) .field-grid{grid-template-columns:1fr!important;gap:14px!important}
+  html#we-site body #why-us #enquiry:has(#officeEnquiry){padding:24px 18px!important}
+}
+
+/* Final client review: neutral navigation glass with More Services sweep. */
+html#we-site body #offices .office-tile .office-glass,
+html#we-site body #offices .office-tile:is(:hover,:focus-visible) .office-glass,
+html#we-site body #locations .location-card.choose-location .location-label{
+ background:var(--we-nav-material)!important;border:1px solid var(--we-nav-edge)!important;
+ box-shadow:var(--we-nav-shadow)!important;backdrop-filter:var(--we-nav-backdrop)!important;-webkit-backdrop-filter:var(--we-nav-backdrop)!important;
+}
+html#we-site body #offices .office-tile .office-glass strong{color:#161616!important;text-shadow:none!important}
+html#we-site body #offices .office-tile .office-glass::before,
+html#we-site body #locations .location-card.choose-location .location-label::before{
+ content:"";position:absolute;inset:2px;height:auto;pointer-events:none;border-radius:inherit;z-index:0;
+ background:radial-gradient(ellipse 21% 62% at 5% 3%,rgba(255,255,255,.45),transparent 100%),radial-gradient(ellipse 22% 78% at 96% 94%,rgba(255,255,255,.26),transparent 100%),linear-gradient(165deg,rgba(255,255,255,.12),transparent 45%)!important;
+}
+html#we-site body #locations .location-card.choose-location .location-label{isolation:isolate;overflow:hidden}
+html#we-site body #locations .location-card.choose-location .location-label::after{
+ content:"";position:absolute;top:-45%;left:-65%;width:52%;height:190%;z-index:0;background:linear-gradient(105deg,transparent 15%,rgba(255,255,255,.24) 50%,transparent 85%);transform:skewX(-20deg);pointer-events:none;opacity:0;
+}
+html#we-site body #locations .location-card.choose-location:is(:hover,:focus-visible) .location-label::after{animation:we-service-pill-shine .85s ease-out 1}
+html#we-site body #locations .location-label :is(h3,.round-arrow){position:relative;z-index:1}
+@media(min-width:1101px){
+ html#we-site body #how-it-works .hs-head{grid-template-columns:repeat(3,minmax(0,1fr))!important;column-gap:32px!important}
+ html#we-site body #how-it-works .steps-heading{grid-column:1/3}
+ html#we-site body #how-it-works .hs-cta{grid-column:3;justify-self:stretch!important;align-items:center!important;text-align:center!important;display:flex!important;flex-direction:column; margin-inline:0!important;width:100%!important}
+ html#we-site body #how-it-works .hs-cta .btn{align-self:center!important;margin-inline:auto!important}
+}
+html#we-site body #why-us .glass-area:has(#officeEnquiry),
+html#we-site body #why-us #enquiry:has(#officeEnquiry){max-height:none!important;overflow:visible!important;height:auto!important}
+@media(prefers-reduced-motion:reduce){html#we-site body #locations .location-card.choose-location .location-label::after{animation:none!important}}
+
+/* Location photo overlay: use the header's actual material and reflections.
+   Keep the established, high-contrast red Get directions action. */
+html#we-site body #locations #weLcCard.we-lc__card{
+ background:var(--we-nav-material)!important;border:1px solid var(--we-nav-edge)!important;
+ box-shadow:var(--we-nav-shadow)!important;backdrop-filter:var(--we-nav-backdrop)!important;-webkit-backdrop-filter:var(--we-nav-backdrop)!important;
+ isolation:isolate;
+}
+html#we-site body #locations #weLcCard.we-lc__card::before{
+ content:"";position:absolute;inset:2px;z-index:-1;pointer-events:none;border-radius:inherit;
+ background:radial-gradient(ellipse 21% 62% at 5% 3%,rgba(255,255,255,.45),transparent 100%),radial-gradient(ellipse 22% 78% at 96% 94%,rgba(255,255,255,.26),transparent 100%),linear-gradient(165deg,rgba(255,255,255,.12),transparent 45%)!important;
+}
+html#we-site body #locations #weLcCard.we-lc__card::after{
+ content:"";position:absolute;inset:1px;z-index:-1;pointer-events:none;border-radius:inherit;
+ border:0;border-top:1px solid rgba(255,255,255,.73);border-bottom:1px solid rgba(125,106,95,.09);opacity:.95;background:none!important;
+}
+html#we-site body #locations #weLcCard .we-lc__addr{color:#161616!important}
+
+/* Managed Offices: the complete navigation material, with a separate
+   non-interactive sweep layer using the original More Services keyframes. */
+html#we-site body #offices .office-tile .office-glass,
+html#we-site body #offices .office-tile:is(:hover,:focus-visible) .office-glass{
+ background:var(--we-nav-material)!important;
+ border:1px solid var(--we-nav-edge)!important;
+ box-shadow:var(--we-nav-shadow)!important;
+ backdrop-filter:var(--we-nav-backdrop)!important;
+ -webkit-backdrop-filter:var(--we-nav-backdrop)!important;
+}
+html#we-site body #offices .office-tile .office-glass::before{
+ content:'';position:absolute;inset:2px;height:auto;z-index:-1;pointer-events:none;border-radius:inherit;
+ background:radial-gradient(ellipse 21% 62% at 5% 3%,rgba(255,255,255,.45),transparent 100%),radial-gradient(ellipse 22% 78% at 96% 94%,rgba(255,255,255,.26),transparent 100%),linear-gradient(165deg,rgba(255,255,255,.12),transparent 45%)!important;
+ opacity:1;transform:none;filter:none;
+}
+html#we-site body #offices .office-tile .office-glass::after{
+ content:'';position:absolute;inset:1px;height:auto;width:auto;z-index:-1;pointer-events:none;border-radius:inherit;
+ border:0;border-top:1px solid rgba(255,255,255,.73);border-bottom:1px solid rgba(125,106,95,.09);
+ background:none!important;opacity:.95;transform:none;filter:none;animation:none!important;
+}
+html#we-site body #offices .office-tile .office-glass>.we-office-shine{
+ position:absolute;top:-45%;left:-65%;width:52%;height:190%;z-index:0;
+ background:linear-gradient(105deg,transparent 15%,rgba(255,255,255,.24) 50%,transparent 85%);
+ transform:skewX(-20deg);pointer-events:none;opacity:0;
+}
+html#we-site body #offices .office-tile:focus-visible .we-office-shine,
+html#we-site body #offices .office-tile .office-glass:hover>.we-office-shine{
+ animation:we-service-pill-shine .85s ease-out 1;
+}
+html#we-site body #offices .office-tile .office-glass>strong,
+html#we-site body #offices .office-tile .office-glass>.office-arrow{position:relative;z-index:1}
+/* Dark enterprise card needs light lettering against the same glass. */
+html#we-site body #offices .office-tile.office-special .office-glass>strong{color:#fff!important;text-shadow:0 1px 2px rgba(22,22,22,.38)!important}
+@supports not ((-webkit-backdrop-filter:blur(2px)) or (backdrop-filter:blur(2px))){
+ html#we-site body #offices .office-tile .office-glass,
+ html#we-site body #offices .office-tile:is(:hover,:focus-visible) .office-glass{background:rgba(255,252,248,.91)!important}
+ html#we-site body #offices .office-tile.office-special .office-glass>strong{color:#161616!important;text-shadow:none!important}
+}
+@media(prefers-reduced-motion:reduce){
+ html#we-site body #offices .office-tile .office-glass>.we-office-shine{animation:none!important;opacity:0!important}
+}
+
+/* One Person Office: copy the full effective navigation glass, not only its blur.
+   Retain the hero's layered composition and the option cards' readable copy. */
+html#we-site body #home.hero-section:has(.hero-panel){padding-top:var(--we-one-person-hero-top,164px)!important}
+html#we-site body :is(#home.hero-section .hero-panel,#options .sol-card .sol-glass,#locations .location-card.choose-location .location-label,#why-us #enquiry.we-form-panel:has(#officeEnquiry)){
+ background:var(--we-nav-material)!important;border:1px solid var(--we-nav-edge)!important;
+ box-shadow:var(--we-nav-shadow)!important;backdrop-filter:var(--we-nav-backdrop)!important;-webkit-backdrop-filter:var(--we-nav-backdrop)!important;
+ isolation:isolate;
+}
+html#we-site body #options .sol-card:is(:hover,:focus-within) .sol-glass,
+html#we-site body #locations .location-card.choose-location:is(:hover,:focus-visible) .location-label{
+ background:var(--we-nav-material)!important;border-color:var(--we-nav-edge)!important;
+ box-shadow:var(--we-nav-shadow)!important;
+}
+html#we-site body :is(#home.hero-section .hero-panel,#options .sol-card .sol-glass,#locations .location-card.choose-location .location-label,#why-us #enquiry.we-form-panel:has(#officeEnquiry))::before{
+ content:""!important;display:block!important;position:absolute;inset:2px!important;width:auto;height:auto!important;
+ z-index:-1;pointer-events:none;border-radius:inherit;border:0;padding:0;opacity:1!important;transform:none;filter:none;
+ background:radial-gradient(ellipse 21% 62% at 5% 3%,rgba(255,255,255,.45),transparent 100%),radial-gradient(ellipse 22% 78% at 96% 94%,rgba(255,255,255,.26),transparent 100%),linear-gradient(165deg,rgba(255,255,255,.12),transparent 45%)!important;
+}
+html#we-site body :is(#home.hero-section .hero-panel,#options .sol-card .sol-glass,#locations .location-card.choose-location .location-label,#why-us #enquiry.we-form-panel:has(#officeEnquiry))::after{
+ content:""!important;display:block!important;position:absolute;inset:1px!important;width:auto;height:auto!important;
+ z-index:-1;pointer-events:none;border-radius:inherit;border:0!important;border-top:1px solid rgba(255,255,255,.73)!important;border-bottom:1px solid rgba(125,106,95,.09)!important;
+ padding:0!important;opacity:.95!important;background:none!important;transform:none!important;filter:none;
+ mask:none!important;-webkit-mask:none!important;animation:none!important;
+}
+/* Convert the location label to exactly the Managed Offices capsule dimensions.
+   Keep the map/location action and the previous location names. */
+html#we-site body #locations .location-card.choose-location .location-label{
+ border-radius:999px!important;box-sizing:border-box;min-height:60px!important;height:auto!important;
+ padding:10px 14px!important;gap:10px!important;align-items:center!important;overflow:hidden;
+}
+html#we-site body #locations .location-card.choose-location .location-label h3{
+ font:500 18px/1.25 var(--we-type-heading)!important;color:#161616!important;
+ min-width:0;max-width:none;letter-spacing:-.02em!important;
+}
+html#we-site body #locations .location-card.choose-location .round-arrow{
+ width:44px!important;height:44px!important;flex:0 0 44px!important;border-radius:8px!important;
+ background:#ED2024!important;box-shadow:none!important;color:#fff!important;
+}
+html#we-site body #locations .location-card.choose-location .location-label>.we-office-shine,
+html#we-site body #options .sol-card .sol-glass>.we-office-shine{
+ position:absolute;top:-45%;left:-65%;width:52%;height:190%;z-index:0;
+ background:linear-gradient(105deg,transparent 15%,rgba(255,255,255,.24) 50%,transparent 85%);
+ transform:skewX(-20deg);pointer-events:none;opacity:0;
+}
+html#we-site body #locations .location-card.choose-location:focus-visible .we-office-shine,
+html#we-site body #locations .location-label:hover>.we-office-shine,
+html#we-site body #options .sol-card .sol-glass:hover>.we-office-shine,
+html#we-site body #options .sol-card:focus-within .we-office-shine{
+ animation:we-service-pill-shine .85s ease-out 1;
+}
+html#we-site body #options .sol-card .sol-glass{overflow:hidden}
+html#we-site body #options .sol-card .sol-glass>:is(h3,p,a),
+html#we-site body #locations .location-label>:is(h3,.round-arrow){position:relative;z-index:1}
+/* Compact the 8 existing enquiry fields; no removed data or nested scroll area.
+   The left and right columns begin at the same baseline. */
+html#we-site body #why-us #enquiry.we-form-panel:has(#officeEnquiry){
+ justify-content:flex-start!important;padding:22px 26px!important;
+ height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;
+}
+html#we-site body #why-us #enquiry:has(#officeEnquiry) :is(.we-form-kicker,.form-kicker){margin-bottom:8px!important}
+html#we-site body #why-us #enquiry:has(#officeEnquiry) :is(.we-form-intro,.section-note){margin-bottom:14px!important}
+html#we-site body #why-us #officeEnquiry .field-grid{gap:10px 16px!important}
+html#we-site body #why-us #officeEnquiry .we-field textarea{height:72px!important;min-height:72px!important}
+html#we-site body #why-us #officeEnquiry button[type=submit]{margin-top:10px!important}
+html#we-site body #why-us #officeEnquiry .form-help{margin-top:8px!important}
+@media(min-width:1101px){
+ html#we-site body #why-us #officeEnquiry .we-field :is(input,select){height:48px!important;min-height:48px!important}
+ html#we-site body #why-us #officeEnquiry .we-field:not(:has(textarea))>label{top:24px}
+ html#we-site body #why-us #officeEnquiry .we-field:is(:focus-within,:has(input:not(:placeholder-shown)),:has(select option:checked:not([value=""])))>label{top:5px}
+ html#we-site body #why-us .why-layout:has(#officeEnquiry)>.why-left,
+ html#we-site body #why-us .why-layout:has(#officeEnquiry)>.glass-area{margin-top:0!important}
+}
+@media(max-width:640px){
+ html#we-site body #why-us #enquiry.we-form-panel:has(#officeEnquiry){padding:22px 18px!important}
+ html#we-site body #why-us #officeEnquiry .field-grid{gap:12px!important}
+}
+@media(prefers-reduced-motion:reduce){html#we-site body :is(#locations .location-label,#options .sol-glass)>.we-office-shine{animation:none!important;opacity:0!important}}
+@supports not ((-webkit-backdrop-filter:blur(2px)) or (backdrop-filter:blur(2px))){
+ html#we-site body :is(#home.hero-section .hero-panel,#options .sol-card .sol-glass,#locations .location-card.choose-location .location-label,#why-us #enquiry.we-form-panel:has(#officeEnquiry)){background:rgba(255,252,248,.91)!important}
+}
+
+/* Shared 90px inter-section rhythm: 45px below + 45px above.
+   Hero top offsets, content-internal spacing and GSAP pin clearance are independent. */
+html#we-site body :is(body > section,body > main > section):not(.hero,.hero-section,.we-hero,.benefits-section,#how-it-works){
+ padding-block:var(--we-section-space) var(--we-section-end-space,var(--we-section-space))!important;margin-block:0!important;
+}
+html#we-site body :is(section.hero,section.hero-section,section.we-hero){padding-bottom:var(--we-section-space)!important;margin-bottom:0!important}
+html#we-site body #how-it-works{padding-block:0!important;margin-block:0!important}
+html#we-site body #how-it-works .hs-inner{padding-block:var(--we-section-space)!important}
+html#we-site body #benefits.benefits-section{padding-block:0!important;margin-block:0!important}
+html#we-site body #benefits.benefits-section:not(.bn-live) .bn-inner{padding-block:var(--we-section-space)!important}
+/* Pinned Benefits must remain clear of the fixed navigation while playing.
+   The final card stack's internal clearance is not standard section padding. */
+html#we-site body #benefits.bn-live .bn-inner{padding-bottom:var(--we-section-space)!important}
+/* The process CTA stands on its own; keep it centered above its connector. */
+html#we-site body #how-it-works .hs-cta{gap:0!important}
+
+/* Match the rounded-rectangle CTA silhouette instead of a capsule surrounding a square.
+   The red arrow stays within the single clickable glass label, with concentric corners. */
+html#we-site body #offices .office-tile .office-glass{
+ border-radius:var(--we-button-radius,13px)!important;
+ box-sizing:border-box!important;display:flex!important;align-items:center!important;
+ justify-content:space-between!important;gap:12px!important;
+ min-height:58px!important;height:auto!important;max-height:none!important;
+ padding:6px 6px 6px 14px!important;
+}
+html#we-site body #offices .office-tile .office-glass>.office-arrow{
+ flex:0 0 44px!important;width:44px!important;min-width:44px!important;height:44px!important;
+ border-radius:calc(var(--we-button-radius,13px) - 6px)!important;
+ display:grid!important;place-items:center!important;box-shadow:none!important;
+}
+
+/* One Person Office hero offer: a clean yellow glass card, not a perforated ticket. */
+html#we-site body #home .hero-ticket .ticket-body{
+ mask:none!important;-webkit-mask:none!important;
+}
+html#we-site body #home .hero-ticket .ticket-perf{display:none!important;border:0!important}
+html#we-site body #home .hero-ticket .ticket-kicker{
+ display:inline-block!important;background:none!important;border:0!important;border-radius:0!important;
+ box-shadow:none!important;padding:0!important;margin:0!important;color:#161616!important;
+ font:600 16px/1.3 var(--we-type-heading)!important;letter-spacing:0!important;
+}
+html#we-site body #home .hero-ticket .ticket-meta{gap:4px 10px!important;margin-bottom:6px!important}
+
+/* Calm, unified glass labels: no bright rim or separate coloured arrow tile. */
+html#we-site body #offices#offices#offices .office-tile .office-glass,
+html#we-site body #offices#offices#offices .office-tile:is(:hover,:focus-visible) .office-glass,
+html#we-site body #locations#locations#locations .location-card.choose-location .location-label,
+html#we-site body #locations#locations#locations .location-card.choose-location:is(:hover,:focus-visible) .location-label{
+ border:1px solid transparent!important;box-shadow:0 6px 16px rgba(22,22,22,.10)!important;
+ border-radius:var(--we-button-radius,13px)!important;
+ box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:12px!important;min-height:58px!important;height:auto!important;max-height:none!important;padding:6px 6px 6px 14px!important;
+}
+html#we-site body #offices#offices#offices .office-tile .office-glass::before,
+html#we-site body #offices#offices#offices .office-tile .office-glass::after,
+html#we-site body #locations#locations#locations .location-card.choose-location .location-label::before,
+html#we-site body #locations#locations#locations .location-card.choose-location .location-label::after{
+ content:none!important;display:none!important;border:0!important;box-shadow:none!important;
+}
+html#we-site body #offices#offices#offices .office-tile .office-glass>.office-arrow,
+html#we-site body #locations#locations#locations .location-card.choose-location .location-label>.round-arrow{
+ flex:0 0 44px!important;width:44px!important;min-width:44px!important;height:44px!important;
+ border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#161616!important;
+ display:grid!important;place-items:center!important;
+}
+html#we-site body #offices#offices#offices .office-tile.office-special .office-glass>.office-arrow{color:#fff!important}
+html#we-site body #home .hero-ticket .ticket-offer-copy>.ticket-small{display:block;margin-top:5px!important}
+
+/* Platform-independent inline telephone icon. */
+html#we-site body .we-phone-icon{display:block!important;width:18px!important;height:18px!important;flex:0 0 18px!important;stroke:currentColor!important;fill:none!important}
+html#we-site body #top.hero .actions a[href^="tel:"]:has(.we-phone-icon){display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:10px!important}
+
+/* Navigation material on office labels, retaining the Accom circular action.
+   Keep the complete tile as the single interactive target. */
+html#we-site body #offices#offices#offices .office-tile .office-glass,
+html#we-site body #offices#offices#offices .office-tile:is(:hover,:focus-visible) .office-glass{
+  background:var(--we-nav-material)!important;
+  border:1px solid var(--we-nav-edge)!important;border-radius:18px!important;
+  box-shadow:var(--we-nav-shadow)!important;
+  backdrop-filter:var(--we-nav-backdrop)!important;-webkit-backdrop-filter:var(--we-nav-backdrop)!important;
+  padding:8px 10px 8px 16px!important;min-height:72px!important;
+}
+html#we-site body #offices#offices#offices .office-tile .office-glass>strong{
+  color:#fff!important;text-shadow:0 1px 3px rgba(22,22,22,.70)!important;font-weight:600!important;min-width:0;
+}
+html#we-site body #offices#offices#offices .office-tile .office-glass>.office-arrow,
+html#we-site body #offices#offices#offices .office-tile.office-special .office-glass>.office-arrow{
+  background:#fff!important;color:#ED2024!important;border-radius:50%!important;
+  transition:background-color .2s,color .2s;
+}
+html#we-site body #offices#offices#offices .office-tile:is(:hover,:focus-visible) .office-glass>.office-arrow{
+  background:#ED2024!important;color:#fff!important;
+}
+@media(prefers-reduced-motion:reduce){html#we-site body #offices#offices#offices .office-tile .office-arrow{transition:none!important}}
+
+/* Localized contrast scrim beneath white labels, preserving the exact nav
+   glass background and clear reflection around the circular arrow. */
+html#we-site body #offices#offices#offices .office-tile .office-glass::before{
+  content:""!important;display:block!important;position:absolute!important;inset:0!important;
+  height:auto!important;width:auto!important;z-index:0!important;pointer-events:none;
+  background:linear-gradient(90deg,rgba(22,22,22,.72) 0%,rgba(22,22,22,.65) calc(100% - 55px),rgba(22,22,22,.13) 100%)!important;
+  opacity:1!important;transform:none!important;filter:none!important;border-radius:inherit!important;
+}
+/* Enterprise card now uses the same light panel and dark title as the other six cards. */
+html#we-site body #offices#offices#offices .office-tile.office-special .office-glass>strong{color:#161616!important;text-shadow:none!important}
+@supports not ((-webkit-backdrop-filter:blur(2px)) or (backdrop-filter:blur(2px))){
+  html#we-site body #offices#offices#offices .office-tile .office-glass,
+  html#we-site body #offices#offices#offices .office-tile:is(:hover,:focus-visible) .office-glass{background:rgba(255,252,248,.94)!important}
+}
+
+/* Founder-led enquiry composition, preserving the existing form and metrics. */
+html#we-site body .we-enquiry-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:26px 0 18px}
+html#we-site body .we-enquiry-value{min-width:0;padding:20px 16px;border:1px solid #eae7e4;border-radius:24px;background:#fff;box-shadow:0 5px 18px rgba(22,22,22,.045)}
+html#we-site body .we-enquiry-value h3{border:0;padding-left:0;margin:0 0 14px;line-height:1.25;overflow-wrap:normal}
+
+html#we-site body .we-enquiry-value p{margin:0;line-height:1.55}
+html#we-site body .we-founder-note{box-sizing:border-box;display:block;min-width:0;margin:24px 0 0;padding:24px;border:1px solid #eae7e4;border-radius:24px;background:#fff;box-shadow:0 5px 20px rgba(22,22,22,.055)}
+html#we-site body .we-founder-person{display:flex;align-items:center;gap:15px;margin-bottom:18px}
+html#we-site body .we-founder-person img{display:block;flex:0 0 72px;width:72px;height:72px;object-fit:cover;border-radius:50%;background:#f4f3f1}
+html#we-site body .we-founder-person strong{display:block;font:600 21px/1.3 var(--we-type-heading);color:#161616}
+html#we-site body .we-founder-person span{display:block;margin-top:4px;font:400 13px/1.5 var(--we-type-body);color:#5c5856}
+html#we-site body .we-founder-note>p{margin:0;font:400 14px/1.75 var(--we-type-body);color:#161616}
+html#we-site body .we-retired-enquiry-review{display:none!important}
+html#we-site body #enquire .eq-w{align-items:start;overflow:visible}
+html#we-site body #enquire{overflow:visible!important}
+@media(min-width:1101px){html#we-site body #enquire #eqFm.we-sticky-enquiry{top:min(var(--we-sticky-top,104px),calc(100dvh - var(--we-enquiry-panel-height,0px) - 20px))!important}}
+@media(max-width:640px){html#we-site body .we-enquiry-values{grid-template-columns:1fr;gap:10px}html#we-site body .we-enquiry-value{padding:16px;border-radius:18px}html#we-site body .we-enquiry-value h3{margin-bottom:8px}html#we-site body .we-founder-note{padding:18px;border-radius:22px}html#we-site body .we-founder-person img{width:60px;height:60px;flex-basis:60px}}
+
+/* Match the actual One Person Office option-card surface. Keep the category's
+   heading-only layout, photographs, existing grid and single anchor target. */
+html#we-site body #offices#offices#offices .office-tile .office-glass,
+html#we-site body #offices#offices#offices .office-tile:is(:hover,:focus-visible) .office-glass{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;
+ box-sizing:border-box!important;width:calc(100% - 24px)!important;margin:12px!important;
+ height:auto!important;max-height:none!important;min-height:62px!important;padding:8px 10px 8px 14px!important;
+ border-radius:var(--we-card-radius-inner)!important;background:var(--we-nav-material)!important;
+ border:1px solid var(--we-nav-edge)!important;box-shadow:var(--we-nav-shadow)!important;
+ backdrop-filter:var(--we-nav-backdrop)!important;-webkit-backdrop-filter:var(--we-nav-backdrop)!important;
+ isolation:isolate;overflow:hidden;
+}
+html#we-site body #offices#offices#offices .office-tile .office-glass::before{
+ content:""!important;display:block!important;position:absolute;inset:2px!important;width:auto!important;height:auto!important;
+ z-index:-1!important;pointer-events:none;border-radius:inherit;border:0!important;padding:0;opacity:1!important;transform:none!important;filter:none!important;
+ background:radial-gradient(ellipse 21% 62% at 5% 3%,rgba(255,255,255,.45),transparent 100%),radial-gradient(ellipse 22% 78% at 96% 94%,rgba(255,255,255,.26),transparent 100%),linear-gradient(165deg,rgba(255,255,255,.12),transparent 45%)!important;
+}
+html#we-site body #offices#offices#offices .office-tile .office-glass::after{
+ content:""!important;display:block!important;position:absolute;inset:1px!important;width:auto!important;height:auto!important;
+ z-index:-1!important;pointer-events:none;border-radius:inherit;border:0!important;border-top:1px solid rgba(255,255,255,.73)!important;border-bottom:1px solid rgba(125,106,95,.09)!important;
+ padding:0!important;opacity:.95!important;background:none!important;transform:none!important;filter:none!important;
+ mask:none!important;-webkit-mask:none!important;animation:none!important;box-shadow:none!important;
+}
+html#we-site body #offices#offices#offices .office-tile .office-glass>strong,
+html#we-site body #offices#offices#offices .office-tile.office-special .office-glass>strong{
+ position:relative;z-index:1;display:block!important;flex:1 1 auto;min-width:0;max-width:none!important;margin:0!important;
+ color:#161616!important;text-shadow:none!important;font:600 18px/1.25 var(--we-type-heading)!important;letter-spacing:-.02em!important;
+ white-space:normal!important;overflow:visible!important;text-overflow:clip!important;-webkit-line-clamp:unset!important;overflow-wrap:normal!important;text-wrap:wrap;
+}
+html#we-site body #offices#offices#offices .office-tile .office-glass>.office-arrow,
+html#we-site body #offices#offices#offices .office-tile.office-special .office-glass>.office-arrow{
+ position:relative;z-index:1;display:grid!important;place-items:center!important;
+ width:36px!important;height:36px!important;min-width:36px!important;flex:0 0 36px!important;
+ background:#161616!important;color:#fff!important;border:0!important;border-radius:10px!important;
+ box-shadow:none!important;transition:background-color .22s ease,color .22s ease;
+}
+html#we-site body #offices#offices#offices .office-tile:is(:hover,:focus-visible) .office-glass>.office-arrow{background:#ED2024!important;color:#fff!important}
+/* Give the special card the same full-width, bottom-aligned label as every photo card. */
+html#we-site body #offices#offices#offices .office-tile.office-special{position:relative;padding:24px 20px 88px!important;justify-content:flex-start!important}
+html#we-site body #offices#offices#offices .office-tile.office-special .office-glass{position:absolute!important;left:12px!important;right:12px!important;bottom:12px!important;width:auto!important;margin:0!important}
+html#we-site body #offices#offices#offices .office-tile .office-arrow svg{width:18px!important;height:18px!important}
+@media(max-width:600px){html#we-site body #offices#offices#offices .office-tile .office-glass{width:calc(100% - 20px)!important;margin:10px!important;padding:8px 10px 8px 12px!important}html#we-site body #offices#offices#offices .office-tile.office-special .office-glass{left:10px!important;right:10px!important;bottom:10px!important;width:auto!important;margin:0!important}}
+@media(prefers-reduced-motion:reduce){html#we-site body #offices .office-arrow{transition:none!important}}
+@supports not ((-webkit-backdrop-filter:blur(2px)) or (backdrop-filter:blur(2px))){html#we-site body #offices#offices#offices .office-tile .office-glass,html#we-site body #offices#offices#offices .office-tile:is(:hover,:focus-visible) .office-glass{background:rgba(255,252,248,.91)!important}}
+
+/* Compact matching glass labels for the four One Person Office location cards. */
+html#we-site body #locations#locations#locations .location-card.choose-location .location-label,
+html#we-site body #locations#locations#locations .location-card.choose-location:is(:hover,:focus-visible) .location-label{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;
+ box-sizing:border-box!important;position:absolute!important;left:12px!important;right:12px!important;bottom:12px!important;width:auto!important;margin:0!important;
+ height:auto!important;max-height:none!important;min-height:62px!important;padding:8px 10px 8px 14px!important;
+ border-radius:var(--we-card-radius-inner)!important;background:var(--we-nav-material)!important;
+ border:1px solid var(--we-nav-edge)!important;box-shadow:var(--we-nav-shadow)!important;
+ backdrop-filter:var(--we-nav-backdrop)!important;-webkit-backdrop-filter:var(--we-nav-backdrop)!important;
+ isolation:isolate;overflow:hidden;
+}
+html#we-site body #locations#locations#locations .location-card.choose-location .location-label::before{
+ content:""!important;display:block!important;position:absolute;inset:2px!important;width:auto!important;height:auto!important;
+ z-index:-1!important;pointer-events:none;border-radius:inherit;border:0!important;padding:0;opacity:1!important;transform:none!important;filter:none!important;
+ background:radial-gradient(ellipse 21% 62% at 5% 3%,rgba(255,255,255,.45),transparent 100%),radial-gradient(ellipse 22% 78% at 96% 94%,rgba(255,255,255,.26),transparent 100%),linear-gradient(165deg,rgba(255,255,255,.12),transparent 45%)!important;
+}
+html#we-site body #locations#locations#locations .location-card.choose-location .location-label::after{
+ content:""!important;display:block!important;position:absolute;inset:1px!important;width:auto!important;height:auto!important;
+ z-index:-1!important;pointer-events:none;border-radius:inherit;border:0!important;border-top:1px solid rgba(255,255,255,.73)!important;border-bottom:1px solid rgba(125,106,95,.09)!important;
+ padding:0!important;opacity:.95!important;background:none!important;transform:none!important;filter:none!important;
+ mask:none!important;-webkit-mask:none!important;animation:none!important;box-shadow:none!important;
+}
+html#we-site body #locations#locations#locations .location-card.choose-location .location-label>h3,
+html#we-site body #locations#locations#locations .location-card.choose-location .location-label>h3{
+ position:relative;z-index:1;display:block!important;flex:1 1 auto;min-width:0;max-width:none!important;margin:0!important;
+ color:#161616!important;text-shadow:none!important;font:600 18px/1.25 var(--we-type-heading)!important;letter-spacing:-.02em!important;
+ white-space:normal!important;overflow:visible!important;text-overflow:clip!important;-webkit-line-clamp:unset!important;overflow-wrap:normal!important;text-wrap:wrap;
+}
+html#we-site body #locations#locations#locations .location-card.choose-location .location-label>.round-arrow,
+html#we-site body #locations#locations#locations .location-card.choose-location .location-label>.round-arrow{
+ position:relative;z-index:1;display:grid!important;place-items:center!important;
+ width:36px!important;height:36px!important;min-width:36px!important;flex:0 0 36px!important;
+ background:#161616!important;color:#fff!important;border:0!important;border-radius:10px!important;
+ box-shadow:none!important;transition:background-color .22s ease,color .22s ease;
+}
+html#we-site body #locations#locations#locations .location-card.choose-location:is(:hover,:focus-visible) .location-label>.round-arrow{background:#ED2024!important;color:#fff!important}
+
+html#we-site body #locations#locations#locations .location-card.choose-location .location-label>.round-arrow svg{width:18px!important;height:18px!important}
+html#we-site body #locations#locations#locations .location-card.choose-location .location-label>h3{overflow-wrap:anywhere!important}
+@media(max-width:600px){
+ html#we-site body #locations#locations#locations .location-card.choose-location .location-label{left:8px!important;right:8px!important;bottom:8px!important;gap:6px!important;padding:8px!important;min-height:58px!important}
+ html#we-site body #locations#locations#locations .location-card.choose-location .location-label>h3{font-size:16px!important}
+}
+@media(prefers-reduced-motion:reduce){html#we-site body #locations .round-arrow{transition:none!important}}
+@supports not ((-webkit-backdrop-filter:blur(2px)) or (backdrop-filter:blur(2px))){html#we-site body #locations#locations#locations .location-card.choose-location .location-label{background:rgba(255,252,248,.91)!important}}
+
+html#we-site body .we-value-plus{display:block;width:32px;height:32px;margin:0 0 14px;flex:none;overflow:visible}
+html#we-site body .we-value-plus line{stroke-width:5;stroke-linecap:square;fill:none}
+html#we-site body .we-value-plus .we-q-horizontal{stroke:#161616}
+html#we-site body .we-value-plus .we-q-vertical{stroke:#ED2024}
+html#we-site body :is(.eq-c,.benefit-card,.we-enquiry-value):has(>.we-value-plus)>h3{border-left:0!important;padding-left:0!important}
+html#we-site body #enquiry-status[hidden]{display:none!important}
+
+/* Compact enquiry forms and consistent required-field markers. Keep original field bindings. */
+html#we-site body :is(#eqForm,#enquiryForm,#enquiry-form .field-grid,#officeEnquiry .field-grid,#weDedicatedEnquiry .field-grid){gap:9px 12px!important}
+html#we-site body .we-form-panel :is(.we-form-kicker,.form-kicker){margin-bottom:8px!important}
+html#we-site body .we-form-panel :is(.we-form-intro,.form-subtitle,.section-note){margin-bottom:18px!important}
+html#we-site body .we-form .we-field:has(:is(input,select,textarea)[required])>label::after,
+html#we-site body .we-form label.we-field.fld:has(:is(input,select,textarea)[required])>span::after{content:" *";color:#ED2024;font-weight:600}
+html#we-site body .we-form .we-field:has(:is(input,select,textarea)[required])>label>span[aria-hidden=true]{display:none}
+html#we-site body .we-form .we-field:has(:is(input,select,textarea)[required])>label{overflow:visible}
+@media(max-width:640px){html#we-site body :is(#eqForm,#enquiryForm,#enquiry-form .field-grid,#officeEnquiry .field-grid,#weDedicatedEnquiry .field-grid){gap:8px!important}}
+
+/* Enquiry values: horizontal editorial cards with generous text width.
+   Preserve the three existing metrics as a separate aligned row. */
+html#we-site body #enquire .eq-g{grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-rows:auto!important;gap:10px!important}
+html#we-site body #enquire .eq-g>.eq-c:has(>.we-value-plus){grid-column:1/-1;grid-row:auto!important}
+html#we-site body :is(#enquiry .benefit-grid,#why-us .we-enquiry-values){grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:auto!important;gap:10px!important}
+html#we-site body :is(.eq-c,.benefit-card,.we-enquiry-value):has(>.we-value-plus){display:grid!important;grid-template-columns:36px minmax(0,1fr);grid-template-rows:auto auto;align-content:center;align-items:start;column-gap:14px;row-gap:5px;min-width:0;min-height:0!important;height:auto!important;box-sizing:border-box;padding:15px 18px!important;text-align:left}
+html#we-site body :is(.eq-c,.benefit-card,.we-enquiry-value):has(>.we-value-plus)>.we-value-plus{grid-column:1;grid-row:1 / 3;width:36px;height:36px;box-sizing:border-box;padding:7px;margin:0!important;border-radius:11px;background:#fff1f0;overflow:visible}
+html#we-site body :is(.eq-c,.benefit-card,.we-enquiry-value):has(>.we-value-plus)>h3{grid-column:2;grid-row:1;min-width:0;margin:0!important;padding:0!important;border:0!important;font:600 var(--we-type-card)/1.26 var(--we-type-heading)!important;letter-spacing:-.025em;overflow-wrap:normal;hyphens:none}
+html#we-site body :is(.eq-c,.benefit-card,.we-enquiry-value):has(>.we-value-plus)>h3::before,
+html#we-site body :is(.eq-c,.benefit-card,.we-enquiry-value):has(>.we-value-plus)>h3::after{display:none!important;content:none!important}
+html#we-site body :is(.eq-c,.benefit-card,.we-enquiry-value):has(>.we-value-plus)>p{grid-column:2;grid-row:2;margin:0!important;min-width:0;font:400 14px/1.55 var(--we-type-body)!important}
+@media(max-width:640px){html#we-site body :is(.eq-c,.benefit-card,.we-enquiry-value):has(>.we-value-plus){grid-template-columns:32px minmax(0,1fr);padding:13px 14px!important;column-gap:11px}html#we-site body :is(.eq-c,.benefit-card,.we-enquiry-value):has(>.we-value-plus)>.we-value-plus{width:32px;height:32px;padding:6px}html#we-site body #enquire .eq-g{grid-template-columns:minmax(0,1fr)!important;gap:8px!important}html#we-site body #enquire .eq-g>.eq-s{min-width:0;flex-wrap:wrap;overflow-wrap:anywhere}}
+
+/* Four individual promise cards, with a separate metrics and founder tier. */
+html#we-site body #enquire .eq-g{row-gap:16px!important}
+html#we-site body #enquire .eq-g>.eq-s{margin-top:10px!important}
+html#we-site body :is(#enquiry .benefit-grid,#why-us .we-enquiry-values,.we-enquiry-values){grid-template-columns:minmax(0,1fr)!important;gap:16px!important}
+html#we-site body :is(.eq-c,.benefit-card,.we-enquiry-value):has(>.we-value-plus){border:1px solid #e8e4e0!important;border-radius:24px!important;background:#fff!important;box-shadow:0 3px 14px rgba(22,22,22,.035)!important;padding:17px 18px!important}
+html#we-site body :is(.we-enquiry-values,.benefit-grid)+:is(.metrics,.stat-grid,.stats-grid,.we-dedicated-metrics){margin-top:26px!important}
+html#we-site body .we-founder-note{margin-top:26px}
+@media(max-width:640px){html#we-site body #enquire .eq-g{row-gap:12px!important}html#we-site body :is(#enquiry .benefit-grid,#why-us .we-enquiry-values,.we-enquiry-values){gap:12px!important}html#we-site body #enquire .eq-g>.eq-s{margin-top:0!important}}
+
+@media(max-width:640px){html#we-site body :is(.eq-c,.benefit-card,.we-enquiry-value):has(>.we-value-plus){border-radius:22px!important}}
+
+/* Full enquiry fields in the shared offer/consultation dialog. Keep the
+   compact two-column arrangement even on ordinary mobile screens. */
+html#we-site body #speak-dialog{width:min(640px,calc(100% - 24px));max-height:calc(100dvh - 24px);box-sizing:border-box;margin:auto;border:0;border-radius:26px;background:#fff;opacity:0;transform:translateY(10px) scale(.98);transition:opacity .22s ease,transform .22s ease;overflow:auto;overscroll-behavior:contain}
+html#we-site body #speak-dialog.is-visible{opacity:1;transform:none}
+html#we-site body #speak-dialog::backdrop{background:rgba(22,22,22,0);backdrop-filter:blur(0);transition:background .22s,backdrop-filter .22s}
+html#we-site body #speak-dialog.is-visible::backdrop{background:rgba(22,22,22,.4);backdrop-filter:blur(5px)}
+html#we-site body #speak-dialog .we-form-panel{background:#fff!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;padding:22px 26px!important;border-radius:26px!important}
+html#we-site body #speak-dialog .we-form-kicker{font-size:16px!important;line-height:1.35!important;margin:0 36px 6px 0!important}
+html#we-site body #speak-dialog h2{margin:0 36px 6px 0!important}
+html#we-site body #speak-dialog .we-form-intro{margin:0 0 12px!important;line-height:1.45}
+html#we-site body #speak-dialog #speak-form .field-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px 12px!important}
+html#we-site body #speak-dialog #speak-form .field.full{grid-column:1/-1}
+html#we-site body #speak-dialog #speak-form .we-field :is(input,select){min-height:44px!important;height:44px!important}
+html#we-site body #speak-dialog #speak-form textarea{height:62px!important;min-height:62px!important;max-height:62px;resize:none}
+html#we-site body #speak-dialog .speak-privacy{font:400 12px/1.5 var(--we-type-body);margin:10px 0 6px}
+html#we-site body #speak-dialog .speak-privacy a{color:#ED2024;text-decoration:underline}
+html#we-site body #speak-dialog #speak-form button[type=submit]{min-height:44px;padding:10px 14px!important;margin-top:4px!important}
+html#we-site body #speak-dialog .modal-close{width:36px;height:36px;border-radius:50%}
+@media(max-width:640px){html#we-site body #speak-dialog .we-form-panel{padding:18px!important;border-radius:22px!important}html#we-site body #speak-dialog #speak-form .field-grid{gap:8px!important}}
+@media(max-width:350px){html#we-site body #speak-dialog #speak-form .field-grid{grid-template-columns:1fr!important}}
+@media(prefers-reduced-motion:reduce){html#we-site body #speak-dialog,html#we-site body #speak-dialog::backdrop{transition:none!important}}
+
+/* Native modal visibility follows the open attribute, independent of legacy panels. */
+html#we-site body #speak-dialog[open]{display:block}
+
+/* Actions must not move or disappear under a pointer while the offer animates. */
+html#we-site body #consultation #open-speak,
+html#we-site body #home #unlock-offer{
+ opacity:1!important;transform:none!important;animation:none!important;
+ transition:background-color .18s ease,box-shadow .18s ease,color .18s ease!important;
+}
+
+/* Shared home enquiry design on all embedded enquiry sections. */
+html#we-site body :is(#enquire .eq-w,#enquiry .enquiry-grid,#why-us .why-grid,#why-us .why-layout,.we-city-enquiry){display:grid!important;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)!important;align-items:start!important;gap:clamp(24px,3.6vw,48px)!important;overflow:visible!important}
+html#we-site body :is(#enquire .eq-l,#enquiry .enquiry-copy,#why-us .why-copy,#why-us .why-left,.we-city-trust)>h2{font:700 var(--we-type-section)/1.17 var(--we-type-heading)!important;letter-spacing:-.035em!important;max-width:17em!important;margin:0 0 22px!important;text-wrap:balance}
+html#we-site body :is(#enquire .eq-l,#enquiry .enquiry-copy,#why-us .why-copy,#why-us .why-left,.we-city-trust)>h2 :is(em,span){color:#ED2024!important;font-style:normal}
+html#we-site body :is(#enquire .eq-l,#enquiry .enquiry-copy,#why-us .why-copy,#why-us .why-left,.we-city-trust)>p.we-shared-enquiry-intro{font:400 14px/1.65 var(--we-type-body)!important;color:#666!important;max-width:47em;margin:0 0 34px!important}
+html#we-site body :is(#enquiry .enquiry-copy,#why-us .why-copy,#why-us .why-left) > :is(.eyebrow-line,.why-kicker,.why-label){display:none!important}
+html#we-site body :is(#enquire,#enquiry,#why-us,#city-enquiry) :is(.eq-c,.benefit-card,.we-enquiry-value):has(>.we-value-plus){padding:17px 18px!important;border-radius:24px!important}
+html#we-site body :is(#enquiry,#why-us,#city-enquiry) :is(.eq-c,.benefit-card,.we-enquiry-value):has(>.we-value-plus)::before{content:none!important;display:none!important}
+html#we-site body :is(#enquire .eq-g,#enquiry .benefit-grid,#why-us .we-enquiry-values,#city-enquiry .we-enquiry-values){margin:0!important;gap:16px!important}
+html#we-site body :is(#enquire .eq-g>.eq-s,#enquiry .stat-card,#why-us .metric,#why-us .stat-card,#city-enquiry .we-dedicated-metrics>div){min-height:110px!important;padding:22px 24px!important;border:1px solid #e8e4e0!important;border-radius:18px!important;background:#fff!important;box-shadow:0 3px 14px rgba(22,22,22,.035)!important;box-sizing:border-box;min-width:0}
+html#we-site body :is(#enquire .eq-g>.eq-s b,#enquiry .stat-big,#why-us .metric>strong,#why-us .stat-card>strong,#city-enquiry .we-dedicated-metrics strong){font:800 34px/1.05 var(--we-type-heading)!important;color:#ED2024!important;letter-spacing:-.035em}
+html#we-site body :is(#enquire .eq-g>.eq-s:nth-last-child(2) b,#enquiry .stat-card:nth-child(2) .stat-big,#why-us .metric:nth-child(2)>strong,#why-us .stat-card:nth-child(2)>strong,#city-enquiry .we-dedicated-metrics>div:nth-child(2) strong){color:#161616!important}
+html#we-site body :is(#enquire .eq-g>.eq-s span,#enquiry .stat-card p,#why-us .metric>span,#why-us .stat-card>span,#city-enquiry .we-dedicated-metrics span){font:600 16px/1.45 var(--we-type-body)!important;color:#161616!important;white-space:normal!important}
+html#we-site body :is(#enquire,#enquiry,#why-us,#city-enquiry) .we-form-panel{padding:34px 32px 29px!important}
+html#we-site body :is(#enquire,#enquiry,#why-us,#city-enquiry) .we-form-main .we-field :is(input,select){height:54px!important;min-height:54px!important}
+html#we-site body :is(#enquire,#enquiry,#why-us,#city-enquiry) .we-form-main .we-field textarea{height:108px!important;min-height:108px!important}
+html#we-site body :is(#eqForm,#enquiryForm,#enquiry-form .field-grid,#officeEnquiry .field-grid,#city-enquiry #weDedicatedEnquiry .field-grid){gap:14px 15px!important}
+html#we-site body :is(#enquire,#enquiry,#why-us,#city-enquiry) .we-form-main .we-field:not(:has(textarea))>label{top:27px}
+html#we-site body :is(#enquire,#enquiry,#why-us,#city-enquiry) .we-form-main .we-field:is(:focus-within,:has(input:not(:placeholder-shown)),:has(select option:checked:not([value=""])))>label{top:6px}
+html#we-site body :is(#enquire,#enquiry,#why-us,#city-enquiry) .we-form-panel :is(.we-form-kicker,.form-kicker){margin:0 0 14px!important}
+html#we-site body :is(#enquire,#enquiry,#why-us,#city-enquiry) .we-form-panel :is(.we-form-intro,.form-subtitle,.section-note){margin:0 0 25px!important}
+html#we-site body :is(#enquire,#enquiry,#why-us,#city-enquiry) .we-form-main button[type=submit]{margin:8px 0 0!important}
+html#we-site body .we-form .we-field[hidden]{display:none!important}
+@media(max-width:1000px){html#we-site body :is(#enquire .eq-w,#enquiry .enquiry-grid,#why-us .why-grid,#why-us .why-layout,.we-city-enquiry){grid-template-columns:minmax(0,1fr)!important;gap:26px!important}}
+@media(max-width:640px){html#we-site body :is(#enquire,#enquiry,#why-us,#city-enquiry) .we-form-panel{padding:24px 18px!important}html#we-site body :is(#enquire .eq-g,#enquiry .benefit-grid,#why-us .we-enquiry-values,#city-enquiry .we-enquiry-values){gap:12px!important}html#we-site body :is(#enquire .eq-g>.eq-s,#enquiry .stat-card,#why-us .metric,#why-us .stat-card,#city-enquiry .we-dedicated-metrics>div){min-height:90px!important;padding:12px!important}html#we-site body :is(#enquire .eq-g>.eq-s b,#enquiry .stat-big,#why-us .metric>strong,#why-us .stat-card>strong,#city-enquiry .we-dedicated-metrics strong){font-size:28px!important}}
+/* The property solutions, brochure and stories are a continuous flow. */
+html#we-site body main>section#solutions{padding-bottom:18px!important}
+html#we-site body main>section#property-brochure{padding-block:18px!important}
+html#we-site body main>section#testimonials{padding-top:18px!important}
+/* The lead magnet is a compact three-field dialog, not the main enquiry. */
+html#we-site body .we-short-lead-fields .field.full{grid-column:1/-1}
+html#we-site body #weBrochureDialog .we-short-lead-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:640px){html#we-site body #weBrochureDialog .we-short-lead-fields{grid-template-columns:minmax(0,1fr)}}
+
+html#we-site body #officeEnquiry .field-grid>.field[hidden]{display:none!important}
+html#we-site body #speak-form .we-short-lead-fields>.field.full{grid-column:1/-1}
+html#we-site body #weBrochureDialog .we-short-lead-fields>.field.full{grid-column:1/-1}
+
+@media(max-width:640px){html#we-site body :is(#enquire,#enquiry,#why-us,#city-enquiry) :is(.eq-c,.benefit-card,.we-enquiry-value):has(>.we-value-plus){border-radius:22px!important}}
+
+/* Same shared form dimensions beat earlier page-specific compact rules. */
+html#we-site body :is(#enquire,#enquiry,#why-us,#city-enquiry) :is(#eqForm,#enquiryForm,#enquiry-form,#officeEnquiry,#weDedicatedEnquiry) .we-field :is(input,select){height:54px!important;min-height:54px!important}
+html#we-site body :is(#enquire,#enquiry,#why-us,#city-enquiry) :is(#eqForm,#enquiryForm,#enquiry-form,#officeEnquiry,#weDedicatedEnquiry) .we-field textarea{height:108px!important;min-height:108px!important}
+html#we-site body #why-us #officeEnquiry .field-grid{gap:14px 15px!important}
+html#we-site body #why-us #officeEnquiry .we-field:not(:has(textarea))>label{top:27px}
+html#we-site body #why-us #officeEnquiry .we-field:is(:focus-within,:has(input:not(:placeholder-shown)),:has(select option:checked:not([value=""])))>label{top:6px}
+html#we-site body #why-us #enquiry.we-form-panel:has(#officeEnquiry){padding:34px 32px 29px!important}
+html#we-site body #why-us #enquiry:has(#officeEnquiry) :is(.we-form-kicker,.form-kicker){margin:0 0 14px!important}
+html#we-site body #why-us #enquiry:has(#officeEnquiry) :is(.we-form-intro,.section-note){margin:0 0 25px!important}
+html#we-site body #enquiry-form > .field-grid > .field:has(textarea){grid-column:1/-1!important}
+html#we-site body > main > section#solutions{--we-section-end-space:18px}
+html#we-site body > main > section#property-brochure{--we-section-space:18px}
+html#we-site body > main > section#testimonials{--we-section-space:18px;--we-section-end-space:45px;padding-top:18px!important}
+html#we-site body #why-us .why-layout:has(#officeEnquiry){grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)!important}
+@media(max-width:1000px){html#we-site body #why-us .why-layout:has(#officeEnquiry){grid-template-columns:minmax(0,1fr)!important}}
+@media(max-width:640px){
+ html#we-site body :is(#enquire .eq-g>.eq-s,#enquiry .stat-card,#why-us .metric,#why-us .stat-card,#city-enquiry .we-dedicated-metrics>div){border-radius:16px!important}
+ html#we-site body #why-us #enquiry.we-form-panel:has(#officeEnquiry){padding:24px 18px!important}
+}
+
+/* Shared quadrant highlight cards (reference v3) */
+
+/* Uploaded emlen-card-v3 reference. One component on all four commercial pages.
+   Use the site's 21px/14px typography and existing responsive breakpoints. */
+html#we-site body :is(#homeHighlights,#weHl,#managedHl)[data-card-variant="quadrant"]{
+ display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:24px!important;align-items:stretch!important;
+}
+html#we-site body :is(#homeHighlights,#weHl,#managedHl)[data-card-variant="quadrant"]>.we-hl__card{
+ --we-card-family:highlight-illustration;
+ box-sizing:border-box;min-width:0;display:flex;flex-direction:column;gap:0!important;padding:12px 12px 20px!important;
+ border:1px solid #e6e3e1!important;border-radius:40px!important;background:#fff!important;color:#161616!important;
+ box-shadow:0 13px 32px #1616160b!important;isolation:isolate;
+ transition:background-color .38s ease,color .38s ease,border-color .38s ease,box-shadow .38s ease,opacity .8s ease,transform 1s ease!important;
+}
+html#we-site body :is(#homeHighlights,#weHl,#managedHl)[data-card-variant="quadrant"] .we-hl__art::after{content:none!important;display:none!important;background:none!important}
+html#we-site body :is(#homeHighlights,#weHl,#managedHl)[data-card-variant="quadrant"]>.we-hl__card>.we-hl__art{
+ display:grid!important;grid-template-columns:minmax(0,3fr) minmax(0,1fr)!important;align-items:stretch!important;place-items:stretch!important;
+ flex:none;box-sizing:border-box;min-width:0;width:100%;height:auto!important;min-height:62px!important;min-block-size:62px!important;flex-shrink:0!important;
+ padding:0!important;border-radius:20px!important;position:relative;isolation:isolate;overflow:hidden;
+ background:#f5efea!important;color:#161616!important;transition:background-color .38s ease!important;
+}
+html#we-site body :is(#homeHighlights,#weHl,#managedHl)[data-card-variant="quadrant"] .we-hl__art::before{
+ content:""!important;position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background-image:radial-gradient(circle,#e7dfd9 1.45px,transparent 1.75px)!important;
+ background-size:22px 22px!important;background-position:8px 8px!important;opacity:1;
+ transition:opacity .3s ease!important;
+}
+html#we-site body :is(#homeHighlights,#weHl,#managedHl)[data-card-variant="quadrant"] .we-hl__art>h3{
+ margin:0!important;padding:4px 6px 4px 16px!important;box-sizing:border-box;min-width:0;max-width:none!important;
+ align-self:center;display:block;overflow-wrap:anywhere;text-wrap:balance;text-align:left!important;
+ font:600 21px/1.25 var(--we-type-heading)!important;letter-spacing:-.035em!important;color:#161616!important;
+ transition:color .38s ease!important;
+}
+html#we-site body :is(#homeHighlights,#weHl,#managedHl)[data-card-variant="quadrant"] .we-quadrant-symbol{
+ position:relative;display:grid;place-items:center;min-width:0;
+}
+html#we-site body [data-card-variant="quadrant"] .we-quadrant-symbol::before,html#we-site body [data-card-variant="quadrant"] .we-quadrant-symbol::after{content:none!important;display:none!important;background:none!important;border:0!important;width:0!important}
+html#we-site body [data-card-variant="quadrant"] .we-quadrant-symbol .we-quadrant-plus{display:block;width:clamp(32px,2.8vw,48px);max-width:76%;height:auto;aspect-ratio:1;overflow:visible}
+.we-quadrant-plus line,.we-quadrant-plus path{fill:none;stroke-width:5;stroke-linecap:square;stroke-linejoin:miter}
+.we-quadrant-plus .we-q-horizontal{stroke:#161616;transition:stroke .28s ease}
+.we-quadrant-plus .we-q-vertical{stroke:#ED2024;transition:stroke .28s ease}
+.we-quadrant-plus .we-q-highlight{stroke:#FFB900;stroke-dasharray:1;stroke-dashoffset:1;opacity:0;transition:stroke-dashoffset .48s cubic-bezier(.25,.8,.25,1),opacity .18s ease}
+html#we-site body :is(#homeHighlights,#weHl,#managedHl)[data-card-variant="quadrant"] .we-hl__txt{padding:0!important;margin:14px 12px 0!important}
+html#we-site body :is(#homeHighlights,#weHl,#managedHl)[data-card-variant="quadrant"] .we-hl__txt p{margin:0!important;font:400 14px/1.65 var(--we-type-body)!important;letter-spacing:0!important;color:#161616!important;transition:color .38s ease!important}
+html#we-site body :is(#homeHighlights,#weHl,#managedHl)[data-card-variant="quadrant"]>.we-hl__card:is(:focus-visible,.is-active){
+ background:#fff!important;color:#fff!important;border-color:#ED2024!important;box-shadow:0 16px 32px #ed20242b!important;transform:none!important;
+}
+html#we-site body [data-card-variant="quadrant"] .we-hl__card:focus-visible{outline:2px solid #161616;outline-offset:4px}
+html#we-site body :is(#homeHighlights,#weHl,#managedHl)[data-card-variant="quadrant"] .we-hl__card:is(:focus-visible,.is-active)>.we-hl__art{background:#c9161b!important}
+html#we-site body :is(#homeHighlights,#weHl,#managedHl)[data-card-variant="quadrant"] .we-hl__card:is(:focus-visible,.is-active) :is(h3,p){color:#fff!important}
+html#we-site body :is(#homeHighlights,#weHl,#managedHl)[data-card-variant="quadrant"] .we-hl__card:is(:focus-visible,.is-active) .we-hl__art::before{opacity:.15!important}
+[data-card-variant="quadrant"] .we-hl__card:is(:focus-visible,.is-active) :is(.we-q-horizontal,.we-q-vertical){stroke:#fff}
+[data-card-variant="quadrant"] .we-hl__card:is(:focus-visible,.is-active) .we-q-highlight{stroke-dashoffset:0;opacity:1}
+@media(hover:hover) and (pointer:fine){
+ html#we-site body :is(#homeHighlights,#weHl,#managedHl)[data-card-variant="quadrant"]>.we-hl__card:hover{background:#fff!important;color:#fff!important;border-color:#ED2024!important;box-shadow:0 16px 32px #ed20242b!important;transform:none!important}
+ html#we-site body :is(#homeHighlights,#weHl,#managedHl)[data-card-variant="quadrant"] .we-hl__card:hover>.we-hl__art{background:#c9161b!important}
+ html#we-site body :is(#homeHighlights,#weHl,#managedHl)[data-card-variant="quadrant"] .we-hl__card:hover :is(h3,p){color:#fff!important}
+ html#we-site body :is(#homeHighlights,#weHl,#managedHl)[data-card-variant="quadrant"] .we-hl__card:hover .we-hl__art::before{opacity:.15!important}
+ [data-card-variant="quadrant"] .we-hl__card:hover :is(.we-q-horizontal,.we-q-vertical){stroke:#fff}
+ [data-card-variant="quadrant"] .we-hl__card:hover .we-q-highlight{stroke-dashoffset:0;opacity:1}
+}
+@media(max-width:1100px){html#we-site body :is(#homeHighlights,#weHl,#managedHl)[data-card-variant="quadrant"]{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:18px!important}}
+@media(max-width:640px){
+ html#we-site body :is(#homeHighlights,#weHl,#managedHl)[data-card-variant="quadrant"]{grid-template-columns:1fr!important;gap:16px!important}
+ html#we-site body :is(#homeHighlights,#weHl,#managedHl)[data-card-variant="quadrant"]>.we-hl__card{border-radius:30px!important;padding:10px 10px 18px!important}
+ html#we-site body :is(#homeHighlights,#weHl,#managedHl)[data-card-variant="quadrant"]>.we-hl__card>.we-hl__art{min-height:60px!important;min-block-size:60px!important;border-radius:18px!important}
+ html#we-site body :is(#homeHighlights,#weHl,#managedHl)[data-card-variant="quadrant"] .we-hl__art>h3{padding:4px 6px 4px 14px!important}
+ html#we-site body :is(#homeHighlights,#weHl,#managedHl)[data-card-variant="quadrant"] .we-hl__txt{margin:12px 10px 0!important}
+ html#we-site body [data-card-variant="quadrant"] .we-quadrant-symbol .we-quadrant-plus{width:40px}
+}
+@media(prefers-reduced-motion:reduce){html#we-site body [data-card-variant="quadrant"] .we-hl__card,html#we-site body [data-card-variant="quadrant"] .we-hl__card *,html#we-site body [data-card-variant="quadrant"] .we-hl__card *::before{transition:none!important}}
+
+/* Restore the original cursor-origin radial fill without replacing the quadrant
+   artwork or changing the card's 75:25 geometry. */
+html#we-site body :is(#homeHighlights,#weHl,#managedHl)[data-card-variant="quadrant"]>.we-hl__card{
+ position:relative;overflow:hidden;
+}
+html#we-site body :is(#homeHighlights,#weHl,#managedHl)[data-card-variant="quadrant"]>.we-hl__card::before{
+ content:""!important;display:block!important;position:absolute;z-index:-1;
+ left:var(--we-fill-x,50%);top:var(--we-fill-y,50%);right:auto;bottom:auto;
+ width:var(--we-fill-size,300%);height:auto;aspect-ratio:1;border-radius:50%;
+ background:radial-gradient(circle,#ED2024 55%,#d11a1e)!important;
+ transform:translate(-50%,-50%) scale(0)!important;opacity:1;pointer-events:none;
+ transition:transform .8s cubic-bezier(.65,0,.25,1),left .8s cubic-bezier(.65,0,.25,1),top .8s cubic-bezier(.65,0,.25,1)!important;
+}
+html#we-site body :is(#homeHighlights,#weHl,#managedHl)[data-card-variant="quadrant"]>.we-hl__card:is(:focus-visible,.is-active)::before{
+ transform:translate(-50%,-50%) scale(1)!important;
+}
+html#we-site body :is(#homeHighlights,#weHl,#managedHl)[data-card-variant="quadrant"]>.we-hl__card:is(:focus-visible,.is-active)>.we-hl__art,
+html#we-site body :is(#homeHighlights,#weHl,#managedHl)[data-card-variant="quadrant"]>.we-hl__card:is(:focus-visible,.is-active) :is(h3,p){
+ transition-delay:.3s!important;
+}
+@media(hover:hover) and (pointer:fine){
+ html#we-site body :is(#homeHighlights,#weHl,#managedHl)[data-card-variant="quadrant"]>.we-hl__card:hover::before{transform:translate(-50%,-50%) scale(1)!important}
+ html#we-site body :is(#homeHighlights,#weHl,#managedHl)[data-card-variant="quadrant"]>.we-hl__card:hover>.we-hl__art,
+ html#we-site body :is(#homeHighlights,#weHl,#managedHl)[data-card-variant="quadrant"]>.we-hl__card:hover :is(h3,p){transition-delay:.3s!important}
+}
+@media(prefers-reduced-motion:reduce){
+ html#we-site body :is(#homeHighlights,#weHl,#managedHl)[data-card-variant="quadrant"]>.we-hl__card::before{transition:none!important}
+ html#we-site body :is(#homeHighlights,#weHl,#managedHl)[data-card-variant="quadrant"]>.we-hl__card :is(h3,p,.we-hl__art){transition:none!important}
+}
+
+/* Managed Offices uses the Workspaces highlight grid's exact responsive frame.
+   Equal desktop minimum heights preserve the same card silhouette without clipping longer copy. */
+html#we-site body{--we-highlight-frame:min(1376px,calc(100% - 86px))}
+html#we-site body #highlights:has(> .container > #weHl[data-card-variant="quadrant"])>.container{width:var(--we-highlight-frame)!important;max-width:none!important;padding-inline:0!important;margin-inline:auto!important}
+html#we-site body #managedHl[data-card-variant="quadrant"]{width:var(--we-highlight-frame)!important;max-width:none!important;margin-inline:auto!important;padding-inline:0!important;box-sizing:border-box}
+@media(min-width:1101px){
+ html#we-site body :is(#weHl,#managedHl)[data-card-variant="quadrant"]>.we-hl__card{min-height:226px!important}
+}
+@media(max-width:1250px){html#we-site body{--we-highlight-frame:min(1200px,calc(100% - 54px))}}
+@media(max-width:900px){html#we-site body{--we-highlight-frame:calc(100% - 38px)}}
+@media(max-width:650px){html#we-site body{--we-highlight-frame:calc(100% - 28px)}}
+
+/* One Person Office values use the same Workspaces frame and minimum heights. */
+html#we-site body #values:has(> .container > #weHl[data-card-variant="quadrant"])>.container{width:var(--we-highlight-frame)!important;max-width:none!important;padding-inline:0!important;margin-inline:auto!important}

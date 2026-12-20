@@ -101,7 +101,7 @@
   background: transparent;
   color: #262323 !important;
   white-space: nowrap;
-  font: 500 clamp(12px, .94vw, 13.8px)/1.3 'Poppins',system-ui,sans-serif !important;
+  font: 500 14px/1.5 'Poppins',system-ui,sans-serif !important;
   letter-spacing: -.013em;
   transition: color .22s ease, background .22s ease, transform .25s ease;
 }
@@ -113,18 +113,9 @@
 .em-nav__link.is-current {
   background: rgba(255,255,255,.20);
   color: var(--em-red) !important;
-  font-weight: 600 !important;
+  font-weight: 500 !important;
 }
-.em-nav__link.is-current::after {
-  content: '';
-  position: absolute;
-  width: 12px;
-  height: 2px;
-  left: calc(50% - 6px);
-  bottom: 2px;
-  border-radius: 3px;
-  background: var(--em-red);
-}
+.em-nav__link.is-current::after { content: none; display: none; }
 .em-nav__actions {
   position: relative;
   display: flex;
@@ -245,7 +236,7 @@
   padding: 13px 15px;
   border-radius: 14px;
   color: #252121 !important;
-  font: 600 14px/1.4 'Poppins',system-ui,sans-serif !important;
+  font: 500 14px/1.5 'Poppins',system-ui,sans-serif !important;
 }
 .em-nav__mobile-link.is-current {
   background: rgba(237,32,36,.08);
@@ -297,3 +288,266 @@ html.em-site-navigation-ready { scroll-padding-top: 104px; }
 @media (prefers-reduced-motion: reduce) {
   .em-nav * { transition: none !important; animation: none !important; }
 }
+
+/* Keep larger navigation labels within the existing header on smaller desktops. */
+@media (min-width:1181px) and (max-width:1360px){
+ .em-nav__link{padding-inline:8px}
+ .em-nav__brand{width:clamp(195px,16vw,220px)}
+ .em-nav{gap:10px}
+}
+
+/* Header-only typographic wordmark. Keep the original brand assets and reserved layout. */
+html#we-site body #we-global-nav .em-nav__wordmark{display:inline-flex;align-items:baseline;white-space:nowrap;position:relative;gap:.24em;font:500 16px/1.5 'Poppins',system-ui,sans-serif!important;letter-spacing:0;color:#161616}
+html#we-site body #we-global-nav .em-nav__wordmark-name{color:#ED2024}
+html#we-site body #we-global-nav .em-nav__tm{align-self:flex-start;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:9px;height:9px;border:0.6px solid currentColor;border-radius:50%;font:500 4.5px/1 'Poppins',sans-serif;letter-spacing:-.2px;margin-left:-2px;margin-top:0;color:#161616}
+
+/* Shared mega navigation: quiet glass header, generous menu panels. */
+html#we-site body .em-nav__trigger{cursor:pointer;gap:7px;font:500 14px/1.5 var(--we-type-body,'Poppins',sans-serif)!important}
+.em-nav__trigger>svg{width:14px;height:14px;flex:none;transition:transform .18s ease}
+.em-nav__trigger[aria-expanded=true]>svg{transform:rotate(180deg)}
+html#we-site body .em-nav__trigger[aria-expanded=true]{color:#ED2024!important}
+.em-mega[hidden]{display:none!important}
+.em-mega{position:absolute;top:calc(100% + 8px);left:50%;right:auto;transform:translateX(-50%);width:min(760px,calc(100% - 32px));box-sizing:border-box;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:0;padding:22px 24px;background:#fffdfa;border:1px solid rgba(22,22,22,.08);border-radius:20px;box-shadow:0 18px 48px rgba(31,24,21,.12);max-height:calc(100dvh - 105px);overflow-y:auto;overscroll-behavior:contain}
+.em-mega__group{min-width:0;display:flex;flex-direction:column;gap:3px}
+.em-mega>.em-mega__group{padding:0 14px}
+.em-mega>.em-mega__group+.em-mega__group{border-left:1px solid rgba(22,22,22,.08);padding-left:24px}
+.em-mega__label{font:600 12px/1.5 'Poppins',sans-serif;color:#6e6863;letter-spacing:.065em;text-transform:uppercase;padding:3px 10px 10px}
+.em-mega__item{display:flex;flex-direction:column;gap:3px;padding:10px;border-radius:9px;color:#161616!important;transition:background .2s,color .2s;white-space:normal;text-decoration:none}
+.em-mega__item strong{font:600 16px/1.35 'Bricolage Grotesque',sans-serif}
+.em-mega__item span{font:400 12px/1.45 'Poppins',sans-serif;color:#645f5b}
+.em-mega__item:hover,.em-mega__item:focus-visible{background:rgba(237,32,36,.05);color:#ED2024!important}
+.em-mega__intro,.em-mega__all{display:none!important}
+.em-mega-mobile{border-bottom:1px solid rgba(22,22,22,.08)}
+.em-mega-mobile>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none;padding:13px 10px;font:500 14px/1.5 'Poppins',sans-serif}
+.em-mega-mobile>summary::-webkit-details-marker{display:none}
+.em-mega-mobile>summary svg{width:14px;height:14px;flex:none}
+.em-mega-mobile[open]>summary svg{transform:rotate(180deg)}
+.em-mega-mobile__content{display:grid;gap:10px;padding:0 6px 15px}
+.em-mega-mobile__content .em-mega__label{padding:8px 10px 4px}.em-mega-mobile__content .em-mega__item{align-items:flex-start;text-align:left}
+@media(max-width:1180px){.em-mega{display:none!important}}
+@media(prefers-reduced-motion:reduce){.em-nav__trigger>svg,.em-mega__item{transition:none!important}}
+
+
+/* Approved expanded navigation: no footer strip or location artwork.
+   Gold-only glass ticket, adapted from the existing consultation offer. */
+html#we-site body #we-global-nav .em-mega{width:100%;left:0;transform:none;grid-template-columns:1.04fr .87fr .87fr 1.2fr;align-items:stretch;gap:0;padding:34px;border:1px solid #fff;border-radius:28px;background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(255,253,249,.96));backdrop-filter:blur(28px) saturate(145%);box-shadow:0 22px 65px #2e1f1920,inset 0 1px 0 #fff;animation:em-mega-reveal .24s cubic-bezier(.22,1,.36,1) both}
+@keyframes em-mega-reveal{from{opacity:0;translate:0 -5px}to{opacity:1;translate:0 0}}
+html#we-site body #we-global-nav .em-mega__intro{display:flex!important;flex-direction:column;align-items:flex-start;padding:9px 28px 12px 2px;min-width:0}
+html#we-site body #we-global-nav .em-mega__title{display:block;align-self:flex-start;font-family:'Bricolage Grotesque',sans-serif!important;font-weight:600!important;font-size:21px!important;line-height:1.2!important;letter-spacing:-.035em!important;color:#161616!important}
+html#we-site body #we-global-nav .em-mega__intro p{font:400 14px/1.7 Poppins,sans-serif;color:#68615e;max-width:240px;margin:15px 0 0}
+html#we-site body #we-global-nav .em-mega>.em-mega__group{border-left:1px solid #eae5df;padding:9px 24px 12px}
+html#we-site body #we-global-nav .em-mega__label{font:600 21px/1.2 'Bricolage Grotesque',sans-serif;color:#161616;letter-spacing:-.035em;text-transform:none;padding:0;margin:0 0 13px}
+html#we-site body #we-global-nav .em-mega__item{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #eee9e4;border-radius:0}
+html#we-site body #we-global-nav .em-mega__item:last-child{border-bottom:0}
+html#we-site body #we-global-nav .em-mega__item strong{font:500 16px/1.45 Poppins,sans-serif}
+.em-mega__item svg{width:14px;height:14px;flex:none;color:#968f88}
+html#we-site body #we-global-nav .em-mega__item:hover{background:transparent;padding-left:5px}
+.em-mega__magnet{position:relative;isolation:isolate;display:flex;flex-direction:column;align-self:start;justify-content:flex-start;min-width:0;margin:0 0 0 10px;padding:23px 24px 22px;border:1px solid rgba(255,255,255,.92);border-radius:23px;background:radial-gradient(ellipse at 10% 4%,rgba(255,255,255,.72),transparent 58%),radial-gradient(ellipse at 100% 100%,rgba(255,185,0,.45),transparent 66%),linear-gradient(128deg,#fff6d9 0%,#ffe298 49%,#ffce50 100%);backdrop-filter:blur(18px) saturate(145%);box-shadow:0 12px 28px rgba(143,104,21,.12),inset 0 1px 0 #fff;overflow:hidden}
+.em-mega__magnet::before{content:'';position:absolute;top:-80%;left:-50%;width:38%;height:240%;background:linear-gradient(90deg,transparent,#ffffff65,transparent);transform:rotate(20deg);transition:left .65s;pointer-events:none}
+.em-mega__magnet:hover::before{left:135%}
+.em-mega__offer-top{position:relative;display:flex;align-items:center;justify-content:space-between;font:600 14px/1.3 Poppins,sans-serif}
+.em-mega__discount{position:relative;font:800 clamp(42px,4.7vw,76px)/.98 'Bricolage Grotesque',sans-serif;letter-spacing:-.075em;margin:10px 0 9px;white-space:nowrap;color:#161616}
+.em-mega__discount span{font-size:.48em;letter-spacing:-.04em;margin-left:5px}
+html#we-site body #we-global-nav .em-mega__copy{position:relative;font:500 12px/1.5 Poppins,sans-serif;color:#4a3721;margin:0}
+html#we-site body #we-global-nav .em-mega__talk{display:flex;align-items:center;justify-content:space-between;gap:13px;margin-top:20px;padding:11px 13px;border-radius:10px;background:#161616;color:white;font:600 13px/1.4 Poppins,sans-serif;position:relative;width:100%;box-shadow:0 5px 13px #16161620;transition:background .2s}
+.em-mega__talk svg{width:17px;height:17px;flex:none}
+html#we-site body #we-global-nav .em-mega__talk:hover{background:#ED2024;color:white}
+@media(max-width:1360px){html#we-site body #we-global-nav .em-mega{padding:26px}html#we-site body #we-global-nav .em-mega>.em-mega__group{padding:9px 16px}.em-mega__magnet{padding:20px;margin-left:6px}}
+@media(max-width:1180px){html#we-site body #we-global-nav .em-mega{display:none!important}.em-mega__magnet{margin:8px 0 0;min-height:0;padding:20px}.em-mega__discount{font-size:60px}html#we-site body #we-global-nav .em-mega-mobile__content .em-mega__label{margin:8px 0 4px;font-size:18px}html#we-site body #we-global-nav .em-mega-mobile__content .em-mega__item strong{font-size:14px}}
+@media(prefers-reduced-motion:reduce){html#we-site body #we-global-nav .em-mega{animation:none}.em-mega__magnet::before{transition:none}}
+
+
+/* Reuse the approved four-column glass panel. Product choices are progressive,
+   not two unrelated lists; selected categories use our existing red accent. */
+html#we-site body #we-global-nav .em-mega__intro .em-mega__all-products{display:inline-flex;width:max-content;max-width:100%;margin-top:24px}
+html#we-site body #we-global-nav .em-mega__category-list{gap:5px}
+html#we-site body #we-global-nav .em-mega__category{appearance:none;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;border:0;border-radius:13px;background:transparent;text-align:left;padding:13px 12px;color:#161616;width:100%;cursor:pointer}
+html#we-site body #we-global-nav .em-mega__category>span{display:grid;gap:6px;min-width:0}
+html#we-site body #we-global-nav .em-mega__category .em-mega__label{margin:0;font:600 21px/1.2 'Bricolage Grotesque',sans-serif!important}
+html#we-site body #we-global-nav .em-mega__category small{font:400 12px/1.55 var(--we-type-body,Poppins,sans-serif);color:#68615e}
+html#we-site body #we-global-nav .em-mega__category svg{width:16px;height:16px;flex:none;margin-top:4px;color:#8b817b}
+html#we-site body #we-global-nav .em-mega__category[aria-expanded=true]{background:rgba(237,32,36,.065)}
+html#we-site body #we-global-nav .em-mega__category[aria-expanded=true] svg{color:#ED2024}
+html#we-site body #we-global-nav .em-mega__category:focus-visible{outline:2px solid #ED2024;outline-offset:2px}
+html#we-site body #we-global-nav .em-mega__products[hidden]{display:none!important}
+html#we-site body #we-global-nav .em-mega__products{display:flex;flex-direction:column}
+html#we-site body #we-global-nav .em-mega-mobile-category summary{font-weight:600}
+html#we-site body #we-global-nav .em-mega-mobile__content>.em-mega__all-products{width:max-content;max-width:100%}
+
+/* Mega-menu labels use the exact navbar typography, not oversized headings. */
+html#we-site body #we-global-nav :is(.em-mega__title,.em-mega__label,.em-mega__category .em-mega__label,.em-mega__item strong,.em-mega-mobile__content .em-mega__label,.em-mega-mobile__content .em-mega__item strong,.em-mega-mobile-category summary){
+  font-family:var(--we-type-body,Poppins,sans-serif)!important;
+  font-size:var(--we-type-nav,14px)!important;
+  font-weight:500!important;
+  line-height:1.5!important;
+  letter-spacing:0!important;
+}
+
+/* Compact solutions flyout: six category names, no supporting copy. */
+html#we-site body #we-global-nav #em-mega-solutions{padding:24px 30px;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.15fr);align-items:start}
+html#we-site body #we-global-nav #em-mega-solutions>.em-mega__group{padding:3px 18px 3px;gap:3px}
+html#we-site body #we-global-nav #em-mega-solutions .em-mega__category{align-items:center;padding:10px 11px;min-height:39px;border-radius:10px}
+html#we-site body #we-global-nav #em-mega-solutions .em-mega__category svg{margin-top:0}
+html#we-site body #we-global-nav #em-mega-solutions .em-mega__item{padding:10px 0;min-height:39px;box-sizing:border-box}
+html#we-site body #we-global-nav #em-mega-solutions .em-mega__item:hover{padding-left:5px}
+html#we-site body #we-global-nav #em-mega-solutions .em-mega__intro{padding-top:4px}
+@media(max-width:1360px){html#we-site body #we-global-nav #em-mega-solutions{padding:20px 24px}html#we-site body #we-global-nav #em-mega-solutions>.em-mega__group{padding-inline:12px}}
+
+/* Two compact lead magnets, retaining the approved gold offer as the first card. */
+html#we-site body #we-global-nav .em-mega__magnets{display:grid;gap:10px;min-width:0;align-self:start;margin-left:10px}
+html#we-site body #we-global-nav .em-mega__magnets .em-mega__magnet{margin:0;padding:14px 16px;border-radius:18px;align-self:start}
+html#we-site body #we-global-nav .em-mega__magnets .em-mega__offer-top{font-size:12px}
+html#we-site body #we-global-nav .em-mega__magnets .em-mega__discount{font-size:clamp(36px,3.5vw,50px);margin:5px 0 4px}
+html#we-site body #we-global-nav .em-mega__magnets .em-mega__talk{margin-top:10px;padding:8px 11px;box-sizing:border-box;min-height:34px;font-size:13px}
+html#we-site body #we-global-nav .em-mega__thought{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:0;box-sizing:border-box;padding:13px 16px;border:1px solid rgba(237,32,36,.12);border-radius:18px;background:linear-gradient(135deg,#fff0ef,#fff9f7);box-shadow:0 4px 14px rgba(22,22,22,.04)}
+html#we-site body #we-global-nav .em-mega__thought-kicker{font:500 11px/1.4 var(--we-type-body,Poppins,sans-serif);color:#ad2427}
+html#we-site body #we-global-nav .em-mega__thought-title{font:600 17px/1.2 var(--we-type-heading,'Bricolage Grotesque',sans-serif);letter-spacing:-.02em;color:#161616}
+html#we-site body #we-global-nav .em-mega__thought-link{display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px;font:500 13px/1.4 var(--we-type-body,Poppins,sans-serif);color:#161616;text-decoration:none}
+html#we-site body #we-global-nav .em-mega__thought-link:hover{color:var(--we-type-red,#ED2024)}
+html#we-site body #we-global-nav .em-mega__thought-link svg{width:16px;height:16px;flex:none}
+html#we-site body #we-global-nav .em-mega__item svg{width:16px;height:16px;color:#716966}
+html#we-site body #we-global-nav .em-mega__item:is(:hover,:focus-visible) svg{color:var(--we-type-red,#ED2024)}
+@media(max-width:1360px){html#we-site body #we-global-nav .em-mega__magnets{margin-left:6px}}
+@media(max-width:1180px){html#we-site body #we-global-nav .em-mega__magnets{margin:8px 0 0}html#we-site body #we-global-nav .em-mega__magnets .em-mega__discount{font-size:44px}}
+
+/* Equal rectangular lead magnets, side by side. Both use the original offer's visual grammar. */
+@media(min-width:1181px){
+  html#we-site body #we-global-nav .em-mega,
+  html#we-site body #we-global-nav #em-mega-solutions{
+    grid-template-columns:minmax(0,.85fr) minmax(0,.86fr) minmax(0,.86fr) minmax(0,1.85fr);
+    align-items:start;padding:24px 26px;
+  }
+  html#we-site body #we-global-nav .em-mega__intro{padding:4px 13px 4px 2px}
+  html#we-site body #we-global-nav .em-mega>.em-mega__group,
+  html#we-site body #we-global-nav #em-mega-solutions>.em-mega__group{padding:4px 12px}
+}
+html#we-site body #we-global-nav .em-mega__magnets{
+  grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto;gap:10px;align-items:stretch;margin-left:8px
+}
+html#we-site body #we-global-nav .em-mega__magnets :is(.em-mega__magnet,.em-mega__thought){
+  display:flex;flex-direction:column;align-items:stretch;width:100%;height:100%;min-width:0;
+  box-sizing:border-box;border-radius:14px;padding:17px 14px;min-height:190px;align-self:start;justify-content:flex-start;gap:0;
+}
+html#we-site body #we-global-nav .em-mega__magnets .em-mega__discount{
+  font-size:clamp(32px,3.1vw,44px);margin:10px 0 7px
+}
+html#we-site body #we-global-nav .em-mega__magnets .em-mega__thought{
+  background:radial-gradient(ellipse at 4% 3%,rgba(255,255,255,.68),transparent 62%),linear-gradient(135deg,#fff1ef 0%,#ffd4d0 60%,#ffb7b0 100%);
+  border:1px solid rgba(255,255,255,.92);box-shadow:0 12px 28px rgba(190,46,42,.10),inset 0 1px 0 #fff;
+  backdrop-filter:blur(18px) saturate(145%);
+}
+html#we-site body #we-global-nav .em-mega__thought-kicker{font:600 12px/1.3 Poppins,sans-serif;color:#161616}
+html#we-site body #we-global-nav .em-mega__thought-title{font:800 clamp(28px,2.5vw,37px)/1.05 'Bricolage Grotesque',sans-serif;letter-spacing:-.055em;color:#161616;margin:10px 0 7px}
+html#we-site body #we-global-nav .em-mega__thought-copy{font:500 12px/1.5 Poppins,sans-serif;color:#50322f;margin:0 0 8px}
+html#we-site body #we-global-nav .em-mega__magnets .em-mega__copy{margin-bottom:8px}
+html#we-site body #we-global-nav .em-mega__magnets :is(.em-mega__talk,.em-mega__thought-link){
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  margin-top:auto;padding:8px 10px;box-sizing:border-box;min-height:34px;width:100%;
+  border-radius:10px;background:#161616;color:#fff;font:600 12px/1.4 Poppins,sans-serif;
+  box-shadow:0 5px 13px #16161620;text-decoration:none;transition:background .2s
+}
+html#we-site body #we-global-nav .em-mega__magnets :is(.em-mega__talk,.em-mega__thought-link):is(:hover,:focus-visible){background:#ED2024;color:#fff}
+html#we-site body #we-global-nav .em-mega__magnets :is(.em-mega__talk,.em-mega__thought-link) svg{width:15px;height:15px;flex:none}
+@media(max-width:1180px){html#we-site body #we-global-nav .em-mega__magnets{margin:8px 0 0}}
+@media(max-width:540px){
+  html#we-site body #we-global-nav .em-mega__magnets{grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr}
+}
+
+@media(max-width:540px){html#we-site body #we-global-nav .em-mega__magnets :is(.em-mega__magnet,.em-mega__thought){min-height:178px}}
+
+/* Header actions: the managed-office directional fill and frosted outlined treatment. */
+html#we-site body #we-global-nav :is(.em-nav__cta,.em-nav__mobile-cta){
+  --we-control-bg:var(--we-button-red,#ED2024);--we-control-hover:var(--we-button-red-hover,#ED2024);
+  --we-control-fg:#fff;--we-control-shadow:var(--we-button-glow,0 8px 18px rgba(237,32,36,.16));
+}
+html#we-site body #we-global-nav :is(.em-nav__cta,.em-nav__mobile-cta):is(:link,:visited,:hover,:focus,:focus-visible,:active,[aria-current]){
+  background-color:var(--we-button-red,#ED2024)!important;
+  background-image:linear-gradient(90deg,#fff,#fff)!important;
+  background-size:0% 100%!important;background-repeat:no-repeat!important;background-position:right center!important;
+  color:#fff!important;-webkit-text-fill-color:currentColor;
+  transition:background-size .32s cubic-bezier(.22,.68,.25,1),color .25s ease,box-shadow .25s ease!important;
+}
+html#we-site body #we-global-nav :is(.em-nav__call,.em-nav__mobile-call):disabled{
+  background:linear-gradient(135deg,rgba(255,255,255,.90),rgba(255,255,255,.70))!important;
+  color:var(--we-button-red,#ED2024)!important;border:1px solid var(--we-button-red,#ED2024)!important;
+  box-shadow:var(--we-button-shadow)!important;cursor:default!important;opacity:1;
+  transition:background .25s ease,color .25s ease,box-shadow .25s ease,border-color .25s ease!important;
+}
+@media(hover:hover) and (pointer:fine){
+  html#we-site body #we-global-nav :is(.em-nav__cta,.em-nav__mobile-cta):hover:not(:focus):not(:active):not([aria-current]){
+    background-size:100% 100%!important;color:var(--we-button-red,#ED2024)!important;
+    box-shadow:inset 0 0 0 1px var(--we-button-red,#ED2024),var(--we-button-glow)!important;
+  }
+  html#we-site body #we-global-nav :is(.em-nav__call,.em-nav__mobile-call):disabled:hover{
+    background:linear-gradient(135deg,#fff,#fff5f4)!important;
+    box-shadow:0 7px 18px rgba(237,32,36,.15)!important;
+  }
+}
+/* Preserve a filled primary while clicking or on the location directory. */
+html#we-site body #we-global-nav :is(.em-nav__cta,.em-nav__mobile-cta):is(:focus,:active,[aria-current]){
+  background-size:0% 100%!important;color:#fff!important;
+}
+/* Give both header actions comfortable horizontal space while retaining their existing height. */
+@media(min-width:1181px){
+  html#we-site body #we-global-nav .em-nav__actions{gap:12px}
+  html#we-site body #we-global-nav .em-nav__actions :is(.em-nav__cta,.em-nav__call){
+    min-height:44px!important;padding:8px 24px!important;
+    justify-content:center!important;
+  }
+  html#we-site body #we-global-nav .em-nav__actions .em-nav__cta{min-width:146px!important;gap:12px!important}
+  html#we-site body #we-global-nav .em-nav__actions .em-nav__call{min-width:112px!important}
+}
+@media(min-width:1181px) and (max-width:1280px){
+  html#we-site body #we-global-nav .em-nav__actions{gap:10px}
+  html#we-site body #we-global-nav .em-nav__actions :is(.em-nav__cta,.em-nav__call){padding-inline:20px!important}
+  html#we-site body #we-global-nav .em-nav__actions .em-nav__cta{min-width:136px!important}
+  html#we-site body #we-global-nav .em-nav__actions .em-nav__call{min-width:104px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  html#we-site body #we-global-nav :is(.em-nav__cta,.em-nav__mobile-cta,.em-nav__call,.em-nav__mobile-call){transition:none!important}
+}
+
+/* Jayanagar spotlight: unobscured photo with a localized light glass header. */
+html#we-site body #we-global-nav .em-mega__magnets .em-mega__thought{
+  background:linear-gradient(180deg,rgba(255,255,255,.94) 0%,rgba(255,255,255,.83) 27%,rgba(255,255,255,.10) 55%,rgba(255,255,255,0) 75%),url('/assets/img/jayanagar-workspace-8305969a.jpg') center/cover no-repeat;
+  border:1px solid var(--we-nav-edge,rgba(255,255,255,.62));
+  box-shadow:var(--we-nav-shadow,0 8px 22px #16161618);
+  backdrop-filter:var(--we-nav-backdrop,blur(26px) saturate(125%));
+  -webkit-backdrop-filter:var(--we-nav-backdrop,blur(26px) saturate(125%));
+}
+html#we-site body #we-global-nav .em-mega__thought-title{color:#161616;font-size:clamp(23px,2.1vw,32px);letter-spacing:-.035em;margin:3px 0 8px}
+html#we-site body #we-global-nav .em-mega__thought-copy{color:#454545}
+html#we-site body #we-global-nav #em-mega-locations .em-mega__category{align-items:center;padding:10px 11px;min-height:39px;border-radius:10px}
+html#we-site body #we-global-nav #em-mega-locations .em-mega__category svg{margin-top:0}
+html#we-site body #we-global-nav #em-mega-locations .em-mega__item{padding:10px 0;min-height:39px;box-sizing:border-box}
+html#we-site body #we-global-nav .em-nav__brand img{width:100%;max-width:220px;height:auto;object-fit:contain}
+
+/* Restore the original medium-weight navigation typography. */
+html#we-site body #we-global-nav .em-nav__link,
+html#we-site body #we-global-nav .em-mega-mobile > summary{font-weight:500!important}
+html#we-site body #we-global-nav .em-nav__call{white-space:nowrap;text-decoration:none}
+
+/* Keep the existing red outlined secondary action when it becomes a real link. */
+html#we-site body #we-global-nav :is(.em-nav__call,.em-nav__mobile-call):is(:link,:visited,:focus,:active){
+  background:linear-gradient(135deg,rgba(255,255,255,.90),rgba(255,255,255,.70))!important;
+  color:var(--we-button-red,#ED2024)!important;border:1px solid var(--we-button-red,#ED2024)!important;
+  box-shadow:var(--we-button-shadow)!important;cursor:pointer!important;text-decoration:none!important;
+}
+@media(hover:hover) and (pointer:fine){html#we-site body #we-global-nav :is(.em-nav__call,.em-nav__mobile-call):hover{background:linear-gradient(135deg,#fff,#fff5f4)!important;box-shadow:0 7px 18px rgba(237,32,36,.15)!important;color:var(--we-button-red,#ED2024)!important;border-color:var(--we-button-red,#ED2024)!important;transform:none}}
+
+/* Centre the menu on the header itself, independent of unequal side groups. */
+@media(min-width:1181px){
+ html#we-site body #we-global-nav .em-nav__links{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;max-width:38%;margin:0;gap:8px;flex:none}
+ html#we-site body #we-global-nav .em-nav__actions{margin-left:auto}
+}
+@media(min-width:1181px) and (max-width:1280px){html#we-site body #we-global-nav .em-nav__links{gap:2px;max-width:34%}}
+
+/* Country landing destinations, separate from city entries in the location menu. */
+
+
+/* Country name is the actual destination; the mobile chevron expands its cities. */
+html#we-site body #we-global-nav #em-mega-locations a.em-mega__category{box-sizing:border-box;text-decoration:none}
+html#we-site body #we-global-nav .em-mega-mobile-country>summary{padding:0 10px;gap:4px}
+html#we-site body #we-global-nav .em-mobile-country-name{display:flex;align-items:center;min-height:44px;flex:1;color:#161616;text-decoration:none;font:500 14px/1.5 var(--we-type-body,Poppins,sans-serif)}
+html#we-site body #we-global-nav .em-mobile-country-chevron{display:grid;place-items:center;width:44px;min-height:44px;flex:none}
+html#we-site body #we-global-nav .em-mobile-country-name:focus-visible{outline:2px solid #ED2024;outline-offset:2px;border-radius:6px}

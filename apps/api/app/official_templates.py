@@ -32,8 +32,8 @@ OFFICIAL_PAGES = (
                  '/managed-office/south-bangalore/', 'Managed Offices', 'managed-offices-base'),
     OfficialPage('one-person', 'One Person Office — Approved 2026', 'Solution',
                  '/managed-office/one-person-office/', 'One Person Office', 'one-person-office-base'),
-    OfficialPage('property', 'Workspace Property — Approved 2026', 'Property',
-                 '/workspaces/', 'Workspace Property Reference', 'workspace-property-base'),
+    OfficialPage('property', 'WE 1001 Jayanagar — Approved 2026', 'Property',
+                 '/workspaces/', 'WE 1001 — Jayanagar', 'we-1001-jayanagar-reference'),
 )
 
 SOLUTION_SECTIONS = (
@@ -89,7 +89,8 @@ def embedded_styles(item: OfficialPage, html: str) -> str:
         'one-person':'one-person.css',
         'property':'property.css',
     }
-    approved={'site.css','site-navigation.css',sources[item.code]}
+    approved={'site.css','site-navigation.css','site-footer.css',
+              'matched-card-corners.css',sources[item.code]}
     css=[]
     for tag in list(soup.find_all('link',rel=lambda x:x and 'stylesheet' in x)):
         url=str(tag.get('href',''))
@@ -97,11 +98,14 @@ def embedded_styles(item: OfficialPage, html: str) -> str:
         filename=url.rsplit('/',1)[-1]
         lookup=('site.css' if filename=='site.css' else
                 'site-navigation.css' if filename.startswith('site-navigation.') else
+                'site-footer.css' if filename.startswith('site-footer.') else
+                'matched-card-corners.css' if filename.startswith('matched-card-corners.') else
                 sources[item.code] if filename.startswith(sources[item.code].split('.')[0]+'.') else None)
         if lookup in approved:
             if lookup not in css:css.append(lookup)
             tag.decompose()
-    for filename in ('site.css','site-navigation.css',sources[item.code]):
+    for filename in ('site.css','site-navigation.css','site-footer.css',
+                     'matched-card-corners.css',sources[item.code]):
         if filename not in css:css.append(filename)
     style=soup.new_tag('style')
     style['data-we-approved-design']='v2'
@@ -216,7 +220,10 @@ OFFICIAL_SECTION_IDS = {
         'photos': '2 · Photos',
         'highlights': '3 · Highlights',
         'amenities': '4 · Amenities',
+        'property-about': '3 · About WE 1001',
         'property-cms-solutions': '5 · Solutions',
+        'solutions': '5 · Solutions',
+        'property-brochure': '8 · Property Brochure',
         'locations': '6 · Location & Landmarks',
         'testimonials': '7 · Testimonials',
         'enquiry': '8 · Enquiry',
@@ -496,6 +503,12 @@ def hydrate_property(html: str) -> str:
                 fig.append(label);wrapper.append(fig)
             gallery=photos.find(id='weGalGrid') or photos
             gallery.append(wrapper)
+    # The public property solution grid is populated by JavaScript. When
+    # importing raw built HTML, replace its empty interactive shell with a
+    # self-contained CMS equivalent; never show two Solutions sections.
+    live_solutions=soup.find(id='solutions')
+    if live_solutions and not live_solutions.select_one('.we-solution-row'):
+        live_solutions.decompose()
     if not soup.find(id='property-cms-solutions'):
         section=soup.new_tag('section',id='property-cms-solutions')
         section['data-we-name']='5 · Solutions'

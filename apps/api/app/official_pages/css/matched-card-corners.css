@@ -1,0 +1,45 @@
+/* Shared nested card geometry. Keep functional controls, icons and pills
+   independent of the matching outer/inner card surfaces. Loaded after page CSS. */
+html#we-site body{--we-matched-card-radius:24px}
+@media(max-width:640px){html#we-site body{--we-matched-card-radius:22px}}
+html#we-site body :is(#homeHighlights,#weHl,#managedHl,#highlights .we-hl)[data-card-variant]>.we-hl__card,
+html#we-site body :is(#homeHighlights,#weHl,#managedHl,#highlights .we-hl)[data-card-variant]>.we-hl__card>.we-hl__art{
+  border-radius:var(--we-matched-card-radius)!important;
+}
+html#we-site body #why .home-solution-group,
+html#we-site body #why .home-solution-group .home-solution-tile,
+html#we-site body #workspace-solutions-catalogue .catalogue-category,
+html#we-site body #workspace-solutions-catalogue .catalogue-category :is(.catalogue-cards,.catalogue-tile){
+  border-radius:var(--we-matched-card-radius)!important;
+}
+html#we-site body #locations.lc .lk>:is(img,.lc-photo-placeholder){border-radius:inherit!important}
+html#we-site body :is(.office-tile,.sol-card,.location-card.choose-location) :is(.office-glass,.sol-glass,.location-label),
+html#we-site body #options .sol-card .sol-glass,
+html#we-site body #offices .office-tile .office-glass,
+html#we-site body #locations .location-card.choose-location .location-label{
+  border-radius:var(--we-matched-card-radius)!important;
+}
+html#we-site body #offices .office-tile,
+html#we-site body #options .sol-card,
+html#we-site body #locations .location-card.choose-location,
+html#we-site body #we-city-main #city-services#city-services#city-services .office-tile{
+  border-radius:var(--we-matched-card-radius)!important;
+}
+html#we-site body #benefits :is(.bn-card,.bn-row,.bn-front,.bn-back,.bn-photo,.bn-row-photo){
+  border-radius:var(--we-matched-card-radius)!important;
+}
+html#we-site body #we-city-main .we-city-property>img{border-radius:inherit!important}
+
+html#we-site body #locations#locations#locations .location-card.choose-location .location-label,html#we-site body #locations#locations#locations .location-card.choose-location:is(:hover,:focus-visible) .location-label,html#we-site body #options#options#options .sol-card .sol-glass,html#we-site body #options#options#options .sol-card:is(:hover,:focus-visible) .sol-glass{border-radius:var(--we-matched-card-radius)!important}
+
+/* Match Managed Office overlays to the same solution card radius, overriding the older high-specificity glass rules. */
+html#we-site body #offices#offices#offices .office-tile,
+html#we-site body #offices#offices#offices .office-tile .office-glass,
+html#we-site body #offices#offices#offices .office-tile:is(:hover,:focus-visible) .office-glass{border-radius:var(--we-matched-card-radius)!important}
+
+/* Equal radii are required on every quadrant card, including solution-page
+   wrappers that do not use the original grid identifier. */
+html#we-site body [data-card-variant="quadrant"] > article.we-hl__card,
+html#we-site body [data-card-variant="quadrant"] > article.we-hl__card > div.we-hl__art{
+ border-radius:var(--we-matched-card-radius)!important;
+}

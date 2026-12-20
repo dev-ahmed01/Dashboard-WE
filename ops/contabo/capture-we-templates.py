@@ -16,10 +16,11 @@ PAGES = {"property": "/workspaces/", "managed": "/managed-office/south-bangalore
          "one-person": "/managed-office/one-person-office/"}
 TABS = ["Private Office", "Coworking", "Meeting Rooms", "Additional"]
 SECTION_IDS = {
-    "property": ["top", "photos", "highlights", "amenities", "solutions",
-                 "locations", "testimonials", "enquiry", "faqs"],
+    "property": ["top", "photos", "property-about", "highlights", "amenities",
+                 "locations", "solutions", "property-brochure", "testimonials",
+                 "enquiry", "faqs"],
     "managed": ["top", "offices", "office-checklist", "benefits", "why-us", "faq"],
-    "one-person": ["home", "values", "options", "customise", "benefits",
+    "one-person": ["home", "values", "options", "benefits",
                    "consultation", "how-it-works", "locations", "why-us", "faqs"],
 }
 TAB_CSS = """
