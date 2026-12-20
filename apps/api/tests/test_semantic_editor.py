@@ -32,14 +32,13 @@ def test_actual_page_sections_and_precise_field_semantics():
     for field in fields:
         if field['kind']=='link':
             assert field['default'], 'empty CTA destinations must never be created'
-    customise=next(s for s in sections if 'Customisation' in s['name'])
-    interactive=soup.select('#customise button[data-size],#customise button[data-pref]')
-    assert len(interactive)>=8
-    for button in interactive:
-        assert button.get('data-we-link-field') is None
-        key=button.get('data-we-field')
-        assert key
-        assert next(f for f in fields if f['key']==key)['mode']=='static'
+    # No obsolete Customisation step: the current public page has
+    # an Office Consultation section that stays fixed in the CMS.
+    assert not any('Customisation' in name for name in names.values())
+    consultation=next(s for s in sections if s['name']=='Office Consultation')
+    assert consultation['id'] in locked
+    assert not any(f['mode']=='page' for f in fields if f['section_id']==consultation['id'])
+    assert soup.select_one('#options .sol-grid')
     faqs=next(s for s in sections if 'FAQs' in s['name'])
     faq_group=next(g for g in faqs['repeaters'] if g['kind']=='faqs')
     assert len(faq_group['items'])==5

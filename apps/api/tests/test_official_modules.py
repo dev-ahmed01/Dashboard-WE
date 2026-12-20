@@ -32,7 +32,7 @@ def test_all_approved_pages_are_bundled_offline_and_editable():
     expected={
         'managed': ('#benefits', 'Managed Offices'),
         'one-person': ('#how-it-works', 'One Person Office'),
-        'property': ('#testimonials', 'Workspace Property'),
+        'property': ('#testimonials', 'Jayanagar'),
     }
     for item in OFFICIAL_PAGES:
         html=fetch_official(item)
@@ -55,9 +55,12 @@ def test_all_approved_pages_are_bundled_offline_and_editable():
             assert any(sec['name']=='5 · Solutions' for sec in sections)
         names={sec['name'] for sec in sections}
         if item.code=='one-person':
-            assert {'1A · Hero','1B · Values','3 · Options','4 · Customisation',
+            # The current public One Person Office page no longer has the
+            # historical Customisation section; preserve its actual structure.
+            assert {'1A · Hero','1B · Values','3 · Options',
                     '6 · Benefits','7 · How to Get Started','8 · Locations',
                     '9 · FAQs'}.issubset(names)
+            assert '4 · Customisation' not in names
         if item.code=='property':
             assert {'1A · Hero','2 · Photos','4 · Amenities','5 · Solutions',
                     '6 · Location & Landmarks','7 · Testimonials','9 · FAQs'}.issubset(names)

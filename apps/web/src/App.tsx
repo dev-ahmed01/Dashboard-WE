@@ -5,7 +5,6 @@ import AddPageWorkspace from './AddPageWorkspace'
 import BrandLogo from './components/BrandLogo'
 import ModuleSidebar from './components/ModuleSidebar'
 import {MODULE_INFO, isModuleNav, moduleOfCategory} from './modules'
-import type {ModuleNav} from './modules'
 
 type Mode='static'|'global'|'page'
 type Field={key:string;section_id:string;label:string;kind:string;attr:string;default:string;mode:Mode;global_key:string|null;tag?:string;heading_tag?:string|null;marker?:string}
