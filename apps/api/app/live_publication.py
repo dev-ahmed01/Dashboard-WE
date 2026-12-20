@@ -66,13 +66,16 @@ def selector_for(node: Tag) -> str:
 def valid_url(value: str, kind: str) -> bool:
     url = value.strip()
     if url.startswith("/") and not url.startswith("//"):
-        return True
+        # CMS media endpoints require authentication; only actual public-site
+        # assets can be used as instant-published image sources.
+        return kind != "src" or url.startswith("/assets/img/")
     if kind == "href" and url.startswith("#") and len(url) <= 100:
         return True
     parsed = urlsplit(url)
     if kind == "href" and parsed.scheme in ("tel", "mailto"):
         return bool(parsed.path) and not any(c.isspace() for c in url)
-    return parsed.scheme == "https" and bool(parsed.netloc) and not parsed.username
+    return (parsed.scheme == "https" and bool(parsed.netloc) and not parsed.username
+            and parsed.hostname != "admin.workspacebyemlen.co.uk")
 
 
 def build_live_patches(published_markup: str, fields: list[dict],
