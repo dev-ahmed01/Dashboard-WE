@@ -5,11 +5,9 @@ One-Person Office master. Every original snapshot and value set is backed up
 in SharedContent before the change. Never modify a published/edited page or
 overwrite a route owned by another page; keep existing publication history.
 """
-import json
-
 from sqlalchemy import select
 
-from .models import AuditLog, Page, Redirect, Publication, SharedContent, Template, utcnow
+from .models import AuditLog, Page, Redirect, Publication, Template, utcnow
 from .official_templates import OFFICIAL_PAGES, SOLUTION_PAGE_CODES, PUBLIC_SITE
 
 GROUPS = {
@@ -131,14 +129,14 @@ def repair_legacy_solutions(db, actor):
         candidates.sort(key=lambda p:(p.slug!=item.page_slug,p.id))
         page=candidates[0]
         old_snapshot=page.template_snapshot or {}
-        backup_key=f"cms_legacy_solution_backup_{page.id}"
-        backup=db.get(SharedContent,backup_key)
-        if not backup:
-            db.add(SharedContent(key=backup_key,value=json.dumps({
-                "template_id":page.template_id,"title":page.title,"slug":page.slug,
-                "template_snapshot":old_snapshot,"values":page.values or {},
-                "seo":page.seo or {}
-            },ensure_ascii=False)))
+        # The entire original draft remains recoverable in an audit entry.
+        # Never put backup JSON in SharedContent: that API powers the visible
+        # public/global modules editor and should contain only editable copy.
+        original={
+            "template_id":page.template_id,"title":page.title,"slug":page.slug,
+            "template_snapshot":old_snapshot,"values":page.values or {},
+            "seo":page.seo or {}
+        }
         values,intro=_seed_values(master,item,page)
         page.template_id=master.id
         page.template_snapshot={
@@ -149,7 +147,7 @@ def repair_legacy_solutions(db, actor):
             "created_at":master.created_at.isoformat(),
             "navigation_group":group,
             "legacy_solution_code":item.code,
-            "legacy_backup_key":backup_key
+            "legacy_repair_audited":True
         }
         page.slug=path
         page.title=item.page_title
@@ -161,7 +159,7 @@ def repair_legacy_solutions(db, actor):
         db.add(AuditLog(actor_id=actor.id,action="solution_master_repair",
                         subject=str(page.id),details={
                             "legacy_code":item.code,"route":"/"+path+"/",
-                            "backup":backup_key,"master_template_id":master.id
+                            "previous":original,"master_template_id":master.id
                         }))
         repaired.append({"page_id":page.id,"code":item.code,"slug":page.slug})
         for duplicate in candidates[1:]:
