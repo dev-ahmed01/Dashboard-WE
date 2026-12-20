@@ -25,6 +25,14 @@ type Props={
   onUpload:()=>void
 }
 
+function displayTemplateName(template: ApprovedTemplate) {
+  if (template.category==='Solution' && template.name==='Solution Page')
+    return 'One Person Office — Approved 2026'
+  if (template.category==='Solution Category' && template.name==='Category Page')
+    return 'Managed Offices — Approved 2026'
+  return template.name
+}
+
 export default function AddPageWorkspace({
   name,slug,group,selectedId,templates,selected,previewHtml,busy,isAdmin,
   onNameChange,onSlugChange,onGroupChange,onSelect,onSubmit,onCancel,onUpload
@@ -75,7 +83,7 @@ export default function AddPageWorkspace({
         <select id="category-template-select" value={selectedId??''}
           onChange={e=>onSelect(e.target.value?Number(e.target.value):null)}>
           <option value="">Select approved template</option>
-          {templates.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}
+          {templates.map(t=><option key={t.id} value={t.id}>{displayTemplateName(t)}</option>)}
         </select>
       </div>
 
@@ -86,7 +94,7 @@ export default function AddPageWorkspace({
           onClick={()=>onSelect(template.id)}>
           <span className="we-choice-icon"><LayoutTemplate size={18}/></span>
           <span className="we-choice-label">
-            <strong>{template.name}</strong>
+            <strong>{displayTemplateName(template)}</strong>
             <small>{template.category} · {template.sections.length} sections</small>
           </span>
           <span className="we-choice-select">{selectedId===template.id?<Check size={15}/>:<ChevronRight size={16}/>}</span>
@@ -121,7 +129,7 @@ export default function AddPageWorkspace({
               :<div className="we-add-preview-loading">Loading template preview…</div>}
           </div>
           <div className="we-add-template-info">
-            <div className="we-add-template-name"><div><strong>{selected.name}</strong><small>{selected.category}</small></div>
+            <div className="we-add-template-name"><div><strong>{displayTemplateName(selected)}</strong><small>{selected.category}</small></div>
               <span className="category-status category-approved">Approved</span></div>
             <div className="we-add-section-list">
               <div><FileText size={15}/><strong>Page sections</strong><span>{selected.sections.length}</span></div>
