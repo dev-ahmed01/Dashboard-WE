@@ -1,8 +1,8 @@
-"""One-time, reversible alignment of CMS drafts with the three approved WE pages.
+"""Additive installation of the three reviewed CMS master references.
 
-Only an authenticated administrator may invoke this through the API. This
-runs once per approved source revision, retaining all published snapshots,
-prior source objects and recoverable archived drafts.
+Login/bootstrap must never archive editor-created drafts or delete templates.
+The thirteen other approved solution pages are handled independently by the
+official bootstrap catalogue.
 """
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -30,14 +30,13 @@ def _slug(db: Session, base: str) -> str:
 
 
 def sync_current_officials(db: Session, actor) -> dict:
-    """Seed three versioned official drafts and retire outdated *drafts only*.
+    """Seed only the three master references and preserve every other draft.
 
-    Never delete records or mutate publication snapshots. A fully installed
-    revision is a no-op, even if an editor later adds other pages or templates.
+    Never retire or hide user-created pages and templates during admin login.
     """
     definitions = [
         (item, f"templates/official-workspace-{item.code}-refresh-{REVISION}.html")
-        for item in OFFICIAL_PAGES
+        for item in OFFICIAL_PAGES if item.code in DISPLAY
     ]
     templates = db.scalars(
         select(Template).where(Template.is_deleted.is_(False)).with_for_update()
@@ -103,18 +102,11 @@ def sync_current_officials(db: Session, actor) -> dict:
         current_ids.add(template.id)
         created_ids.append(page.id)
 
+    # Additive sync: never archive editors' drafts or mark unrelated
+    # templates deleted. The original destructive cleanup was especially
+    # unsafe after the 13 additional official pages were registered.
     archived_ids = []
-    for page in pages:
-        if (page.template_id not in current_ids and page.status == "draft"
-                and not page.published_version):
-            page.archived = True
-            archived_ids.append(page.id)
     retired_ids = []
-    for template in templates:
-        if template.id not in current_ids:
-            # Published snapshots remain attached to the original template IDs.
-            template.is_deleted = True
-            retired_ids.append(template.id)
     published = [p.id for p in pages if p.status == "published" or p.published_version]
     db.add(AuditLog(
         actor_id=actor.id, action="official_library_current_sync",

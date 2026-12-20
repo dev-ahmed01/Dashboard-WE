@@ -8,6 +8,8 @@ type ApprovedTemplate={
 }
 type Props={
   name:string
+  slug:string
+  group:string
   selectedId:number|null
   templates:ApprovedTemplate[]
   selected:ApprovedTemplate|null
@@ -15,22 +17,32 @@ type Props={
   busy:boolean
   isAdmin:boolean
   onNameChange:(value:string)=>void
+  onSlugChange:(value:string)=>void
+  onGroupChange:(value:string)=>void
   onSelect:(id:number|null)=>void
   onSubmit:()=>void
   onCancel:()=>void
   onUpload:()=>void
 }
 
+function displayTemplateName(template: ApprovedTemplate) {
+  if (template.category==='Solution' && template.name==='Solution Page')
+    return 'One Person Office — Approved 2026'
+  if (template.category==='Solution Category' && template.name==='Category Page')
+    return 'Managed Offices — Approved 2026'
+  return template.name
+}
+
 export default function AddPageWorkspace({
-  name,selectedId,templates,selected,previewHtml,busy,isAdmin,
-  onNameChange,onSelect,onSubmit,onCancel,onUpload
+  name,slug,group,selectedId,templates,selected,previewHtml,busy,isAdmin,
+  onNameChange,onSlugChange,onGroupChange,onSelect,onSubmit,onCancel,onUpload
 }:Props){
   return <div className="category-create-screen we-add-workspace" role="tabpanel" aria-label="Create a new page">
     <section className="category-form-card we-add-form">
       <header className="we-add-heading">
         <span className="small-label">01 / NEW PAGE</span>
         <h2>Add Page</h2>
-        <p>Create a draft using an approved page design.</p>
+        <p>Create a draft from the approved master design, then publish it to its own website URL.</p>
       </header>
 
       <div className="we-add-field">
@@ -41,6 +53,27 @@ export default function AddPageWorkspace({
         <small>This name identifies the page in your dashboard.</small>
       </div>
 
+      {(selected?.category==='Solution'||selected?.category==='Solution Category')&&<>
+        <div className="we-add-field">
+          <label htmlFor="we-new-page-workspace-category">Workspace category</label>
+          <select id="we-new-page-workspace-category" value={group} onChange={e=>onGroupChange(e.target.value)}>
+            <option value="managed-office">Managed Office Solutions</option>
+            <option value="coworking">Coworking Solutions</option>
+            <option value="meeting-events">Meeting &amp; Event Spaces</option>
+            <option value="virtual-office">Virtual Office Solutions</option>
+            <option value="on-demand">On Demand Workspace Access</option>
+            <option value="enterprise">Enterprises &amp; GCC Solutions</option>
+          </select>
+          <small>This determines where new pages appear in the website's solutions menu.</small>
+        </div>
+        <div className="we-add-field">
+          <label htmlFor="we-new-page-route">Public website URL</label>
+          <input id="we-new-page-route" value={slug} onChange={e=>onSlugChange(e.target.value)}
+            placeholder={selected?.category==='Solution'?'managed-office/your-solution':'your-category'}
+            spellCheck={false} maxLength={180}/>
+          <small>Lowercase path, separated by hyphens. You can change it before publishing.</small>
+        </div>
+      </>}
       <div className="we-add-template-heading">
         <div><h3>Choose template</h3><p>Select an approved layout for this page.</p></div>
         <span className="we-add-count">{templates.length} available</span>
@@ -50,7 +83,7 @@ export default function AddPageWorkspace({
         <select id="category-template-select" value={selectedId??''}
           onChange={e=>onSelect(e.target.value?Number(e.target.value):null)}>
           <option value="">Select approved template</option>
-          {templates.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}
+          {templates.map(t=><option key={t.id} value={t.id}>{displayTemplateName(t)}</option>)}
         </select>
       </div>
 
@@ -61,7 +94,7 @@ export default function AddPageWorkspace({
           onClick={()=>onSelect(template.id)}>
           <span className="we-choice-icon"><LayoutTemplate size={18}/></span>
           <span className="we-choice-label">
-            <strong>{template.name}</strong>
+            <strong>{displayTemplateName(template)}</strong>
             <small>{template.category} · {template.sections.length} sections</small>
           </span>
           <span className="we-choice-select">{selectedId===template.id?<Check size={15}/>:<ChevronRight size={16}/>}</span>
@@ -96,7 +129,7 @@ export default function AddPageWorkspace({
               :<div className="we-add-preview-loading">Loading template preview…</div>}
           </div>
           <div className="we-add-template-info">
-            <div className="we-add-template-name"><div><strong>{selected.name}</strong><small>{selected.category}</small></div>
+            <div className="we-add-template-name"><div><strong>{displayTemplateName(selected)}</strong><small>{selected.category}</small></div>
               <span className="category-status category-approved">Approved</span></div>
             <div className="we-add-section-list">
               <div><FileText size={15}/><strong>Page sections</strong><span>{selected.sections.length}</span></div>

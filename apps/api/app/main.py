@@ -33,6 +33,9 @@ from .seo import metadata_html, safe_slug
 from .solution_mapping import solution_mapping, select_solution_office
 from .approved_sync import sync_current_officials
 from .live_publication import TARGETS, build_live_patches
+from .dynamic_pages import (NAV_GROUPS, approved_master, safe_dynamic_slug,
+    map_snapshot, publish_dynamic_route, resolve_dynamic_publication,
+    dynamic_navigation, public_ready_html)
 from .official_templates import (OFFICIAL_PAGES, official_key, legacy_official_key,
     fetch_official, make_template, refine_existing, read_only_section)
 
@@ -73,7 +76,8 @@ def template_json(t: Template):
 def page_json(p: Page):
     return {'id':p.id,'template_id':p.template_id,'template_name':(p.template_snapshot or {}).get('name',''),'template_category':(p.template_snapshot or {}).get('category','Solution Category'),'title':p.title,'slug':p.slug,'values':p.values,'seo':p.seo,'status':p.status,'published_version':p.published_version,'updated_at':p.updated_at.isoformat(),
             'edit_version':p.edit_version,'archived':p.archived,
-            'has_unpublished_changes':bool(p.published_version and p.edit_version>p.published_edit_version)}
+            'has_unpublished_changes':bool(p.published_version and p.edit_version>p.published_edit_version),
+            'navigation_group':(p.template_snapshot or {}).get('navigation_group')}
 
 
 def globals_dict(db):
@@ -599,6 +603,8 @@ def template_preview(template_id:int,focus_field:str|None=None,db:Session=Depend
 class NewPage(BaseModel):
     name:str=Field(min_length=1,max_length=200)
     template_id:int
+    slug:str|None=None
+    navigation_group:str|None=None
 
 
 @app.post('/api/pages',status_code=201)
@@ -606,12 +612,29 @@ def create_page(payload:NewPage,db:Session=Depends(get_db),user:User=Depends(cur
     t=get_template(db,payload.template_id)
     if t.is_deleted:fail(409,'This template was removed from the library. Choose an active template.')
     if not t.approved:fail(409,'Approve the template field mapping before creating pages')
+    if payload.navigation_group is not None and payload.navigation_group not in NAV_GROUPS:
+        fail(422,'Choose a valid workspace category')
     base=re.sub(r'[^a-z0-9]+','-',payload.name.lower()).strip('-') or 'page'
-    slug=base;i=2
-    while (db.scalar(select(Page.id).where(Page.slug==slug)) or db.scalar(select(Redirect.id).where(Redirect.from_path==slug))
-           or db.scalar(select(Publication.id).where(Publication.slug==slug))):
-        slug=f'{base}-{i}';i+=1
-    p=Page(template_id=t.id,title=payload.name.strip(),slug=slug,values={},template_snapshot={**template_json(t),'object_key':t.object_key},
+    if payload.slug:
+        try: slug=safe_dynamic_slug(payload.slug)
+        except ValueError as exc: fail(422,str(exc))
+    else:
+        # Keep the legacy auto-slug behaviour for existing API consumers.
+        if payload.navigation_group and t.category=='Solution':
+            base=NAV_GROUPS[payload.navigation_group][1]+'/'+base
+        slug=base
+    if payload.slug:
+        if (db.scalar(select(Page.id).where(Page.slug==slug)) or
+            db.scalar(select(Redirect.id).where(Redirect.from_path==slug)) or
+            db.scalar(select(Publication.id).where(Publication.slug==slug))):
+            fail(409,'The requested URL is already in use')
+    else:
+        i=2
+        while (db.scalar(select(Page.id).where(Page.slug==slug)) or db.scalar(select(Redirect.id).where(Redirect.from_path==slug))
+               or db.scalar(select(Publication.id).where(Publication.slug==slug))):
+            slug=f'{base}-{i}';i+=1
+    p=Page(template_id=t.id,title=payload.name.strip(),slug=slug,values={},template_snapshot={**template_json(t),'object_key':t.object_key,
+                  **({'navigation_group':payload.navigation_group} if payload.navigation_group else {})},
            seo={'seo_title':'','description':'','noindex':True,'nofollow':False,'noarchive':False,'noimageindex':False,'nosnippet':False,'canonical_override':''},status='draft')
     db.add(p);db.flush()
     audit(db,user,'page_create',str(p.id),{'template_id':t.id})
@@ -976,6 +999,27 @@ def live_targets(db: Session=Depends(get_db), _: User=Depends(current_user)):
             except (ValueError, TypeError):
                 pass
         entries.append({**info, 'live':live})
+    activated=map_snapshot(db)
+    for page in db.scalars(select(Page).where(Page.archived==False)).all():
+        template=db.get(Template,page.template_id)
+        if not template or not approved_master(page,template):
+            continue
+        if (page.template_snapshot or {}).get('source_url'):
+            continue  # Official reference pages already have static targets.
+        try:
+            slug=safe_dynamic_slug(page.slug)
+        except ValueError:
+            continue
+        entry=activated.get(slug) or {}
+        live=({'page_id':page.id,'version':entry.get('version')}
+              if entry.get('page_id')==page.id else None)
+        entries.insert(0,{'key':f'page:{page.id}',
+                        'label':f'{NAV_GROUPS.get((page.template_snapshot or {}).get("navigation_group"), ("New page",))[0]} — {page.title}',
+                        'path':'/'+slug+'/',
+                        'category':(page.template_snapshot or {}).get('category',template.category),
+                        'enabled':bool((page.template_snapshot or {}).get('navigation_group') in NAV_GROUPS),
+                        'note':'Publish this new CMS page to its own URL',
+                        'live':live})
     return entries
 
 
@@ -988,6 +1032,49 @@ def push_page_live(page_id: int, payload: PushLiveRequest,
     destination URLs are refused, never published silently. Public site consumes
     immutable, HTML-free JSON via its same-origin read-only reverse proxy.
     """
+    if payload.target.startswith('page:'):
+        p=db.scalar(select(Page).where(Page.id==page_id).with_for_update())
+        if not p:fail(404,'Page not found')
+        if payload.target!=f'page:{p.id}':fail(409,'Destination belongs to a different page')
+        if p.archived:fail(409,'Restore this draft before publishing')
+        if p.edit_version!=payload.edit_version:
+            fail(409,'This page was edited since it was loaded. Refresh before pushing live.')
+        t=get_template(db,p.template_id)
+        snapshot=p.template_snapshot or {}
+        if not approved_master(p,t) or snapshot.get('source_url'):
+            fail(409,'New public routes require an approved reusable Managed Office or One-Person Office master template')
+        if snapshot.get('navigation_group') not in NAV_GROUPS:
+            fail(422,'Select a workspace category for this page before publishing')
+        try:slug=safe_dynamic_slug(p.slug)
+        except ValueError as exc:fail(409,str(exc))
+        # Prevent an unpublished CMS draft from replacing a previously
+        # activated route owned by a different page.
+        current_route=map_snapshot(db).get(slug) or {}
+        if current_route.get('page_id') not in (None,p.id):
+            fail(409,'This URL is already occupied by a live CMS page')
+        if not p.seo.get('seo_title') or not p.seo.get('description'):
+            document=BeautifulSoup(compiled(db,p),'html.parser')
+            seo=dict(p.seo or {})
+            if not seo.get('seo_title'):
+                seo['seo_title']=(p.title or 'Workspace by Emlen')[:250]
+            if not seo.get('description'):
+                meta=document.find('meta',attrs={'name':'description'})
+                seo['description']=((meta.get('content','') if meta else '')
+                                   or 'Explore flexible workspace solutions with Workspace by Emlen.')[:500]
+            p.seo=seo;p.edit_version+=1;db.flush()
+        publish(page_id,db,user)
+        active=latest_publication(db,page_id)
+        if not active:fail(500,'Published snapshot unavailable')
+        try:publish_dynamic_route(db,p,active)
+        except ValueError as exc:fail(409,str(exc))
+        audit(db,user,'push_dynamic_live',str(p.id),
+              {'route':'/'+slug+'/','version':active.version,
+               'group':snapshot['navigation_group']})
+        db.commit()
+        return {'ok':True,'target':p.title,
+                'url':'https://workspacebyemlen.co.uk/'+slug+'/',
+                'version':active.version,'patches':0,
+                'message':'New page published from the approved master template.'}
     target=TARGETS.get(payload.target)
     if not target:fail(422,'Unknown solution destination')
     if not target['enabled']:fail(409,'This solution needs its own public URL before it can be pushed live')
@@ -1061,6 +1148,27 @@ def read_live_publication(target: str, db: Session=Depends(get_db)):
                     media_type='application/json',
                     headers={'Cache-Control':'no-store, max-age=0',
                              'X-Robots-Tag':'noindex, nofollow'})
+
+
+@app.get('/api/public-pages')
+def public_dynamic_navigation(db:Session=Depends(get_db)):
+    """Read-only navigation feed, containing only explicitly activated pages."""
+    return Response(content=json.dumps(dynamic_navigation(db),separators=(',',':')),
+                    media_type='application/json',
+                    headers={'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow'})
+
+
+@app.get('/api/public-page/{slug:path}',response_class=HTMLResponse)
+def public_dynamic_page(slug:str,db:Session=Depends(get_db)):
+    """Server-rendered HTML for an activated new route; drafts never appear."""
+    publication=resolve_dynamic_publication(db,slug)
+    if not publication:fail(404,'Live CMS page not found')
+    page=db.get(Page,publication.page_id)
+    return HTMLResponse(public_ready_html(publication.html,(page.template_snapshot or {}).get('category') if page else None),headers={
+        'X-Content-Type-Options':'nosniff',
+        'X-Robots-Tag':'noindex, nofollow',
+        'Cache-Control':'no-store',
+        'Content-Security-Policy':"default-src 'self' https: data:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'"})
 
 
 @app.get('/api/seo/status')
