@@ -1392,9 +1392,11 @@ export default function App(){
   const allApprovedTemplates=moduleTemplates.filter(t=>t.approved)
     .sort((a,b)=>Number(b.name.includes('Approved 2026'))-Number(a.name.includes('Approved 2026')))
   // New pages use the two reviewed design masters, not duplicate solution HTML copies.
-  const masterLabel=activeModule==='Category'?'Managed Offices — Approved 2026':
-    activeModule==='Solution'?'One Person Office — Approved 2026':''
-  const masterTemplates=masterLabel?allApprovedTemplates.filter(t=>t.name===masterLabel):[]
+  const masterLabels=activeModule==='Category'
+    ?['Category Page','Managed Offices — Approved 2026']
+    :activeModule==='Solution'
+      ?['Solution Page','One Person Office — Approved 2026']:[]
+  const masterTemplates=masterLabels.length?allApprovedTemplates.filter(t=>masterLabels.includes(t.name)):[]
   const approvedTemplates=masterTemplates.length?masterTemplates:allApprovedTemplates
   const selectedApprovedTemplate=approvedTemplates.find(t=>t.id===selectedTemplate)
   const groupPrefixes:Record<string,string>={
