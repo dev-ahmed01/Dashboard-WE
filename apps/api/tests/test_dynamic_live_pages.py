@@ -125,7 +125,10 @@ def test_new_routes_reject_reserved_paths_and_unapproved_templates(client):
     assert client.get('/api/public-page/custom-template-page/').status_code==404
 
 
-def test_official_sync_never_archives_existing_drafts_or_templates(client):
+def test_official_sync_never_archives_existing_drafts_or_templates(client, monkeypatch):
+    from app import approved_sync
+    from tests.test_persona_qa import FakeStore
+    monkeypatch.setattr(approved_sync, 'ObjectStore', FakeStore)
     auth=login(client)
     from tests.test_persona_qa import imported, approve
     template=approve(client,auth,imported(client,auth,name='Existing custom design'))
