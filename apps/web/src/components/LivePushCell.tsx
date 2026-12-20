@@ -5,43 +5,48 @@ export type LiveTarget = {
   note:string; live:{page_id:number;version:number}|null
 }
 type Props={
-  pageId:number; pageTitle:string; category:string;
+  pageId:number; pageTitle:string; category:string; sourceUrl?:string|null;
   targets:LiveTarget[]; selected:string; loading:boolean; canPush:boolean;
   onSelect:(value:string)=>void; onPush:(key:string)=>void
 }
+const moduleLabels:Record<string,string>={
+  'Solution Category':'Category pages','Solution':'Solution pages',
+  'Property':'Locations','Legal':'Legal policies'
+}
+const publicOrigin='https://workspacebyemlen.co.uk'
 
-export default function LivePushCell({pageId,pageTitle,category,targets,selected,
+export default function LivePushCell({pageId,pageTitle,category,sourceUrl,targets,selected,
   loading,canPush,onSelect,onPush}:Props){
-  // Newly created pages publish only to their own URL. Never expose another
-  // draft page as a destination, or offer unrelated static targets to it.
-  const personal=targets.filter(item=>item.key==='page:'+pageId)
-  const available=personal.length?personal.filter(item=>item.enabled):
-    targets.filter(item=>item.enabled&&item.category===category&&!item.key.startsWith('page:'))
-  const current=available.find(item=>item.key===selected) || available[0]
-  const other=personal.length?[]:
-    targets.filter(item=>!available.includes(item)&&!item.key.startsWith('page:'))
-  const effective=current?.key||''
+  // A draft can publish to its own CMS-owned URL, or the single static page
+  // whose source URL matches its actual approved template. Merely sharing the
+  // same category is NOT permission to overwrite another live route.
+  const sameModule=targets.filter(t=>t.category===category&&t.enabled)
+  const owned=sameModule.find(t=>t.key==='page:'+pageId)
+  const matchingStatic=sameModule.find(t=>!t.key.startsWith('page:')&&
+    Boolean(sourceUrl&&t.path&&sourceUrl===publicOrigin+t.path))
+  const current=owned||matchingStatic
+  const available=sameModule.filter(t=>t.key===current?.key)
+  const other=sameModule.filter(t=>t.key!==current?.key)
+  const effective=available.find(t=>t.key===selected)?.key||current?.key||''
+  const label=moduleLabels[category]||'Live pages'
   return <div className="we-push-cell" data-page-id={pageId}>
     <div className="we-push-select-wrap">
-      <select aria-label={'Live destination for '+pageTitle}
-        value={effective} disabled={loading||!available.length||!canPush}
+      <select aria-label={label+' destination for '+pageTitle}
+        value={effective} disabled={loading||!current||!canPush}
         onChange={event=>onSelect(event.target.value)}>
-        {available.length>0
-          ?<optgroup label="Available live pages">
-            {available.map(item=><option value={item.key} key={item.key}>{item.label}</option>)}
-          </optgroup>
-          :<option value="">No live destination</option>}
-        {!!other.length&&<optgroup label="Other solutions (not linked)">
-          {other.map(item=><option key={item.key} value={item.key} disabled
-            title={item.note||'A different page template is required'}>{item.label}</option>)}
+        {current?<option value={current.key}>{current.label}</option>
+          :<option value="">No matching page template</option>}
+        {other.length>0&&<optgroup label={label}>
+          {other.map(t=><option key={t.key} value={t.key} disabled
+            title={'This is a different page. Open its own row to publish it.'}>{t.label}</option>)}
         </optgroup>}
       </select>
       <ChevronDown size={14} aria-hidden="true"/>
     </div>
     <button className="we-push-button" type="button"
       aria-label={'Push '+pageTitle+' to live website'}
-      title={!canPush?'Admin only':!available.length?'Create a dedicated live route first':'Push this saved page to the public website'}
-      disabled={loading||!canPush||!effective}
+      title={!canPush?'Admin only':!current?'Use the approved master template for this page before publishing':'Push the saved version to '+current.path}
+      disabled={loading||!canPush||!effective||!current}
       onClick={()=>onPush(effective)}>
       <UploadCloud size={14} aria-hidden="true"/><span>{loading?'Pushing…':'Push live'}</span>
     </button>
