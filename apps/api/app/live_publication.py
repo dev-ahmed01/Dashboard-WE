@@ -24,6 +24,14 @@ CATALOGUE = [
     # CMS-authored page at that same URL (see dynamic_pages.safe_dynamic_slug).
     ("we-1001-jayanagar", "WE 1001 — Jayanagar", "/workspaces/", "Property"),
     ("legal-privacy-policy", "Privacy Policy", "/legal/privacy-policy/", "Legal"),
+    ("legal-terms-of-use", "Terms of Use", "/legal/terms-of-use/", "Legal"),
+    ("legal-payment-policy", "Payment & Refund Policy", "/legal/payment-policy/", "Legal"),
+    ("legal-house-rules", "House Rules", "/legal/house-rules/", "Legal"),
+    ("legal-equal-opportunity-statement", "Equal Opportunity Statement",
+     "/legal/equal-opportunity-statement/", "Legal"),
+    ("legal-meeting-policy", "Meeting & Conference Room Policy", "/legal/meeting-policy/", "Legal"),
+    ("legal-internet-access-tos", "Data Connection & Internet Access ToS",
+     "/legal/internet-access-tos/", "Legal"),
 ]
 TARGETS = {key: {"key": key, "label": label, "path": path, "category": category,
                  "enabled": bool(path),

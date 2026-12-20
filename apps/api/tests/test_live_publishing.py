@@ -69,3 +69,27 @@ def test_admin_can_push_approved_one_person_reference_and_read_public_feed(clien
                       json={'target':'one-person-office','edit_version':p['edit_version']-1})
     assert stale.status_code in (409,422)
     assert client.get('/api/live-publication/unknown-target').status_code==404
+
+
+def test_admin_can_push_an_approved_legal_policy_reference_and_read_public_feed(client):
+    auth=login(client)
+    seed=client.post('/api/official/bootstrap',headers=auth)
+    assert seed.status_code==200,seed.text
+    listing=client.get('/api/pages',headers=auth).json()
+    # The Legal module now has one reference page per policy (not just
+    # Privacy Policy), so pick the Terms of Use one by name explicitly.
+    p=next(p for p in listing if p['template_category']=='Legal' and p['title']=='Terms of Use')
+    assert client.get('/api/live-publication/legal-terms-of-use').status_code==204
+    # A different policy's reference page must never satisfy this target,
+    # even though both templates share the same 'Legal' category.
+    wrong=client.post(f"/api/pages/{p['id']}/push-live",headers=auth,
+                      json={'target':'legal-privacy-policy','edit_version':p['edit_version']})
+    assert wrong.status_code==409
+    pushed=client.post(f"/api/pages/{p['id']}/push-live",headers=auth,
+                       json={'target':'legal-terms-of-use','edit_version':p['edit_version']})
+    assert pushed.status_code==200,pushed.text
+    assert pushed.json()['url']=='https://workspacebyemlen.co.uk/legal/terms-of-use/'
+    data=client.get('/api/live-publication/legal-terms-of-use')
+    assert data.status_code==200
+    assert data.json()['route']=='/legal/terms-of-use/'
+    assert data.json()['page_id']==p['id']

@@ -66,13 +66,35 @@ OFFICIAL_PAGES = (
     OfficialPage('virtual-office', 'Virtual Office — Approved 2026', 'Solution',
                  '/virtual-office/', 'Virtual Office', 'virtual-office-base'),
     # Legal policy pages (privacy, terms, house rules, etc.) are their own
-    # module, editable the same way as a Solution or Property page: one
-    # approved reference page (the richest, fullest policy) that admins
-    # duplicate per policy. See the WE site repo's legal_policies list in
+    # module. Each of the 7 real policy routes gets its own approved
+    # reference page, seeded from that policy's actual current content, so
+    # admins edit the real text for that policy rather than duplicating a
+    # generic one. See the WE site repo's legal_policies list in
     # packages/site_builder/pipeline.py for the full set of policy routes.
+    # 'legal' (bare code, no prefix) is kept for backward compatibility with
+    # the Privacy Policy template already bootstrapped under that key.
     OfficialPage('legal', 'Privacy Policy — Approved 2026', 'Legal',
                  '/legal/privacy-policy/', 'Privacy Policy', 'privacy-policy-base'),
+    OfficialPage('legal-terms-of-use', 'Terms of Use — Approved 2026', 'Legal',
+                 '/legal/terms-of-use/', 'Terms of Use', 'terms-of-use-base'),
+    OfficialPage('legal-payment-policy', 'Payment & Refund Policy — Approved 2026', 'Legal',
+                 '/legal/payment-policy/', 'Payment & Refund Policy', 'payment-policy-base'),
+    OfficialPage('legal-house-rules', 'House Rules — Approved 2026', 'Legal',
+                 '/legal/house-rules/', 'House Rules', 'house-rules-base'),
+    OfficialPage('legal-equal-opportunity-statement', 'Equal Opportunity Statement — Approved 2026', 'Legal',
+                 '/legal/equal-opportunity-statement/', 'Equal Opportunity Statement',
+                 'equal-opportunity-statement-base'),
+    OfficialPage('legal-meeting-policy', 'Meeting & Conference Room Policy — Approved 2026', 'Legal',
+                 '/legal/meeting-policy/', 'Meeting & Conference Room Policy', 'meeting-policy-base'),
+    OfficialPage('legal-internet-access-tos', 'Data Connection & Internet Access ToS — Approved 2026', 'Legal',
+                 '/legal/internet-access-tos/', 'Data Connection & Internet Access ToS',
+                 'internet-access-tos-base'),
 )
+
+LEGAL_PAGE_CODES = {
+    'legal-terms-of-use', 'legal-payment-policy', 'legal-house-rules',
+    'legal-equal-opportunity-statement', 'legal-meeting-policy', 'legal-internet-access-tos',
+}
 
 SOLUTION_PAGE_CODES = {
     'private-office', 'small-team-office', 'large-team-office', 'full-floor-office',
@@ -138,6 +160,7 @@ def embedded_styles(item: OfficialPage, html: str) -> str:
         'property':'property.css',
         'legal':'legal.css',
         **{code:'solution.css' for code in SOLUTION_PAGE_CODES},
+        **{code:'legal.css' for code in LEGAL_PAGE_CODES},
     }
     approved={'site.css','site-navigation.css','site-footer.css',
               'matched-card-corners.css',sources[item.code]}
@@ -229,6 +252,7 @@ def fetch_official(item: OfficialPage) -> str:
         'property': 'property.html',
         'legal': 'legal.html',
         **{code: code + '.html' for code in SOLUTION_PAGE_CODES},
+        **{code: code + '.html' for code in LEGAL_PAGE_CODES},
     }
     filename = names.get(item.code)
     if filename is None:

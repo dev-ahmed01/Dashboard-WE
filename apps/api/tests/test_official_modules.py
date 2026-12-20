@@ -49,12 +49,25 @@ def test_all_approved_pages_are_bundled_offline_and_editable():
         'training-rooms': ('#solution-faq', 'Training Rooms'),
         'event-space': ('#solution-faq', 'Event Space'),
         'virtual-office': ('#solution-faq', 'Virtual Office'),
-        # The Legal module edits one approved policy page (admins duplicate
-        # it per policy); it only has two real zones -- an intro and the
+        # Each of the 7 real legal policy routes has its own approved
+        # reference page, seeded from that policy's actual content; all
+        # share the same two real zones -- an intro hero and the
         # collapsible policy body -- unlike the richer marketing pages above.
         'legal': ('#legal-body', 'Privacy Policy'),
+        'legal-terms-of-use': ('#legal-body', 'Terms of Use'),
+        'legal-payment-policy': ('#legal-body', 'Payment & Refund Policy'),
+        'legal-house-rules': ('#legal-body', 'House Rules'),
+        'legal-equal-opportunity-statement': ('#legal-body', 'Equal Opportunity Statement'),
+        'legal-meeting-policy': ('#legal-body', 'Meeting & Conference Room Policy'),
+        'legal-internet-access-tos': ('#legal-body', 'Data Connection & Internet Access ToS'),
     }
-    MIN_SECTIONS_BY_CODE={'legal':2}
+    LEGAL_CODES={'legal','legal-terms-of-use','legal-payment-policy','legal-house-rules',
+                 'legal-equal-opportunity-statement','legal-meeting-policy','legal-internet-access-tos'}
+    MIN_SECTIONS_BY_CODE={code:2 for code in LEGAL_CODES}
+    # Equal Opportunity Statement is a genuinely short policy (far fewer
+    # clauses than the other, more detailed policies), so it has fewer real
+    # editable fields -- not a sign extraction missed anything.
+    MIN_FIELDS_BY_CODE={'legal-equal-opportunity-statement':8}
     for item in OFFICIAL_PAGES:
         html=fetch_official(item)
         assert len(html)>15000
@@ -63,7 +76,7 @@ def test_all_approved_pages_are_bundled_offline_and_editable():
         assert 'src="/assets/' not in html and 'href="/assets/' not in html
         source,sections,fields=make_template(item,html)
         assert len(sections)>=MIN_SECTIONS_BY_CODE.get(item.code,6)
-        assert len(fields)>=15
+        assert len(fields)>=MIN_FIELDS_BY_CODE.get(item.code,15)
         assert item.category in ('Solution Category','Solution','Property','Legal')
         assert expected[item.code][0][1:] in source
         assert source and all('id' in sec for sec in sections)
@@ -88,7 +101,7 @@ def test_all_approved_pages_are_bundled_offline_and_editable():
         if item.code=='managed':
             assert {'1 · Hero','2 · Office Types','5 · Benefits',
                     '6 · Why Us','7 · FAQs'}.issubset(names)
-        if item.code=='legal':
+        if item.code in LEGAL_CODES:
             assert {'1 · Hero','2 · Policy Body'}==names
 
 
