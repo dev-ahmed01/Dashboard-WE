@@ -27,6 +27,7 @@ CATALOGUE = [
     ("event-space", "Event Space", "/meeting-rooms/event-space/", "Solution"),
     ("virtual-office", "Virtual Office", "/virtual-office/", "Solution"),
     ("we-1001-jayanagar", "WE 1001 — Jayanagar", "/workspaces/", "Property"),
+    ("legal-privacy-policy", "Privacy Policy", "/legal/privacy-policy/", "Legal"),
 ]
 TARGETS = {key: {"key": key, "label": label, "path": path, "category": category,
                  "enabled": bool(path),

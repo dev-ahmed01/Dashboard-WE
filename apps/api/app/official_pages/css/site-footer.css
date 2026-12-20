@@ -21,10 +21,9 @@ html#we-site body footer.we-universal-footer ul{margin:0;padding:0;list-style:no
 html#we-site body footer.we-universal-footer li{min-width:0}
 html#we-site body footer.we-universal-footer a{color:#161616!important;text-decoration:none;font:400 13px/1.5 var(--we-type-body)!important;overflow-wrap:break-word}
 html#we-site body footer.we-universal-footer a:is(:hover,:focus-visible){color:#ED2024!important;text-decoration:underline!important;text-underline-offset:4px}
-html#we-site body footer.we-universal-footer .we-footer-solution-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px clamp(28px,3.1vw,44px)}
+html#we-site body footer.we-universal-footer .we-footer-solution-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:24px clamp(28px,3.1vw,44px)}
 html#we-site body footer.we-universal-footer .we-footer-link-group h5{font:700 12px/1.45 var(--we-type-body)!important;color:#161616;margin:0 0 10px}
 html#we-site body footer.we-universal-footer .we-footer-secondary-solutions .we-footer-link-group + .we-footer-link-group{margin-top:24px}
-html#we-site body footer.we-universal-footer .we-footer-virtual{padding-top:27.4px}
 html#we-site body footer.we-universal-footer .we-footer-right{display:flex;flex-direction:column;align-items:stretch;gap:28px;min-width:0}
 html#we-site body footer.we-universal-footer .we-footer-right .we-footer-icon-group{margin-top:0}
 html#we-site body footer.we-universal-footer .we-footer-right .we-footer-icon-label{margin:0 0 10px!important;font:600 12px/1.45 var(--we-type-body)!important;color:#595959!important}

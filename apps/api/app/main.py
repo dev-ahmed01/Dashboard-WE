@@ -287,7 +287,7 @@ def delete_all_templates(payload:DeleteTemplatesRequest,category:str|None=None,d
     if not payload.confirm:fail(422,'Please confirm template removal')
     query=select(Template).where(Template.is_deleted==False)
     if category:
-        if category not in ('Solution Category','Solution','Sub-solution','Property'):
+        if category not in ('Solution Category','Solution','Sub-solution','Property','Legal'):
             fail(422,'Unknown template category')
         if category=='Solution':
             query=query.where(Template.category.in_(['Solution','Sub-solution']))

@@ -26,7 +26,7 @@ from .storage import ObjectStore
 MAX_REQUEST = 512 * 1024
 MAX_RESPONSE = 8 * 1024 * 1024
 ALLOWED_SEO = {"seo_title", "description", "og_title", "og_description", "noindex", "nofollow"}
-CATEGORIES = {"Property", "Solution Category", "Solution"}
+CATEGORIES = {"Property", "Solution Category", "Solution", "Legal"}
 
 
 def require(condition, message):

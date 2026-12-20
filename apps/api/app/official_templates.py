@@ -65,6 +65,13 @@ OFFICIAL_PAGES = (
                  '/meeting-rooms/event-space/', 'Event Space', 'event-space-base'),
     OfficialPage('virtual-office', 'Virtual Office — Approved 2026', 'Solution',
                  '/virtual-office/', 'Virtual Office', 'virtual-office-base'),
+    # Legal policy pages (privacy, terms, house rules, etc.) are their own
+    # module, editable the same way as a Solution or Property page: one
+    # approved reference page (the richest, fullest policy) that admins
+    # duplicate per policy. See the WE site repo's legal_policies list in
+    # packages/site_builder/pipeline.py for the full set of policy routes.
+    OfficialPage('legal', 'Privacy Policy — Approved 2026', 'Legal',
+                 '/legal/privacy-policy/', 'Privacy Policy', 'privacy-policy-base'),
 )
 
 SOLUTION_PAGE_CODES = {
@@ -101,6 +108,10 @@ CATEGORY_SECTIONS = (
     ('6 · Why Us', ('why us',)),
     ('7 · FAQs', ('faqs', 'faq')),
 )
+LEGAL_SECTIONS = (
+    ('1 · Hero', ('hero', 'legal-hero')),
+    ('2 · Policy Body', ('policy-body', 'legal-body', 'policy', 'article')),
+)
 
 
 def official_key(code: str) -> str:
@@ -125,6 +136,7 @@ def embedded_styles(item: OfficialPage, html: str) -> str:
         'managed':'category.css',
         'one-person':'one-person.css',
         'property':'property.css',
+        'legal':'legal.css',
         **{code:'solution.css' for code in SOLUTION_PAGE_CODES},
     }
     approved={'site.css','site-navigation.css','site-footer.css',
@@ -215,6 +227,7 @@ def fetch_official(item: OfficialPage) -> str:
         'managed': 'managed.html',
         'one-person': 'one-person.html',
         'property': 'property.html',
+        'legal': 'legal.html',
         **{code: code + '.html' for code in SOLUTION_PAGE_CODES},
     }
     filename = names.get(item.code)
@@ -268,6 +281,10 @@ OFFICIAL_SECTION_IDS = {
         'enquiry': '8 · Enquiry',
         'faqs': '9 · FAQs',
     },
+    'Legal': {
+        'legal-hero': '1 · Hero',
+        'legal-body': '2 · Policy Body',
+    },
 }
 
 
@@ -281,7 +298,8 @@ def _rename_sections(category: str, sections: list[dict], html: str) -> list[dic
     soup = BeautifulSoup(html, 'html.parser')
     official = OFFICIAL_SECTION_IDS.get(category, {})
     presets = (SOLUTION_SECTIONS if category == 'Solution' else
-               PROPERTY_SECTIONS if category == 'Property' else CATEGORY_SECTIONS)
+               PROPERTY_SECTIONS if category == 'Property' else
+               LEGAL_SECTIONS if category == 'Legal' else CATEGORY_SECTIONS)
     used = set()
     result = []
     for index, original in enumerate(sections):

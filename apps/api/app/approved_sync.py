@@ -16,7 +16,7 @@ DISPLAY = {
     "one-person": ("Solution Page", "One Person Office", "one-person-office-reference"),
     "property": ("Property Page", "WE 1001 — Jayanagar", "we-1001-jayanagar-reference"),
 }
-MIN_SECTIONS = {"managed": 7, "one-person": 9, "property": 10}
+MIN_SECTIONS = {"managed": 7, "one-person": 9, "property": 10, "legal": 2}
 
 
 def _slug(db: Session, base: str) -> str:

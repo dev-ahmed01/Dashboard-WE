@@ -49,7 +49,12 @@ def test_all_approved_pages_are_bundled_offline_and_editable():
         'training-rooms': ('#solution-faq', 'Training Rooms'),
         'event-space': ('#solution-faq', 'Event Space'),
         'virtual-office': ('#solution-faq', 'Virtual Office'),
+        # The Legal module edits one approved policy page (admins duplicate
+        # it per policy); it only has two real zones -- an intro and the
+        # collapsible policy body -- unlike the richer marketing pages above.
+        'legal': ('#legal-body', 'Privacy Policy'),
     }
+    MIN_SECTIONS_BY_CODE={'legal':2}
     for item in OFFICIAL_PAGES:
         html=fetch_official(item)
         assert len(html)>15000
@@ -57,9 +62,9 @@ def test_all_approved_pages_are_bundled_offline_and_editable():
         assert 'https://workspacebyemlen.co.uk/assets/css/' in html
         assert 'src="/assets/' not in html and 'href="/assets/' not in html
         source,sections,fields=make_template(item,html)
-        assert len(sections)>=6
+        assert len(sections)>=MIN_SECTIONS_BY_CODE.get(item.code,6)
         assert len(fields)>=15
-        assert item.category in ('Solution Category','Solution','Property')
+        assert item.category in ('Solution Category','Solution','Property','Legal')
         assert expected[item.code][0][1:] in source
         assert source and all('id' in sec for sec in sections)
         assert any(field['mode']=='page' for field in fields)
@@ -83,6 +88,8 @@ def test_all_approved_pages_are_bundled_offline_and_editable():
         if item.code=='managed':
             assert {'1 · Hero','2 · Office Types','5 · Benefits',
                     '6 · Why Us','7 · FAQs'}.issubset(names)
+        if item.code=='legal':
+            assert {'1 · Hero','2 · Policy Body'}==names
 
 
 def test_asset_refs_are_safe_and_absolute():
@@ -159,11 +166,11 @@ def test_idempotent_bootstrap_preserves_other_templates(client,monkeypatch):
     listed=client.get('/api/templates',headers=auth).json()
     assert len(listed)==len(OFFICIAL_PAGES)+1
     assert any(x['name']=='Existing' for x in listed)
-    assert {x['category'] for x in listed}=={'Solution Category','Solution','Property'}
+    assert {x['category'] for x in listed}=={'Solution Category','Solution','Property','Legal'}
     pages=client.get('/api/pages',headers=auth).json()
     assert len(pages)==len(OFFICIAL_PAGES) and all(x['status']=='draft' for x in pages)
     assert all(x['seo']['noindex'] and x['seo']['nofollow'] for x in pages)
-    assert {x['template_category'] for x in pages}=={'Solution Category','Solution','Property'}
+    assert {x['template_category'] for x in pages}=={'Solution Category','Solution','Property','Legal'}
     with SessionLocal() as db:
         t=db.scalar(select(Template).where(Template.object_key==official_key('property')))
         assert t is not None and t.approved

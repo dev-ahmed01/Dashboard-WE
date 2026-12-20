@@ -2466,8 +2466,11 @@ html#we-site body #workspace-locations-directory #locations.lc .lk{display:grid;
 html#we-site body #workspace-locations-directory #locations.lc .lk>img,
 html#we-site body #workspace-locations-directory #locations.lc .lk>.lc-photo-placeholder{height:100%;min-height:170px;max-height:215px;aspect-ratio:auto;object-fit:cover;border-radius:13px}
 html#we-site body #workspace-locations-directory #locations.lc .lk-g{padding:14px 12px 12px 0;min-width:0;justify-content:center}
-html#we-site body #workspace-locations-directory #locations.lc .lk h3{font-size:24px!important}
-html#we-site body #workspace-locations-directory #locations.lc .lk-a{margin:8px 0 16px}
+html#we-site body #workspace-locations-directory #locations.lc .lk-code{display:inline-block;width:fit-content;margin:0 0 7px;padding:4px 10px;border-radius:999px;background:#fff0ef;color:#c8191d;font:700 11px/1.3 var(--we-type-body)!important;letter-spacing:.03em}
+html#we-site body #workspace-locations-directory #locations.lc .lk h3{font-size:24px!important;margin-top:0}
+html#we-site body #workspace-locations-directory #locations.lc .lk-a{margin:8px 0 12px}
+html#we-site body #workspace-locations-directory #locations.lc .lk-tags{display:flex;flex-wrap:wrap;gap:7px;list-style:none;margin:0 0 16px;padding:0}
+html#we-site body #workspace-locations-directory #locations.lc .lk-tags li{padding:5px 11px;border-radius:8px;background:#f5f4f2;color:#464342;font:600 11px/1.3 var(--we-type-body)!important;white-space:nowrap}
 html#we-site body #workspace-locations-directory #locations.lc .lk-c{align-self:flex-end;margin-top:auto;min-height:40px!important}
 html#we-site body #workspace-locations-directory .we-location-help{position:sticky;top:110px;box-sizing:border-box;padding:26px 22px;border-radius:25px;background:linear-gradient(155deg,#f44749,#ED2024 55%,#c71519);color:#fff;box-shadow:0 12px 26px #ed202420;display:grid;gap:14px;min-width:0}
 html#we-site body #workspace-locations-directory .we-location-help h2{font:700 27px/1.16 var(--we-type-heading)!important;letter-spacing:-.035em;color:#fff;margin:0;text-wrap:balance}
@@ -2564,4 +2567,77 @@ html#we-site body section:is(.feat,.lc,.tm,#find-fit,section.ap#app,section.eq#e
   #photos,#highlights,#amenities,#solutions,#locations,#testimonials,#enquiry,
   #offices,.other-wrap,#office-checklist,#values,#options,#customise,#consultation,#why-us,#faq,#faqs){
   padding-block:var(--we-section-space) var(--we-section-end-space,var(--we-section-space))!important;
+}
+/* Dedicated solution landing pages (private office, meeting rooms, virtual
+   office, etc). These reuse the exact approved hero, highlight, value-card,
+   location-grid, testimonial and FAQ markup from the Enquiry/Property-detail
+   pages, but that markup's own layout rules are scoped to #we-enquiry-main,
+   so none of it previously reached these pages: sections had no vertical
+   rhythm and the FAQ list never split into its two-column layout. This file
+   restores that structure for #we-solution-main specifically, then adds a
+   dedicated arrival "panel" to the hero and light alternating section tints
+   so the page reads as its own designed landing page rather than a bare
+   policy-page layout repurposed for a commercial product. No text, copy or
+   markup changes -- styling only. */
+
+html#we-site body #we-solution-main{padding-bottom:88px}
+
+/* Structural rules the shared .we-enquiry-block / .we-enquiry-faq markup
+   already relies on elsewhere, restored here so sections actually space
+   out and the FAQ keeps its two-column layout on this page too. */
+html#we-site body #we-solution-main .we-enquiry-block{margin:80px 0 0;padding:0}
+html#we-site body #we-solution-main .we-enquiry-block h2{margin:0 0 12px}
+html#we-site body #we-solution-main .we-enquiry-block p{margin:0 0 20px}
+html#we-site body #we-solution-main .we-enquiry-faq{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr);gap:36px}
+html#we-site body #we-solution-main .we-enquiry-faq>div:first-child p{margin-bottom:0}
+html#we-site body #we-solution-main .we-enquiry-faq .we-policy-section{margin:0}
+html#we-site body #we-solution-main .we-enquiry-faq .we-policy-body p{margin:0}
+@media(max-width:900px){html#we-site body #we-solution-main .we-enquiry-faq{grid-template-columns:minmax(0,1fr);gap:20px}}
+@media(max-width:600px){html#we-site body #we-solution-main .we-enquiry-block{margin-top:56px}}
+
+/* Hero arrival panel: give the plain legal-intro title block (inherited from
+   the policy-page template) its own tinted surface, so the page opens with
+   a real landing-page moment instead of a flat white policy header. */
+html#we-site body #we-solution-main{--legal-top:132px}
+html#we-site body #we-solution-main>.legal-intro{
+  box-sizing:border-box;width:100%;max-width:none;
+  background:linear-gradient(160deg,#fff8f4 0%,#fdeee9 58%,#fde3dd 100%);
+  border:1px solid #f6ddd4;border-radius:32px;
+  padding:clamp(32px,5vw,56px) clamp(24px,5vw,56px) clamp(28px,4.5vw,44px);
+  margin:0 0 32px;
+}
+html#we-site body #we-solution-main>.legal-intro h1{font-size:clamp(38px,5vw,56px)!important}
+html#we-site body #we-solution-main>.legal-intro p{max-width:58ch;font-size:17px}
+@media(max-width:600px){
+  html#we-site body #we-solution-main{--legal-top:104px}
+  html#we-site body #we-solution-main>.legal-intro{border-radius:24px;padding:26px 20px 22px;margin-bottom:22px}
+}
+
+/* Hero image: more depth/weight to match the premium quadrant-card treatment
+   used immediately below it in the Highlights section. */
+html#we-site body #we-solution-main .we-property-detail img{
+  border-radius:26px;box-shadow:0 20px 44px #16161614;
+}
+
+/* Section rhythm: alternating full-width tinted panels so the page doesn't
+   read as one unbroken column of white-on-white blocks. Highlights and
+   Locations stay on white (they already carry their own card chrome);
+   Values and FAQ get a soft contained panel to separate them visually. */
+html#we-site body #we-solution-main #solution-values,
+html#we-site body #we-solution-main .we-enquiry-faq{
+  box-sizing:border-box;background:#faf8f6;border:1px solid #efece9;border-radius:28px;
+  padding:clamp(28px,4vw,44px);
+}
+html#we-site body #we-solution-main #solution-faq{margin-top:80px}
+html#we-site body #we-solution-main #solution-values{margin-top:80px}
+@media(max-width:600px){
+  html#we-site body #we-solution-main #solution-values,
+  html#we-site body #we-solution-main .we-enquiry-faq{border-radius:20px;padding:20px}
+}
+
+/* The Values cards already carry their own white card chrome (site-polish.css);
+   drop their individual shadow/border on this tinted panel so they read as
+   content within the panel rather than cards floating on cards. */
+html#we-site body #we-solution-main #solution-values .we-enquiry-value{
+  border-color:#efe6e0;box-shadow:none;background:#fff;
 }
