@@ -408,7 +408,7 @@ export default function App(){
     if(!newPageSlug.trim())throw new Error('Enter a valid website URL')
     const p=await api<Page>('/api/pages',{method:'POST',body:json({
       name:newName.trim(),template_id:selectedTemplate,
-      slug:newPageSlug.trim().replace(/^\\/+|\\/+$/g,''),
+      slug:newPageSlug.trim().replace(/^[/]+|[/]+$/g,''),
       ...(isWorkspace?{navigation_group:newGroup}:{})
     })})
     await refresh();setLiveTargets(await api<LiveTarget[]>('/api/live/targets'))
