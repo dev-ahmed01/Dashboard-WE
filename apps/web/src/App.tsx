@@ -52,7 +52,6 @@ async function html(path:string,payload?:unknown):Promise<string>{
   return res.text()
 }
 const json=(o:unknown)=>JSON.stringify(o)
-const label=(k:string)=>k.replaceAll('_',' ')
 
 
 type EditorBlock={id:string;kind:'text'|'cta'|'card'|'image';title:string;fields:Field[];fixedDestination?:string}
