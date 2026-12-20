@@ -159,7 +159,7 @@ def trusted_master_scripts(kind: str) -> tuple[tuple[str, bool], ...]:
         parsed = urlsplit(value)
         if parsed.scheme or parsed.netloc or parsed.query or parsed.fragment:
             continue
-        if not re.fullmatch(r"/assets/js/[a-zA-Z0-9_./-]+\\.js", parsed.path):
+        if not re.fullmatch(r"/assets/js/[a-zA-Z0-9_./-]+[.]js", parsed.path):):
             continue
         if ".." in parsed.path.split("/"):
             continue
