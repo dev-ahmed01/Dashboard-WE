@@ -33,7 +33,7 @@ type Repeater={id:string;section_id:string;kind:string;name:string;items:Repeate
 type Section={id:string;name:string;order:number;repeaters?:Repeater[]}
 type Template={id:number;name:string;category:string;approved:boolean;version:number;sections:Section[];fields:Field[]}
 type SEO={seo_title:string;description:string;noindex:boolean;nofollow:boolean;noarchive?:boolean;noimageindex?:boolean;nosnippet?:boolean;canonical_override:string;og_title?:string;og_description?:string}
-type Page={id:number;template_id:number;template_name?:string;template_category?:string;title:string;slug:string;values:Record<string,string>;seo:SEO;status:'draft'|'published';published_version:number;edit_version:number;updated_at:string;has_unpublished_changes:boolean;archived:boolean}
+type Page={id:number;template_id:number;template_name?:string;template_category?:string;title:string;slug:string;navigation_group?:string|null;values:Record<string,string>;seo:SEO;status:'draft'|'published';published_version:number;edit_version:number;updated_at:string;has_unpublished_changes:boolean;archived:boolean}
 type Nav='Category'|'Solution'|'Property'|'Templates'|'Saved Drafts'|'Published'|'Archived'|'Shared Content'|'SEO'|'Team Access'|'Media Library'
 type Tab='All Pages'|'Add Page'|'Edit Template'
 let accessToken=sessionStorage.getItem('emlen_access_token')||''
@@ -237,6 +237,8 @@ export default function App(){
   const [sectionPreviewError,setSectionPreviewError]=useState('')
   const [previewRefresh,setPreviewRefresh]=useState(0)
   const [newName,setNewName]=useState('')
+  const [newCustomSlug,setNewCustomSlug]=useState('')
+  const [newGroup,setNewGroup]=useState('managed-office')
   const [lastAddedRepeater,setLastAddedRepeater]=useState('')
   const [selectedTemplate,setSelectedTemplate]=useState<number|null>(null)
   const [uploaded,setUploaded]=useState<Template|null>(null)
@@ -401,8 +403,16 @@ export default function App(){
   async function openPage(p:Page){if(!mayLeave())return;await action(async()=>{const data=await api<{page:Page;template:Template}>(`/api/pages/${p.id}`);setEditor(data);setSavedPage(structuredClone(data.page));api<typeof publicationInfo>(`/api/pages/${p.id}/publication-status`).then(setPublicationInfo).catch(showError);setActiveEditorSection(null);setFocusedPreviewField('');setCanvasMode(false);setCanvasSelection(null);setCanvasGroupId('')})}
   async function createPage(){await action(async()=>{
     if(!newName.trim()||!selectedTemplate)throw new Error('Enter a page name and select a template')
-    const p=await api<Page>('/api/pages',{method:'POST',body:json({name:newName.trim(),template_id:selectedTemplate})})
-    await refresh();setNewName('');await openPage(p)
+    const selected=templates.find(t=>t.id===selectedTemplate)
+    const isWorkspace=selected?.category==='Solution'||selected?.category==='Solution Category'
+    if(!newPageSlug.trim())throw new Error('Enter a valid website URL')
+    const p=await api<Page>('/api/pages',{method:'POST',body:json({
+      name:newName.trim(),template_id:selectedTemplate,
+      slug:newPageSlug.trim().replace(/^\\/+|\\/+$/g,''),
+      ...(isWorkspace?{navigation_group:newGroup}:{})
+    })})
+    await refresh();setLiveTargets(await api<LiveTarget[]>('/api/live/targets'))
+    setNewName('');setNewCustomSlug('');await openPage(p)
   })}
   async function uploadTemplate(){await action(async()=>{
     if(!templateFile)throw new Error('Choose an HTML template first')
@@ -1379,9 +1389,23 @@ export default function App(){
     const search=pageSearch.trim().toLowerCase()
     return !search||[p.title,p.slug,templates.find(t=>t.id===p.template_id)?.name||''].some(value=>value.toLowerCase().includes(search))
   })
-  const approvedTemplates=moduleTemplates.filter(t=>t.approved)
+  const allApprovedTemplates=moduleTemplates.filter(t=>t.approved)
     .sort((a,b)=>Number(b.name.includes('Approved 2026'))-Number(a.name.includes('Approved 2026')))
+  // New pages use the two reviewed design masters, not duplicate solution HTML copies.
+  const masterLabel=activeModule==='Category'?'Managed Offices — Approved 2026':
+    activeModule==='Solution'?'One Person Office — Approved 2026':''
+  const masterTemplates=masterLabel?allApprovedTemplates.filter(t=>t.name===masterLabel):[]
+  const approvedTemplates=masterTemplates.length?masterTemplates:allApprovedTemplates
   const selectedApprovedTemplate=approvedTemplates.find(t=>t.id===selectedTemplate)
+  const groupPrefixes:Record<string,string>={
+    'managed-office':'managed-office','coworking':'coworking',
+    'meeting-events':'meeting-rooms','virtual-office':'virtual-office',
+    'on-demand':'on-demand','enterprise':'enterprise'
+  }
+  const baseSlug=newName.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'new-page'
+  const suggestedSlug=(selectedApprovedTemplate?.category==='Solution'
+    ?(groupPrefixes[newGroup]||'managed-office')+'/':'')+baseSlug
+  const newPageSlug=newCustomSlug||suggestedSlug
   const allVisibleSelected=categoryPages.length>0&&categoryPages.every(p=>selectedPageIds.includes(p.id))
   const selectedHasPublished=modulePages.some(p=>selectedPageIds.includes(p.id)&&!!p.published_version)
   function chooseTemplateFile(file:File|null){
@@ -1405,7 +1429,9 @@ export default function App(){
       })
       await refresh()
       setLiveTargets(await api<LiveTarget[]>('/api/live/targets'))
-      notify('Live content updated: '+target.label+' ('+result.patches+' edited fields). Reload '+result.url+' to verify.')
+      notify(targetKey.startsWith('page:')
+        ?'New page is live: '+result.url
+        :'Live content updated: '+target.label+' ('+result.patches+' edited fields). Reload '+result.url+' to verify.')
     })
     setPushingPageId(null)
   }
@@ -1641,11 +1667,12 @@ export default function App(){
       </div>
     </div>}
 
-    {tab==='Add Page'&&<AddPageWorkspace name={newName} selectedId={selectedTemplate}
+    {tab==='Add Page'&&<AddPageWorkspace name={newName} slug={newPageSlug} group={newGroup} selectedId={selectedTemplate}
       templates={approvedTemplates} selected={selectedApprovedTemplate||null} previewHtml={selectedTemplatePreview}
       busy={busy} isAdmin={user.role==='admin'} onNameChange={setNewName}
+      onSlugChange={setNewCustomSlug} onGroupChange={setNewGroup}
       onSelect={setSelectedTemplate} onSubmit={createPage}
-      onCancel={()=>{setNewName('');setSelectedTemplate(null);setTab('All Pages')}}
+      onCancel={()=>{setNewName('');setNewCustomSlug('');setSelectedTemplate(null);setTab('All Pages')}}
       onUpload={()=>setTab('Edit Template')}/>}
 
     {tab==='Edit Template'&&user.role==='admin'&&<div className="we-template-editor" role="tabpanel">
