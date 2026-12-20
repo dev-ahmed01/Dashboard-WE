@@ -20,9 +20,9 @@ export default function LivePushCell({pageId,pageTitle,category,sourceUrl,target
   // A draft can publish to its own CMS-owned URL, or the single static page
   // whose source URL matches its actual approved template. Merely sharing the
   // same category is NOT permission to overwrite another live route.
-  const sameModule=targets.filter(t=>t.category===category&&t.enabled)
-  const owned=sameModule.find(t=>t.key==='page:'+pageId)
-  const matchingStatic=sameModule.find(t=>!t.key.startsWith('page:')&&
+  const sameModule=targets.filter(t=>t.category===category)
+  const owned=sameModule.find(t=>t.enabled&&t.key==='page:'+pageId)
+  const matchingStatic=sameModule.find(t=>t.enabled&&!t.key.startsWith('page:')&&
     Boolean(sourceUrl&&t.path&&sourceUrl===publicOrigin+t.path))
   const current=owned||matchingStatic
   const available=sameModule.filter(t=>t.key===current?.key)
