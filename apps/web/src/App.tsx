@@ -1401,10 +1401,13 @@ export default function App(){
     ?['Category Page','Managed Offices — Approved 2026']
     :activeModule==='Solution'
       ?['Solution Page','One Person Office — Approved 2026']:[]
-  // Prefer the reviewed masters for new category/solution pages, but leave
-  // existing custom approved templates available for legacy CMS workflows.
-  const approvedTemplates=[...allApprovedTemplates].sort((a,b)=>
-    Number(masterLabels.includes(b.name))-Number(masterLabels.includes(a.name)))
+  // New Category/Solution pages must start from the one reviewed design
+  // master so every new page matches One Person Office's approved layout -
+  // the older per-solution "Approved 2026" templates are thinner, legacy
+  // starting points and are no longer offered for new pages (they stay
+  // selectable when editing a page that already uses one).
+  const masterOnly=allApprovedTemplates.filter(t=>masterLabels.includes(t.name))
+  const approvedTemplates=masterLabels.length&&masterOnly.length?masterOnly:allApprovedTemplates
   const selectedApprovedTemplate=approvedTemplates.find(t=>t.id===selectedTemplate)
   const groupPrefixes:Record<string,string>={
     'managed-office':'managed-office','coworking':'coworking',
