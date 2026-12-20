@@ -82,6 +82,26 @@ def test_new_solution_page_is_draft_then_live_and_republishable(client):
     assert 'Updated Flexible Suite' in client.get('/api/public-page/coworking/flexible-suite-test/').text
 
 
+def test_retired_solution_page_can_be_recreated_as_a_new_cms_page(client):
+    # Private Office (and the other 2026 solution-type pages besides
+    # One-Person Office) were retired from the static site, so their old
+    # URL is no longer an "existing official static page" and admins can
+    # push a brand-new CMS-authored page live at that same address.
+    auth=login(client)
+    master=master_template(client,auth,'One Person Office — Approved 2026')
+    page=new_page(client,auth,master,'Private Office',
+                  'managed-office/private-office','managed-office')
+    assert page['status']=='draft'
+    pushed=activate(client,auth,page)
+    assert pushed.status_code==200,pushed.text
+    assert pushed.json()['url']=='https://workspacebyemlen.co.uk/managed-office/private-office/'
+    html=client.get('/api/public-page/managed-office/private-office/')
+    assert html.status_code==200,html.text[:1000]
+    assert 'One Person Office' in html.text
+    assert {'group':'managed-office','name':'Private Office','kind':'Solution',
+            'path':'/managed-office/private-office/'} in client.get('/api/public-pages').json()
+
+
 def test_new_category_page_uses_managed_master(client):
     auth=login(client)
     master=master_template(client,auth,'Managed Offices — Approved 2026')
@@ -101,7 +121,7 @@ def test_new_routes_reject_reserved_paths_and_unapproved_templates(client):
     auth=login(client)
     master=master_template(client,auth,'One Person Office — Approved 2026')
     for slug in ['api/protected','site/secret','workspaces/another',
-                 'managed-office/private-office','locations/test','legal/privacy-policy']:
+                 'managed-office/one-person-office','locations/test','legal/privacy-policy']:
         response=client.post('/api/pages',headers=auth,json={
             'name':'Colliding page','template_id':master['id'],
             'slug':slug,'navigation_group':'managed-office'})
