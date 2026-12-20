@@ -2,7 +2,7 @@
 
 Rebind only pristine, unpublished, official old drafts to the existing reviewed
 One-Person Office master. Every original snapshot and value set is backed up
-in SharedContent before the change. Never modify a published/edited page or
+in a private audit entry before the change. Never modify a published/edited page or
 overwrite a route owned by another page; keep existing publication history.
 """
 from sqlalchemy import select
