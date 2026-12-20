@@ -1,9 +1,9 @@
-import {ChevronRight, Grid3X3, Layers, LayoutTemplate, LogOut, Scale} from 'lucide-react'
+import {ChevronRight, Grid3X3, Layers, LayoutTemplate, LogOut, Scale, Blocks} from 'lucide-react'
 import {MODULE_NAV} from '../modules'
 import type {ModuleNav} from '../modules'
 import BrandLogo from './BrandLogo'
 
-type Props={active:string;onNavigate:(module:ModuleNav)=>void;onSignOut:()=>void}
+type Props={active:string;onNavigate:(module:ModuleNav|'Shared Content')=>void;onSignOut:()=>void}
 
 export default function ModuleSidebar({active,onNavigate,onSignOut}:Props){
   const icons=[LayoutTemplate,Layers,Grid3X3,Scale]
@@ -17,6 +17,11 @@ export default function ModuleSidebar({active,onNavigate,onSignOut}:Props){
           <ModuleIcon size={18}/><span>{module}</span><ChevronRight className="right-chevron" size={15}/>
         </button>
       })}
+      <button className={'nav-item we-shared-nav'+(active==='Shared Content'?' active':'')}
+        type="button" onClick={()=>onNavigate('Shared Content')}
+        aria-current={active==='Shared Content'?'page':undefined}>
+        <Blocks size={18}/><span>Shared Components</span><ChevronRight className="right-chevron" size={15}/>
+      </button>
     </nav>
     <button className="logout" type="button" onClick={onSignOut}><LogOut size={17}/> Sign out</button>
   </aside>
