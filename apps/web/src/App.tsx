@@ -381,6 +381,9 @@ export default function App(){
         '/api/official/sync-current',{method:'POST'})
       await api('/api/official/bootstrap',{method:'POST'})
       await refresh()
+      // First-time admin bootstrap creates shared module defaults; refresh the
+      // editor even if it was opened before that seed transaction completed.
+      setShared(await api<Record<string,string>>('/api/shared'))
       if(!sync.already_current){
         notify('Approved designs installed. Existing drafts are available in Archived Drafts.')
       }
