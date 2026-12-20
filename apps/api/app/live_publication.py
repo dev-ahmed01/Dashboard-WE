@@ -23,6 +23,10 @@ CATALOGUE = [
     # also blocks the admin's "Push Live" flow from creating a *new*
     # CMS-authored page at that same URL (see dynamic_pages.safe_dynamic_slug).
     ("we-1001-jayanagar", "WE 1001 — Jayanagar", "/workspaces/", "Property"),
+    ("property-jp-nagar", "JP Nagar", "/properties/jp-nagar/", "Property"),
+    ("property-bannerghatta-road", "Bannerghatta Road", "/properties/bannerghatta-road/", "Property"),
+    ("property-arekere", "Arekere", "/properties/arekere/", "Property"),
+    ("property-birmingham", "Birmingham", "/properties/birmingham/", "Property"),
     ("legal-privacy-policy", "Privacy Policy", "/legal/privacy-policy/", "Legal"),
     ("legal-terms-of-use", "Terms of Use", "/legal/terms-of-use/", "Legal"),
     ("legal-payment-policy", "Payment & Refund Policy", "/legal/payment-policy/", "Legal"),
