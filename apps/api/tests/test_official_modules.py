@@ -33,6 +33,22 @@ def test_all_approved_pages_are_bundled_offline_and_editable():
         'managed': ('#benefits', 'Managed Offices'),
         'one-person': ('#how-it-works', 'One Person Office'),
         'property': ('#testimonials', 'Jayanagar'),
+        # The 2026 dedicated solution pages all share the same lightweight,
+        # already-approved section layout -- see packages/site_builder/pages/
+        # solution.py in the WE site repo.
+        'private-office': ('#solution-faq', 'Private Offices'),
+        'small-team-office': ('#solution-faq', 'Small Team Office'),
+        'large-team-office': ('#solution-faq', 'Large Team Office'),
+        'full-floor-office': ('#solution-faq', 'Full Floor Office'),
+        'day-office': ('#solution-faq', 'Day Office'),
+        'enterprise-gcc': ('#solution-faq', 'Enterprise & GCC'),
+        'dedicated-desk': ('#solution-faq', 'Dedicated Desk'),
+        'coworking-access-plans': ('#solution-faq', 'Coworking Access Plans'),
+        'day-pass': ('#solution-faq', 'Day Pass'),
+        'meeting-rooms': ('#solution-faq', 'Meeting Rooms'),
+        'training-rooms': ('#solution-faq', 'Training Rooms'),
+        'event-space': ('#solution-faq', 'Event Space'),
+        'virtual-office': ('#solution-faq', 'Virtual Office'),
     }
     for item in OFFICIAL_PAGES:
         html=fetch_official(item)
@@ -133,19 +149,19 @@ def test_idempotent_bootstrap_preserves_other_templates(client,monkeypatch):
     assert original.status_code==201
     first=client.post('/api/official/bootstrap',headers=auth)
     assert first.status_code==200,first.text
-    assert first.json()['templates_created']==3
-    assert first.json()['pages_created']==3
+    assert first.json()['templates_created']==len(OFFICIAL_PAGES)
+    assert first.json()['pages_created']==len(OFFICIAL_PAGES)
     assert first.json()['unavailable']==[]
     second=client.post('/api/official/bootstrap',headers=auth)
     assert second.status_code==200
-    assert second.json()['existing']==3
+    assert second.json()['existing']==len(OFFICIAL_PAGES)
     assert second.json()['pages_created']==0
     listed=client.get('/api/templates',headers=auth).json()
-    assert len(listed)==4
+    assert len(listed)==len(OFFICIAL_PAGES)+1
     assert any(x['name']=='Existing' for x in listed)
     assert {x['category'] for x in listed}=={'Solution Category','Solution','Property'}
     pages=client.get('/api/pages',headers=auth).json()
-    assert len(pages)==3 and all(x['status']=='draft' for x in pages)
+    assert len(pages)==len(OFFICIAL_PAGES) and all(x['status']=='draft' for x in pages)
     assert all(x['seo']['noindex'] and x['seo']['nofollow'] for x in pages)
     assert {x['template_category'] for x in pages}=={'Solution Category','Solution','Property'}
     with SessionLocal() as db:

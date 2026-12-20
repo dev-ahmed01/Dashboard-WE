@@ -9,7 +9,11 @@ from tests.test_persona_qa import client, login
 def test_live_catalogue_has_real_routes_and_unavailable_shared_anchors():
     assert TARGETS['managed-office']['path'] == '/managed-office/south-bangalore/'
     assert TARGETS['one-person-office']['path'] == '/managed-office/one-person-office/'
-    assert TARGETS['private-office']['enabled'] is False
+    # The 2026 rollout gave every remaining solution type its own real page,
+    # so these are no longer unavailable shared-anchor placeholders.
+    assert TARGETS['private-office']['enabled'] is True
+    assert TARGETS['private-office']['path'] == '/managed-office/private-office/'
+    assert TARGETS['virtual-office']['enabled'] is True
     assert TARGETS['we-1001-jayanagar']['path'] == '/workspaces/'
 
 
@@ -37,7 +41,9 @@ def test_admin_can_push_approved_one_person_reference_and_read_public_feed(clien
     seed=client.post('/api/official/bootstrap',headers=auth)
     assert seed.status_code == 200, seed.text
     listing=client.get('/api/pages',headers=auth).json()
-    p=next(p for p in listing if p['template_category']=='Solution')
+    # Several Solution-category reference pages now exist (one per 2026
+    # solution page), so pick the One-Person-Office one by name explicitly.
+    p=next(p for p in listing if p['template_category']=='Solution' and p['title']=='One Person Office')
     first=client.get('/api/live-publication/one-person-office')
     assert first.status_code==204
     reject=client.post(f"/api/pages/{p['id']}/push-live",headers=auth,
@@ -50,7 +56,8 @@ def test_admin_can_push_approved_one_person_reference_and_read_public_feed(clien
                        json={'target':'one-person-office','edit_version':p['edit_version']})
     assert pushed.status_code==200,pushed.text
     assert pushed.json()['url']=='https://workspacebyemlen.co.uk/managed-office/one-person-office/'
-    assert client.get('/api/pages',headers=auth).json()[1]['status'] in ('draft','published')
+    refreshed=next(x for x in client.get('/api/pages',headers=auth).json() if x['id']==p['id'])
+    assert refreshed['status'] in ('draft','published')
     data=client.get('/api/live-publication/one-person-office')
     assert data.status_code==200
     assert data.headers['cache-control'].startswith('no-store')

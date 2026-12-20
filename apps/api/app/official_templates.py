@@ -34,7 +34,44 @@ OFFICIAL_PAGES = (
                  '/managed-office/one-person-office/', 'One Person Office', 'one-person-office-base'),
     OfficialPage('property', 'WE 1001 Jayanagar — Approved 2026', 'Property',
                  '/workspaces/', 'WE 1001 — Jayanagar', 'we-1001-jayanagar-reference'),
+    # Dedicated solution landing pages (2026 rollout). Each reuses the same
+    # lightweight, already-approved sections (property-detail hero, quadrant
+    # highlights, enquiry value cards, the real location directory and the
+    # homepage testimonials) -- see the WE site repo's
+    # packages/site_builder/pages/solution.py for the composer that built them.
+    OfficialPage('private-office', 'Private Offices — Approved 2026', 'Solution',
+                 '/managed-office/private-office/', 'Private Offices', 'private-office-base'),
+    OfficialPage('small-team-office', 'Small Team Office — Approved 2026', 'Solution',
+                 '/managed-office/small-team-office/', 'Small Team Office', 'small-team-office-base'),
+    OfficialPage('large-team-office', 'Large Team Office — Approved 2026', 'Solution',
+                 '/managed-office/large-team-office/', 'Large Team Office', 'large-team-office-base'),
+    OfficialPage('full-floor-office', 'Full Floor Office — Approved 2026', 'Solution',
+                 '/managed-office/full-floor-office/', 'Full Floor Office', 'full-floor-office-base'),
+    OfficialPage('day-office', 'Day Office — Approved 2026', 'Solution',
+                 '/managed-office/day-office/', 'Day Office', 'day-office-base'),
+    OfficialPage('enterprise-gcc', 'Enterprise & GCC — Approved 2026', 'Solution',
+                 '/managed-office/enterprise-gcc/', 'Enterprise & GCC', 'enterprise-gcc-base'),
+    OfficialPage('dedicated-desk', 'Dedicated Desk — Approved 2026', 'Solution',
+                 '/coworking/dedicated-desk/', 'Dedicated Desk', 'dedicated-desk-base'),
+    OfficialPage('coworking-access-plans', 'Coworking Access Plans — Approved 2026', 'Solution',
+                 '/coworking/access-plans/', 'Coworking Access Plans', 'coworking-access-plans-base'),
+    OfficialPage('day-pass', 'Day Pass — Approved 2026', 'Solution',
+                 '/coworking/day-pass/', 'Day Pass', 'day-pass-base'),
+    OfficialPage('meeting-rooms', 'Meeting Rooms — Approved 2026', 'Solution',
+                 '/meeting-rooms/', 'Meeting Rooms', 'meeting-rooms-base'),
+    OfficialPage('training-rooms', 'Training Rooms — Approved 2026', 'Solution',
+                 '/meeting-rooms/training-rooms/', 'Training Rooms', 'training-rooms-base'),
+    OfficialPage('event-space', 'Event Space — Approved 2026', 'Solution',
+                 '/meeting-rooms/event-space/', 'Event Space', 'event-space-base'),
+    OfficialPage('virtual-office', 'Virtual Office — Approved 2026', 'Solution',
+                 '/virtual-office/', 'Virtual Office', 'virtual-office-base'),
 )
+
+SOLUTION_PAGE_CODES = {
+    'private-office', 'small-team-office', 'large-team-office', 'full-floor-office',
+    'day-office', 'enterprise-gcc', 'dedicated-desk', 'coworking-access-plans',
+    'day-pass', 'meeting-rooms', 'training-rooms', 'event-space', 'virtual-office',
+}
 
 SOLUTION_SECTIONS = (
     ('1A · Hero', ('hero',)),
@@ -88,6 +125,7 @@ def embedded_styles(item: OfficialPage, html: str) -> str:
         'managed':'category.css',
         'one-person':'one-person.css',
         'property':'property.css',
+        **{code:'solution.css' for code in SOLUTION_PAGE_CODES},
     }
     approved={'site.css','site-navigation.css','site-footer.css',
               'matched-card-corners.css',sources[item.code]}
@@ -177,6 +215,7 @@ def fetch_official(item: OfficialPage) -> str:
         'managed': 'managed.html',
         'one-person': 'one-person.html',
         'property': 'property.html',
+        **{code: code + '.html' for code in SOLUTION_PAGE_CODES},
     }
     filename = names.get(item.code)
     if filename is None:

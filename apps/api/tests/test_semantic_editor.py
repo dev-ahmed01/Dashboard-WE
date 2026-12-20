@@ -124,7 +124,7 @@ def test_legacy_page_upgrade_preserves_user_edits_and_is_idempotent(client):
     auth=login(client)
     first=client.post('/api/official/bootstrap',headers=auth)
     assert first.status_code==200,first.text
-    assert first.json()['templates_created']==3
+    assert first.json()['templates_created']==len(OFFICIAL_PAGES)
     with SessionLocal() as db:
         template=db.scalar(select(Template).where(Template.object_key==official_key('one-person')))
         assert template
@@ -162,5 +162,5 @@ def test_legacy_page_upgrade_preserves_user_edits_and_is_idempotent(client):
     rejected=put_page(client,target,auth,{'values':hostile})
     assert rejected.status_code==422
     result=client.post('/api/official/bootstrap',headers=auth)
-    assert result.json()['existing']==3 and result.json()['repaired']==0
-    assert len(client.get('/api/templates',headers=auth).json())==3
+    assert result.json()['existing']==len(OFFICIAL_PAGES) and result.json()['repaired']==0
+    assert len(client.get('/api/templates',headers=auth).json())==len(OFFICIAL_PAGES)
