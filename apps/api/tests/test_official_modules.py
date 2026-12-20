@@ -33,6 +33,13 @@ def test_all_approved_pages_are_bundled_offline_and_editable():
         'managed': ('#benefits', 'Managed Offices'),
         'one-person': ('#how-it-works', 'One Person Office'),
         'property': ('#testimonials', 'Jayanagar'),
+        # The four actual public property pages are lightweight enquiry-led
+        # pages, with only hero and enquiry sections. Jayanagar remains the
+        # separate, full property-detail master.
+        'property-jp-nagar': ('.we-property-detail', 'JP Nagar'),
+        'property-bannerghatta-road': ('.we-property-detail', 'Bannerghatta Road'),
+        'property-arekere': ('.we-property-detail', 'Arekere'),
+        'property-birmingham': ('.we-property-detail', 'Birmingham'),
         # The 2026 dedicated solution pages all share the same lightweight,
         # already-approved section layout -- see packages/site_builder/pages/
         # solution.py in the WE site repo.
@@ -63,11 +70,13 @@ def test_all_approved_pages_are_bundled_offline_and_editable():
     }
     LEGAL_CODES={'legal','legal-terms-of-use','legal-payment-policy','legal-house-rules',
                  'legal-equal-opportunity-statement','legal-meeting-policy','legal-internet-access-tos'}
-    MIN_SECTIONS_BY_CODE={code:2 for code in LEGAL_CODES}
+    PROPERTY_LITE_CODES={'property-jp-nagar','property-bannerghatta-road',
+                         'property-arekere','property-birmingham'}
+    MIN_SECTIONS_BY_CODE={code:2 for code in LEGAL_CODES | PROPERTY_LITE_CODES}
     # Equal Opportunity Statement is a genuinely short policy (far fewer
     # clauses than the other, more detailed policies), so it has fewer real
     # editable fields -- not a sign extraction missed anything.
-    MIN_FIELDS_BY_CODE={'legal-equal-opportunity-statement':8}
+    MIN_FIELDS_BY_CODE={'legal-equal-opportunity-statement':8,**{code:2 for code in PROPERTY_LITE_CODES}}
     for item in OFFICIAL_PAGES:
         html=fetch_official(item)
         assert len(html)>15000
