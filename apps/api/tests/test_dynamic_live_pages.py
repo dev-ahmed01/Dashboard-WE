@@ -123,3 +123,21 @@ def test_new_routes_reject_reserved_paths_and_unapproved_templates(client):
     blocked=activate(client,auth,copy)
     assert blocked.status_code==409
     assert client.get('/api/public-page/custom-template-page/').status_code==404
+
+
+def test_official_sync_never_archives_existing_drafts_or_templates(client):
+    auth=login(client)
+    from tests.test_persona_qa import imported, approve
+    template=approve(client,auth,imported(client,auth,name='Existing custom design'))
+    before=client.post('/api/pages',headers=auth,json={
+        'name':'Keep this editor draft','template_id':template['id']})
+    assert before.status_code==201,before.text
+    original=before.json()
+    synced=client.post('/api/official/sync-current',headers=auth)
+    assert synced.status_code==200,synced.text
+    assert synced.json()['drafts_archived']==0
+    page=client.get(f"/api/pages/{original['id']}",headers=auth).json()['page']
+    assert page['archived'] is False
+    assert page['title']=='Keep this editor draft'
+    remaining=client.get('/api/templates',headers=auth).json()
+    assert any(t['id']==template['id'] for t in remaining)
