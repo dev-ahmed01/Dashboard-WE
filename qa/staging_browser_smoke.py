@@ -53,9 +53,17 @@ def run():
         page.screenshot(path=str(OUT/"01_admin_dashboard.png"))
 
         # First-time administrator: upload a real HTML fragment and map one variable field.
-        assert page.locator(".navigation .nav-item").count() == 3, "Category, Solution and Property must be in the sidebar"
-        for label in ("Category", "Solution", "Property"):
+        assert page.locator(".navigation .nav-item").count() == 5, "Category, Solution, Property, Legal and Shared Components must be visible"
+        for label in ("Category", "Solution", "Property", "Legal", "Shared Components"):
             assert page.locator(".navigation").get_by_role("button", name=label).count() == 1
+        page.locator(".navigation").get_by_role("button", name="Shared Components").click()
+        expect(page.get_by_role("heading", name="Shared Components")).to_be_visible()
+        for name in ("Form", "Experience", "Reviews"):
+            tab=page.get_by_role("tab", name=name, exact=True)
+            expect(tab).to_be_visible()
+            tab.click()
+            expect(page.locator(".we-shared-field").first).to_be_visible(timeout=30000)
+        page.locator(".navigation").get_by_role("button", name="Category").click()
         # Each module reuses the approved Category tabs without losing the editor.
         page.locator(".navigation").get_by_role("button", name="Solution").click()
         expect(page.get_by_role("heading", name="Solution", exact=True)).to_be_visible()
