@@ -131,6 +131,7 @@ def dynamic_navigation(db) -> list[dict]:
         if not page or (page.template_snapshot or {}).get("category") not in ("Solution", "Solution Category"):
             continue
         links.append({"group": entry["group"], "name": page.title[:200],
+                      "kind": (page.template_snapshot or {}).get("category"),
                       "path": "/" + slug + "/"})
     return sorted(links, key=lambda item: (item["group"], item["name"].casefold()))
 
