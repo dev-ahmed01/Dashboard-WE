@@ -85,7 +85,7 @@ def build_live_patches(published_markup: str, fields: list[dict],
     Never export raw HTML, arbitrary selectors, visual-designer instructions or
     form controls. Text is assigned as textContent in the public browser.
     """
-    if any(k.startswith(("__repeat__", "__variant__", "__we_design"))
+    if any(k == "__design__" or k.startswith(("__repeat__", "__variant__", "__we_design"))
            for k in values):
         raise ValueError("This page uses advanced layout/repeater changes that require a full website build.")
     soup = BeautifulSoup(published_markup, "html.parser")
@@ -111,6 +111,14 @@ def build_live_patches(published_markup: str, fields: list[dict],
         node = soup.find(attrs={marker: key})
         if node is None or not isinstance(node, Tag) or node.find_parent("form"):
             raise ValueError("The edited field could not be matched to the approved page.")
+        # Property galleries, synthetic solution cards and testimonials are
+        # CMS-only fallbacks for JavaScript-rendered public content. They do
+        # not exist as matching nodes in the shipped public HTML.
+        if any(node.find_parent(id=section_id) is not None
+               for section_id in ("property-cms-solutions",)) or (
+               node.find_parent(class_="property-cms-gallery") is not None
+               or node.find_parent(class_="property-cms-reviews") is not None):
+            raise ValueError("This dynamically rendered property field requires a full website build.")
         if mode == "text" and node.find(True):
             raise ValueError("Rich nested text needs a full website build to retain its formatting.")
         if mode in _ALLOWED_ATTRS and not valid_url(value, mode):
