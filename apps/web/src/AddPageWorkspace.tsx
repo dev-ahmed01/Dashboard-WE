@@ -8,6 +8,8 @@ type ApprovedTemplate={
 }
 type Props={
   name:string
+  slug:string
+  group:string
   selectedId:number|null
   templates:ApprovedTemplate[]
   selected:ApprovedTemplate|null
@@ -15,6 +17,8 @@ type Props={
   busy:boolean
   isAdmin:boolean
   onNameChange:(value:string)=>void
+  onSlugChange:(value:string)=>void
+  onGroupChange:(value:string)=>void
   onSelect:(id:number|null)=>void
   onSubmit:()=>void
   onCancel:()=>void
@@ -22,15 +26,15 @@ type Props={
 }
 
 export default function AddPageWorkspace({
-  name,selectedId,templates,selected,previewHtml,busy,isAdmin,
-  onNameChange,onSelect,onSubmit,onCancel,onUpload
+  name,slug,group,selectedId,templates,selected,previewHtml,busy,isAdmin,
+  onNameChange,onSlugChange,onGroupChange,onSelect,onSubmit,onCancel,onUpload
 }:Props){
   return <div className="category-create-screen we-add-workspace" role="tabpanel" aria-label="Create a new page">
     <section className="category-form-card we-add-form">
       <header className="we-add-heading">
         <span className="small-label">01 / NEW PAGE</span>
         <h2>Add Page</h2>
-        <p>Create a draft using an approved page design.</p>
+        <p>Create a draft from the approved master design, then publish it to its own website URL.</p>
       </header>
 
       <div className="we-add-field">
@@ -41,6 +45,27 @@ export default function AddPageWorkspace({
         <small>This name identifies the page in your dashboard.</small>
       </div>
 
+      {(selected?.category==='Solution'||selected?.category==='Solution Category')&&<>
+        <div className="we-add-field">
+          <label htmlFor="we-new-page-workspace-category">Workspace category</label>
+          <select id="we-new-page-workspace-category" value={group} onChange={e=>onGroupChange(e.target.value)}>
+            <option value="managed-office">Managed Office Solutions</option>
+            <option value="coworking">Coworking Solutions</option>
+            <option value="meeting-events">Meeting &amp; Event Spaces</option>
+            <option value="virtual-office">Virtual Office Solutions</option>
+            <option value="on-demand">On Demand Workspace Access</option>
+            <option value="enterprise">Enterprises &amp; GCC Solutions</option>
+          </select>
+          <small>This determines where new pages appear in the website's solutions menu.</small>
+        </div>
+        <div className="we-add-field">
+          <label htmlFor="we-new-page-route">Public website URL</label>
+          <input id="we-new-page-route" value={slug} onChange={e=>onSlugChange(e.target.value)}
+            placeholder={selected?.category==='Solution'?'managed-office/your-solution':'your-category'}
+            spellCheck={false} maxLength={180}/>
+          <small>Lowercase path, separated by hyphens. You can change it before publishing.</small>
+        </div>
+      </>}
       <div className="we-add-template-heading">
         <div><h3>Choose template</h3><p>Select an approved layout for this page.</p></div>
         <span className="we-add-count">{templates.length} available</span>
