@@ -92,3 +92,33 @@ def test_admin_can_push_an_approved_legal_policy_reference_and_read_public_feed(
     assert data.status_code==200
     assert data.json()['route']=='/legal/terms-of-use/'
     assert data.json()['page_id']==p['id']
+
+
+def test_all_restored_solution_templates_have_exact_static_destination(client):
+    auth=login(client)
+    seed=client.post('/api/official/bootstrap',headers=auth)
+    assert seed.status_code==200,seed.text
+    pages=client.get('/api/pages',headers=auth).json()
+    targets=client.get('/api/live/targets',headers=auth).json()
+    from app.official_templates import SOLUTION_PAGE_CODES, OFFICIAL_PAGES
+    from app.live_publication import TARGETS
+    for item in OFFICIAL_PAGES:
+        if item.code not in SOLUTION_PAGE_CODES:
+            continue
+        matches=[p for p in pages if
+                 p['template_category']=='Solution' and
+                 p.get('source_url')=='https://workspacebyemlen.co.uk'+item.path]
+        assert matches,(item.code,item.path)
+        target=TARGETS.get(item.code)
+        assert target and target['category']=='Solution'
+        assert target['enabled'] and target['path']==item.path
+        assert any(t['key']==item.code and t['path']==item.path for t in targets)
+    # Publishing a real reference draft must not depend on a nonexistent
+    # dynamic route, and no unrelated solution can be overwritten.
+    p=next(p for p in pages if
+        p.get('source_url')=='https://workspacebyemlen.co.uk/managed-office/private-office/')
+    success=client.post(f"/api/pages/{p['id']}/push-live",headers=auth,json={
+        'target':'private-office','edit_version':p['edit_version']})
+    assert success.status_code==200,success.text
+    assert success.json()['url']=='https://workspacebyemlen.co.uk/managed-office/private-office/'
+    assert client.get('/api/live-publication/private-office').status_code==200
