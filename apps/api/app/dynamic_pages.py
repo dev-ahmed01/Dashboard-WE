@@ -31,7 +31,7 @@ NAV_GROUPS = {
 RESERVED_ROOTS = {
     "api", "site", "assets", "_we_live", "_we_media", "admin",
     "legal", "emlen-legal", "locations", "workspaces", "solutions",
-    "enquiry", "search", "contact", "404.html", "robots.txt",
+    "properties", "enquiry", "search", "contact", "404.html", "robots.txt",
     "sitemap.xml", "favicon.ico", ".well-known",
 }
 MAX_DYNAMIC_PAGES = 500
