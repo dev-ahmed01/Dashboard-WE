@@ -6,6 +6,9 @@ created from the Managed Office or One-Person Office master template.
 """
 import json
 import re
+from functools import lru_cache
+from pathlib import Path
+from urllib.parse import urlsplit
 
 from bs4 import BeautifulSoup
 from sqlalchemy import select
@@ -136,14 +139,51 @@ def dynamic_navigation(db) -> list[dict]:
     return sorted(links, key=lambda item: (item["group"], item["name"].casefold()))
 
 
-def public_ready_html(html: str) -> str:
-    """Use the dedicated public media gateway, never admin-only editor URLs."""
-    if "/api/media/" not in html:
-        return html
+@lru_cache(maxsize=2)
+def trusted_master_scripts(kind: str) -> tuple[tuple[str, bool], ...]:
+    """Script allowlist read only from reviewed, bundled source templates.
+
+    Generic imported HTML is sanitised and cannot supply executable code.
+    These scripts are the same immutable, versioned assets as the current
+    public website's approved master pages.
+    """
+    filename = {"Solution Category": "managed.html",
+                "Solution": "one-person.html"}.get(kind)
+    if filename is None:
+        return ()
+    source = (Path(__file__).with_name("official_pages") / filename).read_text(encoding="utf-8")
+    soup = BeautifulSoup(source, "html.parser")
+    scripts = []
+    for tag in soup.find_all("script", src=True):
+        value = str(tag.get("src") or "")
+        parsed = urlsplit(value)
+        if parsed.scheme or parsed.netloc or parsed.query or parsed.fragment:
+            continue
+        if not re.fullmatch(r"/assets/js/[a-zA-Z0-9_./-]+\\.js", parsed.path):
+            continue
+        if ".." in parsed.path.split("/"):
+            continue
+        scripts.append((parsed.path, tag.has_attr("defer")))
+    return tuple(scripts)
+
+
+def public_ready_html(html: str, kind: str | None = None) -> str:
+    """Render safe public HTML with only reviewed master JS and public media.
+
+    No draft/user-provided <script> survives importer sanitisation. Script
+    sources are exclusively obtained from trusted bundled master snapshots.
+    """
     soup = BeautifulSoup(html, "html.parser")
     for img in soup.find_all("img", src=True):
         src = img.get("src", "")
         match = re.fullmatch(r"/api/media/([1-9][0-9]*)/content", src)
         if match:
             img["src"] = "/_we_media/" + match.group(1) + "/content"
+    for src, deferred in trusted_master_scripts(kind or ""):
+        script = soup.new_tag("script", src=src)
+        if deferred:
+            script["defer"] = ""
+        # Do not insert duplicate scripts into updated snapshots.
+        if not soup.find("script", src=src):
+            (soup.head or soup.body).append(script)
     return str(soup)
