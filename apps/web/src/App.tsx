@@ -1396,8 +1396,10 @@ export default function App(){
     ?['Category Page','Managed Offices — Approved 2026']
     :activeModule==='Solution'
       ?['Solution Page','One Person Office — Approved 2026']:[]
-  const masterTemplates=masterLabels.length?allApprovedTemplates.filter(t=>masterLabels.includes(t.name)):[]
-  const approvedTemplates=masterTemplates.length?masterTemplates:allApprovedTemplates
+  // Prefer the reviewed masters for new category/solution pages, but leave
+  // existing custom approved templates available for legacy CMS workflows.
+  const approvedTemplates=[...allApprovedTemplates].sort((a,b)=>
+    Number(masterLabels.includes(b.name))-Number(masterLabels.includes(a.name)))
   const selectedApprovedTemplate=approvedTemplates.find(t=>t.id===selectedTemplate)
   const groupPrefixes:Record<string,string>={
     'managed-office':'managed-office','coworking':'coworking',
