@@ -1533,7 +1533,7 @@ export default function App(){
     </div>
   )
 
-  return <div className="shell category-shell"><ModuleSidebar active={nav} onNavigate={navigate} onSignOut={logout}/>
+  return <div className="shell category-shell"><ModuleSidebar active={nav} isAdmin={user.role==='admin'} onNavigate={navigate} onSignOut={logout}/>
   <main className="main"><div className="topbar"><div className="breadcrumb">Workspace <ChevronRight size={14}/> <span>{editor?'Page Editor':nav}</span></div><div className="topbar-right"><button className="password-link" onClick={()=>setShowPassword(true)}>Change password</button><span className="role">{user.role}</span><div className="avatar">{user.email[0].toUpperCase()}</div></div></div>
   <div className="content">{error&&<div className="alert error"><CircleHelp size={16}/>{error}<button onClick={()=>setError('')}><X size={16}/></button></div>}{message&&<div className="alert success"><Check size={16}/>{message}<button onClick={()=>setMessage('')}><X size={16}/></button></div>}
 
