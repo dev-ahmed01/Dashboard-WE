@@ -39,6 +39,7 @@ from .dynamic_pages import (NAV_GROUPS, approved_master, safe_dynamic_slug,
 from .official_templates import (OFFICIAL_PAGES, official_key, legacy_official_key,
     fetch_official, make_template, refine_existing, read_only_section)
 from .shared_modules import MODULE_PREFIX, bootstrap_shared_modules
+from .solution_repair import repair_legacy_solutions
 
 
 @asynccontextmanager
@@ -78,7 +79,8 @@ def page_json(p: Page):
     return {'id':p.id,'template_id':p.template_id,'template_name':(p.template_snapshot or {}).get('name',''),'template_category':(p.template_snapshot or {}).get('category','Solution Category'),'title':p.title,'slug':p.slug,'values':p.values,'seo':p.seo,'status':p.status,'published_version':p.published_version,'updated_at':p.updated_at.isoformat(),
             'edit_version':p.edit_version,'archived':p.archived,
             'has_unpublished_changes':bool(p.published_version and p.edit_version>p.published_edit_version),
-            'navigation_group':(p.template_snapshot or {}).get('navigation_group')}
+            'navigation_group':(p.template_snapshot or {}).get('navigation_group'),
+            'source_url':(p.template_snapshot or {}).get('source_url')}
 
 
 def globals_dict(db):
@@ -421,6 +423,16 @@ def bootstrap_official(db:Session=Depends(get_db),user:User=Depends(admin)):
     result['shared_modules_created']=bootstrap_shared_modules(db)
     db.commit()
     return result
+
+
+@app.post('/api/official/repair-solution-drafts')
+def repair_historical_solution_drafts(db:Session=Depends(get_db),user:User=Depends(admin)):
+    """Correct pristine 2026 legacy solution drafts without touching edits.
+
+    This is additive, audited and idempotent. Original page records and
+    immutable backups remain available for rollback.
+    """
+    return repair_legacy_solutions(db,user)
 
 
 @app.post('/api/templates/import',status_code=201)
@@ -1235,7 +1247,10 @@ def shared_usage(db:Session=Depends(get_db),_:User=Depends(current_user)):
 
 @app.get('/api/shared')
 def get_shared(db:Session=Depends(get_db),_:User=Depends(current_user)):
-    return globals_dict(db)
+    # Never show internal CMS publication registries, version stamps or
+    # administrative backup records in the site-wide editorial fields UI.
+    return {key:value for key,value in globals_dict(db).items()
+            if not key.startswith(('cms_',))}
 
 
 class SharedUpdate(BaseModel):
@@ -1245,13 +1260,16 @@ class SharedUpdate(BaseModel):
 @app.put('/api/shared')
 def update_shared(payload:SharedUpdate,db:Session=Depends(get_db),user:User=Depends(admin)):
     for key,value in payload.items.items():
-        if not re.fullmatch(r'[a-z][a-z0-9_]{1,100}',key) or len(value)>3000:fail(422,'Invalid shared field')
+        if (not re.fullmatch(r'[a-z][a-z0-9_]{1,100}',key)
+                or key.startswith('cms_') or len(value)>3000):
+            fail(422,'Invalid or reserved shared field')
         obj=db.get(SharedContent,key)
         if obj:obj.value=value;obj.updated_at=utcnow()
         else:db.add(SharedContent(key=key,value=value))
     audit(db,user,'shared_update','globals',{'keys':list(payload.items)})
     db.commit()
-    return globals_dict(db)
+    return {key:value for key,value in globals_dict(db).items()
+            if not key.startswith(('cms_',))}
 
 
 @app.post('/api/media',status_code=201)

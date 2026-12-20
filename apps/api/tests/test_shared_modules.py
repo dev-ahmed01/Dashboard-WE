@@ -58,3 +58,21 @@ def test_live_shared_modules_feed_is_public_and_scoped_to_module_keys(client):
               json={'items': {**client.get('/api/shared', headers=auth).json(),
                               'callback_phone': '+91 98149 53954'}})
     assert 'callback_phone' not in client.get('/api/live-shared-modules').json()
+
+
+def test_internal_publication_registries_are_never_exposed_as_editable_shared_fields(client):
+    auth=login(client)
+    client.post('/api/official/bootstrap',headers=auth)
+    from app.db import SessionLocal
+    from app.models import SharedContent
+    with SessionLocal() as db:
+        db.add(SharedContent(key='cms_site_dynamic_routes',
+            value='{"protected":true}'))
+        db.commit()
+    visible=client.get('/api/shared',headers=auth)
+    assert visible.status_code==200
+    assert 'cms_site_dynamic_routes' not in visible.json()
+    rejected=client.put('/api/shared',headers=auth,json={
+        'items':{'cms_site_dynamic_routes':'{"protected":false}'}})
+    assert rejected.status_code==422
+    assert 'cms_site_dynamic_routes' not in client.get('/api/live-shared-modules').json()

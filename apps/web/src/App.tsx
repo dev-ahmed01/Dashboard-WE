@@ -34,7 +34,7 @@ type Repeater={id:string;section_id:string;kind:string;name:string;items:Repeate
 type Section={id:string;name:string;order:number;repeaters?:Repeater[]}
 type Template={id:number;name:string;category:string;approved:boolean;version:number;sections:Section[];fields:Field[]}
 type SEO={seo_title:string;description:string;noindex:boolean;nofollow:boolean;noarchive?:boolean;noimageindex?:boolean;nosnippet?:boolean;canonical_override:string;og_title?:string;og_description?:string}
-type Page={id:number;template_id:number;template_name?:string;template_category?:string;title:string;slug:string;navigation_group?:string|null;values:Record<string,string>;seo:SEO;status:'draft'|'published';published_version:number;edit_version:number;updated_at:string;has_unpublished_changes:boolean;archived:boolean}
+type Page={id:number;template_id:number;template_name?:string;template_category?:string;title:string;slug:string;navigation_group?:string|null;source_url?:string|null;values:Record<string,string>;seo:SEO;status:'draft'|'published';published_version:number;edit_version:number;updated_at:string;has_unpublished_changes:boolean;archived:boolean}
 type Nav='Category'|'Solution'|'Property'|'Legal'|'Templates'|'Saved Drafts'|'Published'|'Archived'|'Shared Content'|'SEO'|'Team Access'|'Media Library'
 type Tab='All Pages'|'Add Page'|'Edit Template'
 let accessToken=sessionStorage.getItem('emlen_access_token')||''
@@ -380,7 +380,11 @@ export default function App(){
       const sync=await api<{already_current:boolean;drafts_created:number;drafts_archived:number}>(
         '/api/official/sync-current',{method:'POST'})
       await api('/api/official/bootstrap',{method:'POST'})
+      const repair=await api<{repaired:number;archived_duplicates:number}>(
+        '/api/official/repair-solution-drafts',{method:'POST'})
       await refresh()
+      setLiveTargets(await api<LiveTarget[]>('/api/live/targets'))
+      if(repair.repaired)notify(repair.repaired+' solution drafts now use the approved One-Person Office master design.')
       // First-time admin bootstrap creates shared module defaults; refresh the
       // editor even if it was opened before that seed transaction completed.
       setShared(await api<Record<string,string>>('/api/shared'))
@@ -516,7 +520,7 @@ export default function App(){
   async function publishPage(){if(!editor)return;
     const p=editor.page
     if(!p.seo.seo_title?.trim()||!p.seo.description?.trim()){document.getElementById('seo-settings')?.scrollIntoView({behavior:'smooth',block:'start'});showError('Before publishing, add a page SEO title and meta description.');return}
-    if(!window.confirm('Publish this version to the LOCAL CMS preview only? The WordPress website will NOT be updated.'))return
+    if(!window.confirm('Publish this version to the CMS preview only? The public website will not change until you use Push live.'))return
     await action(async()=>{
       if(dirty){const saved=await api<Page>(`/api/pages/${p.id}`,{method:'PUT',body:json({title:p.title,slug:p.slug,values:p.values,seo:p.seo,edit_version:p.edit_version})});setEditor(prev=>prev?{...prev,page:saved}:prev);setSavedPage(structuredClone(saved))}
       await api(`/api/pages/${p.id}/publish`,{method:'POST'})
@@ -1424,7 +1428,13 @@ export default function App(){
   async function pushRowToLive(p:Page,targetKey:string){
     const target=liveTargets.find(item=>item.key===targetKey)
     if(!target||!target.enabled||target.category!==(templates.find(t=>t.id===p.template_id)?.category||p.template_category)){
-      showError('This solution does not have a dedicated destination for this template.');return
+      showError('Choose a destination belonging to this page module.');return
+    }
+    if(targetKey.startsWith('page:')&&targetKey!=='page:'+p.id){
+      showError('A CMS-created page can publish only to its own URL.');return
+    }
+    if(!targetKey.startsWith('page:')&&p.source_url!=='https://workspacebyemlen.co.uk'+target.path){
+      showError('This page has a different approved source URL. Open the matching page instead.');return
     }
     if(!window.confirm('Push "'+p.title+'" to '+target.label+' on the public website?\\n'+
       'Destination: https://workspacebyemlen.co.uk'+target.path+'\\nThis replaces the last published content for that destination.'))return
@@ -1655,6 +1665,7 @@ export default function App(){
           <div><span className={'category-status '+(p.status==='published'?'category-published':'category-draft')}>{p.status==='published'?'Published':'Draft'}</span>{p.has_unpublished_changes&&<small className="category-draft-indicator">Unpublished changes</small>}</div>
           <LivePushCell pageId={p.id} pageTitle={p.title}
             category={templates.find(t=>t.id===p.template_id)?.category||p.template_category||''}
+            sourceUrl={p.source_url}
             targets={liveTargets} selected={liveSelection[p.id]||''}
             loading={busy||pushingPageId===p.id} canPush={user.role==='admin'}
             onSelect={value=>setLiveSelection(current=>({...current,[p.id]:value}))}
@@ -1857,7 +1868,7 @@ export default function App(){
   {preview!==null&&<div className={'preview-modal '+(canvasMode?'canvas-active':'')}>
     {!!linkFeedback&&<div className="preview-link-feedback" role="status">{linkFeedback}<button type="button" aria-label="Dismiss link message" onClick={()=>setLinkFeedback('')}><X size={14}/></button></div>}
     <div className="preview-head">
-      <div><strong>{canvasMode?'Visual Page Editor':'Full-page preview'}</strong><span>Draft only · Changes require Save draft · Live WordPress unaffected</span></div>
+      <div><strong>{canvasMode?'Visual Page Editor':'Full-page preview'}</strong><span>Draft preview only · Save changes before using Push live</span></div>
       <div className="visual-head-actions">
         {canvasMode&&<>
           <button type="button" title="Undo (Ctrl + Z)" aria-label="Undo design change" disabled={canvasUndoRef.current.length===0}

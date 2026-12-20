@@ -12,6 +12,14 @@ from bs4 import BeautifulSoup, Tag
 # Keys and route bindings are fixed: user-entered URLs are never deployed.
 CATALOGUE = [
     ("managed-office", "Managed Offices", "/managed-office/south-bangalore/", "Solution Category"),
+    # Directory of all category families. Only Managed Office has a shipped
+    # static category page today; the remaining families require a separately
+    # authored, master-backed CMS page before they are publishable.
+    ("category-coworking", "Coworking", None, "Solution Category"),
+    ("category-meeting-events", "Meeting & Event Spaces", None, "Solution Category"),
+    ("category-virtual-office", "Virtual Office", None, "Solution Category"),
+    ("category-on-demand", "On Demand", None, "Solution Category"),
+    ("category-enterprise", "Enterprise & GCC", None, "Solution Category"),
     ("one-person-office", "One-Person Office", "/managed-office/one-person-office/", "Solution"),
     # The 2026 rollout's other 13 dedicated solution-type pages (Private
     # Office, Small/Large Team Office, Full Floor Office, Day Office,
@@ -23,6 +31,10 @@ CATALOGUE = [
     # also blocks the admin's "Push Live" flow from creating a *new*
     # CMS-authored page at that same URL (see dynamic_pages.safe_dynamic_slug).
     ("we-1001-jayanagar", "WE 1001 — Jayanagar", "/workspaces/", "Property"),
+    ("property-jp-nagar", "JP Nagar", "/properties/jp-nagar/", "Property"),
+    ("property-bannerghatta-road", "Bannerghatta Road", "/properties/bannerghatta-road/", "Property"),
+    ("property-arekere", "Arekere", "/properties/arekere/", "Property"),
+    ("property-birmingham", "Birmingham", "/properties/birmingham/", "Property"),
     ("legal-privacy-policy", "Privacy Policy", "/legal/privacy-policy/", "Legal"),
     ("legal-terms-of-use", "Terms of Use", "/legal/terms-of-use/", "Legal"),
     ("legal-payment-policy", "Payment & Refund Policy", "/legal/payment-policy/", "Legal"),

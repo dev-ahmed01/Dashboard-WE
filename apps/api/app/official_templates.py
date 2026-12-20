@@ -34,6 +34,14 @@ OFFICIAL_PAGES = (
                  '/managed-office/one-person-office/', 'One Person Office', 'one-person-office-base'),
     OfficialPage('property', 'WE 1001 Jayanagar — Approved 2026', 'Property',
                  '/workspaces/', 'WE 1001 — Jayanagar', 'we-1001-jayanagar-reference'),
+    OfficialPage('property-jp-nagar', 'JP Nagar — Approved 2026', 'Property',
+                 '/properties/jp-nagar/', 'JP Nagar', 'jp-nagar-property-base'),
+    OfficialPage('property-bannerghatta-road', 'Bannerghatta Road — Approved 2026', 'Property',
+                 '/properties/bannerghatta-road/', 'Bannerghatta Road', 'bannerghatta-road-property-base'),
+    OfficialPage('property-arekere', 'Arekere — Approved 2026', 'Property',
+                 '/properties/arekere/', 'Arekere', 'arekere-property-base'),
+    OfficialPage('property-birmingham', 'Birmingham — Approved 2026', 'Property',
+                 '/properties/birmingham/', 'Birmingham', 'birmingham-property-base'),
     # Dedicated solution landing pages (2026 rollout). Each reuses the same
     # lightweight, already-approved sections (property-detail hero, quadrant
     # highlights, enquiry value cards, the real location directory and the
@@ -158,6 +166,7 @@ def embedded_styles(item: OfficialPage, html: str) -> str:
         'managed':'category.css',
         'one-person':'one-person.css',
         'property':'property.css',
+        **{code:'property.css' for code in ('property-jp-nagar','property-bannerghatta-road','property-arekere','property-birmingham')},
         'legal':'legal.css',
         **{code:'solution.css' for code in SOLUTION_PAGE_CODES},
         **{code:'legal.css' for code in LEGAL_PAGE_CODES},
@@ -250,6 +259,10 @@ def fetch_official(item: OfficialPage) -> str:
         'managed': 'managed.html',
         'one-person': 'one-person.html',
         'property': 'property.html',
+        'property-jp-nagar':'property-jp-nagar.html',
+        'property-bannerghatta-road':'property-bannerghatta-road.html',
+        'property-arekere':'property-arekere.html',
+        'property-birmingham':'property-birmingham.html',
         'legal': 'legal.html',
         **{code: code + '.html' for code in SOLUTION_PAGE_CODES},
         **{code: code + '.html' for code in LEGAL_PAGE_CODES},
@@ -709,7 +722,7 @@ def hydrate_property(html: str) -> str:
 
 def make_template(item: OfficialPage, html: str):
     """Return sanitized HTML, named sections and automatically editable fields."""
-    if item.category == 'Property':
+    if item.category == 'Property' and item.code == 'property':
         html = hydrate_property(html)
     source, sections, fields = extract(embedded_styles(item,html))
     sections = _rename_sections(item.category, sections, source)
