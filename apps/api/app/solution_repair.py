@@ -9,6 +9,7 @@ from sqlalchemy import select
 
 from .models import AuditLog, Page, Redirect, Publication, Template, utcnow
 from .official_templates import OFFICIAL_PAGES, SOLUTION_PAGE_CODES, PUBLIC_SITE
+from .live_publication import TARGETS
 
 GROUPS = {
     "private-office": "managed-office",
@@ -106,6 +107,14 @@ def repair_legacy_solutions(db, actor):
     skipped=[]
     for item in OFFICIAL_PAGES:
         if item.code not in SOLUTION_PAGE_CODES:
+            continue
+        # A fixed WE page now exists at this exact canonical destination.
+        # Its existing approved CMS template must remain route-bound; never
+        # convert it into a dynamic One-Person page that would be shadowed by
+        # nginx's static file and become impossible to publish correctly.
+        static=TARGETS.get(item.code)
+        if static and static.get("enabled") and static.get("path")==item.path:
+            skipped.append(item.code+": retained matching static template")
             continue
         group=GROUPS[item.code]
         path=item.path.strip("/")

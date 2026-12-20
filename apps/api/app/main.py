@@ -1236,8 +1236,16 @@ def publication_status(page_id:int,db:Session=Depends(get_db),_:User=Depends(cur
 def shared_usage(db:Session=Depends(get_db),_:User=Depends(current_user)):
     usage={}
     for p in db.scalars(select(Page).where(Page.archived==False)).all():
-        used={f.get('global_key') for f in (p.template_snapshot or {}).get('fields',[])
-              if f.get('mode')=='global' and f.get('global_key')}
+        # A historic draft may have an incomplete template snapshot. Shared
+        # Components must stay readable even when one legacy page's mapping
+        # is malformed; this is usage metadata, not publishing validation.
+        snapshot=p.template_snapshot if isinstance(p.template_snapshot,dict) else {}
+        fields=snapshot.get('fields') or []
+        if not isinstance(fields,list):
+            fields=[]
+        used={f.get('global_key') for f in fields
+              if isinstance(f,dict) and f.get('mode')=='global'
+              and isinstance(f.get('global_key'),str) and f.get('global_key')}
         for key in used:
             entry=usage.setdefault(key,{'key':key,'pages':0,'published_pages':0})
             entry['pages']+=1

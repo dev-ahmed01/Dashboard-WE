@@ -21,15 +21,23 @@ CATALOGUE = [
     ("category-on-demand", "On Demand", None, "Solution Category"),
     ("category-enterprise", "Enterprise & GCC", None, "Solution Category"),
     ("one-person-office", "One-Person Office", "/managed-office/one-person-office/", "Solution"),
-    # The 2026 rollout's other 13 dedicated solution-type pages (Private
-    # Office, Small/Large Team Office, Full Floor Office, Day Office,
-    # Enterprise & GCC, Dedicated Desk, Coworking Access Plans, Day Pass,
-    # Meeting Rooms, Training Rooms, Event Space, Virtual Office) were
-    # retired from the public site, keeping only One-Person Office live.
-    # Their entries are removed here too: pushing a content patch at an
-    # unlisted path would target a route that now 404s, and a listed path
-    # also blocks the admin's "Push Live" flow from creating a *new*
-    # CMS-authored page at that same URL (see dynamic_pages.safe_dynamic_slug).
+    # All thirteen reviewed solution landing routes exist as compiled WE
+    # website pages. Each official CMS source maps to exactly ONE destination;
+    # the fixed targets intentionally reserve these slugs from conflicting
+    # user-created dynamic routes.
+    ("private-office", "Private Offices", "/managed-office/private-office/", "Solution"),
+    ("small-team-office", "Small Team Office", "/managed-office/small-team-office/", "Solution"),
+    ("large-team-office", "Large Team Office", "/managed-office/large-team-office/", "Solution"),
+    ("full-floor-office", "Full Floor Office", "/managed-office/full-floor-office/", "Solution"),
+    ("day-office", "Day Office", "/managed-office/day-office/", "Solution"),
+    ("enterprise-gcc", "Enterprise & GCC", "/managed-office/enterprise-gcc/", "Solution"),
+    ("dedicated-desk", "Dedicated Desk", "/coworking/dedicated-desk/", "Solution"),
+    ("coworking-access-plans", "Coworking Access Plans", "/coworking/access-plans/", "Solution"),
+    ("day-pass", "Day Pass", "/coworking/day-pass/", "Solution"),
+    ("meeting-rooms", "Meeting Rooms", "/meeting-rooms/", "Solution"),
+    ("training-rooms", "Training Rooms", "/meeting-rooms/training-rooms/", "Solution"),
+    ("event-space", "Event Space", "/meeting-rooms/event-space/", "Solution"),
+    ("virtual-office", "Virtual Office", "/virtual-office/", "Solution"),
     ("we-1001-jayanagar", "WE 1001 — Jayanagar", "/workspaces/", "Property"),
     ("property-jp-nagar", "JP Nagar", "/properties/jp-nagar/", "Property"),
     ("property-bannerghatta-road", "Bannerghatta Road", "/properties/bannerghatta-road/", "Property"),

@@ -12,7 +12,7 @@ def seed(client, auth):
     return response.json()
 
 
-def test_13_retired_solution_drafts_reuse_oneperson_master_and_push_correct_routes(client):
+def test_existing_solution_drafts_keep_their_approved_static_templates(client):
     auth=login(client)
     seed(client,auth)
     initial=client.get('/api/pages',headers=auth).json()
@@ -20,42 +20,37 @@ def test_13_retired_solution_drafts_reuse_oneperson_master_and_push_correct_rout
     assert old['source_url']=='https://workspacebyemlen.co.uk/managed-office/private-office/'
     assert old['slug'].startswith('private-office-base')
 
+    # The historical One-Person-master repair is ONLY for routes lacking a
+    # standalone static page. It must not break these restored live pages.
     response=client.post('/api/official/repair-solution-drafts',headers=auth)
     assert response.status_code==200,response.text
-    assert response.json()['repaired']==13,response.json()
-    again=client.post('/api/official/repair-solution-drafts',headers=auth)
-    assert again.status_code==200
-    assert again.json()['repaired']==0
-
+    assert response.json()['repaired']==0,response.json()
+    assert len(response.json()['skipped'])>=13
     pages=client.get('/api/pages',headers=auth).json()
     page=next(p for p in pages if p['id']==old['id'])
-    assert page['slug']=='managed-office/private-office'
-    assert page['navigation_group']=='managed-office'
-    assert page['source_url'] is None
+    assert page['slug']==old['slug']
+    assert page['source_url']==old['source_url']
+    assert page['template_id']==old['template_id']
     full=client.get(f"/api/pages/{page['id']}",headers=auth).json()
     assert full['template']['category']=='Solution'
-    assert 'One Person' in full['template']['name'] or full['template']['name']=='Solution Page'
-    assert len(full['template']['sections'])>=7
+    assert 'Private Offices' in full['template']['name']
+    assert len(full['template']['sections'])>=2
     targets=client.get('/api/live/targets',headers=auth).json()
-    own=next(t for t in targets if t['key']==f"page:{page['id']}")
-    assert own['path']=='/managed-office/private-office/'
-    assert own['category']=='Solution'
+    target=next(t for t in targets if t['key']=='private-office')
+    assert target['path']=='/managed-office/private-office/'
+    assert target['enabled'] is True
 
-    # Pushing a different solution's page cannot overwrite it.
-    different=next(p for p in pages if p['title']=='Small Team Office')
+    # A different solution's draft cannot overwrite Private Offices.
     denied=client.post(f"/api/pages/{page['id']}/push-live",headers=auth,json={
-        'target':f"page:{different['id']}",'edit_version':page['edit_version']})
+        'target':'small-team-office','edit_version':page['edit_version']})
     assert denied.status_code==409
     pushed=client.post(f"/api/pages/{page['id']}/push-live",headers=auth,json={
-        'target':f"page:{page['id']}",'edit_version':page['edit_version']})
+        'target':'private-office','edit_version':page['edit_version']})
     assert pushed.status_code==200,pushed.text
     assert pushed.json()['url']=='https://workspacebyemlen.co.uk/managed-office/private-office/'
-    public=client.get('/api/public-page/managed-office/private-office/')
-    assert public.status_code==200
-    assert 'Private Offices' in public.text
-    assert len(public.text)>10000
-    assert {'group':'managed-office','name':'Private Offices','kind':'Solution',
-            'path':'/managed-office/private-office/'} in client.get('/api/public-pages').json()
+    feed=client.get('/api/live-publication/private-office')
+    assert feed.status_code==200
+    assert feed.json()['route']=='/managed-office/private-office/'
 
 
 def test_real_locations_have_their_own_approved_source_and_push_target(client):

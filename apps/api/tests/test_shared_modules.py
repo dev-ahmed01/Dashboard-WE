@@ -76,3 +76,20 @@ def test_internal_publication_registries_are_never_exposed_as_editable_shared_fi
         'items':{'cms_site_dynamic_routes':'{"protected":false}'}})
     assert rejected.status_code==422
     assert 'cms_site_dynamic_routes' not in client.get('/api/live-shared-modules').json()
+
+
+def test_shared_usage_survives_incomplete_historical_page_mappings(client):
+    auth=login(client)
+    client.post('/api/official/bootstrap',headers=auth)
+    from app.db import SessionLocal
+    from app.models import Page
+    with SessionLocal() as db:
+        p=db.query(Page).first()
+        assert p
+        p.template_snapshot={'fields':[None,{},{
+          'key':'old_shared_text','mode':'global','global_key':'module_form_cta'
+        }]}
+        db.commit()
+    result=client.get('/api/shared/usage',headers=auth)
+    assert result.status_code==200,result.text
+    assert any(x['key']=='module_form_cta' for x in result.json())
