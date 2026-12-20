@@ -1247,7 +1247,10 @@ def shared_usage(db:Session=Depends(get_db),_:User=Depends(current_user)):
 
 @app.get('/api/shared')
 def get_shared(db:Session=Depends(get_db),_:User=Depends(current_user)):
-    return globals_dict(db)
+    # Never show internal CMS publication registries, version stamps or
+    # administrative backup records in the site-wide editorial fields UI.
+    return {key:value for key,value in globals_dict(db).items()
+            if not key.startswith(('cms_',))}
 
 
 class SharedUpdate(BaseModel):
@@ -1257,13 +1260,16 @@ class SharedUpdate(BaseModel):
 @app.put('/api/shared')
 def update_shared(payload:SharedUpdate,db:Session=Depends(get_db),user:User=Depends(admin)):
     for key,value in payload.items.items():
-        if not re.fullmatch(r'[a-z][a-z0-9_]{1,100}',key) or len(value)>3000:fail(422,'Invalid shared field')
+        if (not re.fullmatch(r'[a-z][a-z0-9_]{1,100}',key)
+                or key.startswith('cms_') or len(value)>3000):
+            fail(422,'Invalid or reserved shared field')
         obj=db.get(SharedContent,key)
         if obj:obj.value=value;obj.updated_at=utcnow()
         else:db.add(SharedContent(key=key,value=value))
     audit(db,user,'shared_update','globals',{'keys':list(payload.items)})
     db.commit()
-    return globals_dict(db)
+    return {key:value for key,value in globals_dict(db).items()
+            if not key.startswith(('cms_',))}
 
 
 @app.post('/api/media',status_code=201)
