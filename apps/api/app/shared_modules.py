@@ -16,17 +16,22 @@ already used for the mega-menu feed and the per-page content patches.
 
 MODULE_PREFIX = 'module_'
 
-# (key, default value) -- defaults are the real copy already live on the site.
+# (key, default value) -- defaults are the real copy already live on the
+# dedicated enquiry form (source/components/forms/enquiry.html in the WE
+# site repo), which is reused, unchanged, on both /enquiry/ and the
+# brochure-download flow.
 FORM_DEFAULTS: tuple[tuple[str, str], ...] = (
-    ('module_form_heading', 'A workspace partner for your business growth.'),
-    ('module_form_intro', 'Move in to a fully managed office, scale at your pace and stay focused on your business.'),
+    ('module_form_kicker', "Let's talk"),
+    ('module_form_heading', 'Enquire about an office'),
+    ('module_form_intro', 'Tell us what you need and our team will get in touch shortly.'),
     ('module_form_label_first_name', 'First name'),
-    ('module_form_label_last_name', 'Last name'),
+    ('module_form_label_last_name', 'Last name (optional)'),
     ('module_form_label_whatsapp', 'WhatsApp number'),
     ('module_form_label_email', 'Email'),
     ('module_form_label_team_size', 'Team size'),
-    ('module_form_label_workspace_type', 'Workspace type'),
-    ('module_form_label_message', 'Anything else?'),
+    ('module_form_label_city', 'Preferred city'),
+    ('module_form_label_workspace_type', 'Office preference'),
+    ('module_form_label_message', 'Requirements (optional)'),
     ('module_form_cta', 'Request a callback'),
 )
 
@@ -47,14 +52,38 @@ EXPERIENCE_DEFAULTS: tuple[tuple[str, str], ...] = (
     ('module_experience_stat_companies_label', 'Companies Assisted'),
 )
 
+# The "Stories that make work feel better" carousel (homepage and, reused
+# unchanged, every city/location landing page). The heading itself isn't
+# live-patched (its emphasis markup means it isn't a plain-text node), but
+# each of its four real testimonials is.
 REVIEWS_DEFAULTS: tuple[tuple[str, str], ...] = (
     ('module_reviews_heading', 'Stories that make work feel better'),
-    ('module_reviews_item1_quote',
+    ('module_reviews_item1_quote', '\u201cExcellent workplace in Jayanagar 3rd block.\u201d'),
+    ('module_reviews_item1_author', 'K Anand Anand'),
+    ('module_reviews_item1_role', 'Workspace visitor'),
+    ('module_reviews_item2_quote',
+     '\u201cTheir professionalism and attention to detail make a noticeable difference in '
+     'the overall experience.\u201d'),
+    ('module_reviews_item2_author', 'Saritha Kumari'),
+    ('module_reviews_item2_role', 'Henry Harvin Education'),
+    ('module_reviews_item3_quote', '\u201cThe space is modern, clean, and well-equipped.\u201d'),
+    ('module_reviews_item3_author', 'Jnanesh K'),
+    ('module_reviews_item3_role', 'Workspace visitor'),
+    ('module_reviews_item4_quote',
+     '\u201cThe best you can ask for in the heart of Jayanagar, near main road, yet very '
+     'quiet.\u201d'),
+    ('module_reviews_item4_author', 'Saandeep K Das'),
+    ('module_reviews_item4_role', 'Upman Placements Pvt Ltd'),
+    # The one-person-office page shows this same review as a single
+    # spotlight testimonial, in its own longer phrasing - a distinct
+    # on-page widget, so it is its own editable entry rather than reusing
+    # item4 above verbatim.
+    ('module_reviews_spotlight_quote',
      'The best you can ask for in the heart of Jayanagar, near main road, yet very quiet. '
      'I thoroughly enjoy coming to office and look forward to meet amazing people especially '
      'the staff at Emlen.'),
-    ('module_reviews_item1_author', 'Saandeep K Das'),
-    ('module_reviews_item1_company', 'Upman Placements Pvt Ltd'),
+    ('module_reviews_spotlight_author', 'Saandeep K Das'),
+    ('module_reviews_spotlight_role', 'Upman Placements Pvt Ltd'),
 )
 
 ALL_MODULE_DEFAULTS: tuple[tuple[str, str], ...] = FORM_DEFAULTS + EXPERIENCE_DEFAULTS + REVIEWS_DEFAULTS
