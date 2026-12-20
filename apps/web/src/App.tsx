@@ -520,7 +520,7 @@ export default function App(){
   async function publishPage(){if(!editor)return;
     const p=editor.page
     if(!p.seo.seo_title?.trim()||!p.seo.description?.trim()){document.getElementById('seo-settings')?.scrollIntoView({behavior:'smooth',block:'start'});showError('Before publishing, add a page SEO title and meta description.');return}
-    if(!window.confirm('Publish this version to the LOCAL CMS preview only? The WordPress website will NOT be updated.'))return
+    if(!window.confirm('Publish this version to the CMS preview only? The public website will not change until you use Push live.'))return
     await action(async()=>{
       if(dirty){const saved=await api<Page>(`/api/pages/${p.id}`,{method:'PUT',body:json({title:p.title,slug:p.slug,values:p.values,seo:p.seo,edit_version:p.edit_version})});setEditor(prev=>prev?{...prev,page:saved}:prev);setSavedPage(structuredClone(saved))}
       await api(`/api/pages/${p.id}/publish`,{method:'POST'})
@@ -1868,7 +1868,7 @@ export default function App(){
   {preview!==null&&<div className={'preview-modal '+(canvasMode?'canvas-active':'')}>
     {!!linkFeedback&&<div className="preview-link-feedback" role="status">{linkFeedback}<button type="button" aria-label="Dismiss link message" onClick={()=>setLinkFeedback('')}><X size={14}/></button></div>}
     <div className="preview-head">
-      <div><strong>{canvasMode?'Visual Page Editor':'Full-page preview'}</strong><span>Draft only · Changes require Save draft · Live WordPress unaffected</span></div>
+      <div><strong>{canvasMode?'Visual Page Editor':'Full-page preview'}</strong><span>Draft preview only · Save changes before using Push live</span></div>
       <div className="visual-head-actions">
         {canvasMode&&<>
           <button type="button" title="Undo (Ctrl + Z)" aria-label="Undo design change" disabled={canvasUndoRef.current.length===0}
