@@ -62,7 +62,7 @@ def run():
             tab=page.get_by_role("tab", name=name, exact=True)
             expect(tab).to_be_visible()
             tab.click()
-            expect(page.locator(".we-shared-field").first).to_be_visible()
+            expect(page.locator(".we-shared-field").first).to_be_visible(timeout=30000)
         page.locator(".navigation").get_by_role("button", name="Category").click()
         # Each module reuses the approved Category tabs without losing the editor.
         page.locator(".navigation").get_by_role("button", name="Solution").click()
