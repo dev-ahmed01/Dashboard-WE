@@ -374,24 +374,22 @@ export default function App(){
     preloadOfficialTemplates()
   },[user?.role])
   async function preloadOfficialTemplates(){
-    // Explicit approved v3 release: archive obsolete drafts once, seed three
-    // current-site references, and keep all published snapshots recoverable.
+    // Routine admin navigation MUST be read-only. Previously every login
+    // invoked sync/bootstrap/repair POSTs on the production database; a
+    // failed migration left a persistent 500 banner across all modules.
+    // Seed a truly empty installation once, but never mutate existing
+    // page/template records or retry a failed repair on every sign-in.
     try {
-      const sync=await api<{already_current:boolean;drafts_created:number;drafts_archived:number}>(
-        '/api/official/sync-current',{method:'POST'})
+      const existing=await api<Template[]>('/api/templates')
+      if(existing.length>0)return
       await api('/api/official/bootstrap',{method:'POST'})
-      const repair=await api<{repaired:number;archived_duplicates:number}>(
-        '/api/official/repair-solution-drafts',{method:'POST'})
       await refresh()
       setLiveTargets(await api<LiveTarget[]>('/api/live/targets'))
-      if(repair.repaired)notify(repair.repaired+' solution drafts now use the approved One-Person Office master design.')
-      // First-time admin bootstrap creates shared module defaults; refresh the
-      // editor even if it was opened before that seed transaction completed.
       setShared(await api<Record<string,string>>('/api/shared'))
-      if(!sync.already_current){
-        notify('Approved designs installed. Existing drafts are available in Archived Drafts.')
-      }
-    }catch(err){showError(err)}
+    }catch(err){
+      showError(new Error('Initial template setup failed. Existing pages were not changed: '+
+        (err instanceof Error?err.message:String(err))))
+    }
   }
   useEffect(()=>{
     if(!user)return
@@ -563,6 +561,7 @@ export default function App(){
   }
   function navigate(name:Nav){
     if(!mayLeave())return
+    setError('');setMessage('')
     setEditor(null);setSavedPage(null);setNav(name);setSelectedTemplate(null);setSelectedPageIds([])
     setMappingId(null);setUploaded(null);setTemplateFile(null);setPageSearch('')
     if(isModuleNav(name)){setTab('All Pages');setUploadCategory(MODULE_INFO[name].category)}
