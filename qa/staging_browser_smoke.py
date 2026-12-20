@@ -64,6 +64,17 @@ def run():
             tab.click()
             expect(page.locator(".we-shared-field").first).to_be_visible(timeout=30000)
         page.locator(".navigation").get_by_role("button", name="Category").click()
+        # Subsequent admin page loads must be read-only. Earlier releases
+        # synchronised and repaired production templates on EVERY sign-in,
+        # producing an opaque 500 banner while browsing unrelated modules.
+        maintenance = []
+        page.on("request", lambda request: maintenance.append(request.url)
+                if request.method == "POST" and "/api/official/" in request.url else None)
+        page.reload(wait_until="domcontentloaded")
+        expect(page.get_by_role("heading", name="Category", exact=True)).to_be_visible(timeout=15000)
+        page.wait_for_timeout(1500)
+        assert not maintenance, f"Unexpected automatic production template mutation: {maintenance}"
+        assert page.locator(".alert.error").count()==0, "Admin should not show a startup maintenance error"
         # Each module reuses the approved Category tabs without losing the editor.
         page.locator(".navigation").get_by_role("button", name="Solution").click()
         expect(page.get_by_role("heading", name="Solution", exact=True)).to_be_visible()
