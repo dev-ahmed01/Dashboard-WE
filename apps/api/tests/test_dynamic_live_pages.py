@@ -1,0 +1,122 @@
+"""End-to-end CMS Add Page -> Push live for new routes.
+
+All data is synthetic; tests run against an isolated SQLite DB and in-memory
+object storage, never against production.
+"""
+from tests.test_persona_qa import client, login
+
+
+def master_template(client, auth, name):
+    bootstrap=client.post('/api/official/bootstrap', headers=auth)
+    assert bootstrap.status_code==200, bootstrap.text
+    matches=[t for t in client.get('/api/templates', headers=auth).json()
+             if t['name']==name and t['approved']]
+    assert len(matches)==1
+    return matches[0]
+
+
+def new_page(client, auth, template, name, slug, group):
+    result=client.post('/api/pages', headers=auth, json={
+        'name':name,'template_id':template['id'],
+        'slug':slug,'navigation_group':group,
+    })
+    assert result.status_code==201, result.text
+    return result.json()
+
+
+def activate(client, auth, page):
+    return client.post(f"/api/pages/{page['id']}/push-live", headers=auth,
+                       json={'target':f"page:{page['id']}",'edit_version':page['edit_version']})
+
+
+def test_new_solution_page_is_draft_then_live_and_republishable(client):
+    auth=login(client)
+    master=master_template(client,auth,'One Person Office — Approved 2026')
+    page=new_page(client,auth,master,'Flexible Suite',
+                  'coworking/flexible-suite-test','coworking')
+    assert page['status']=='draft'
+    assert page['navigation_group']=='coworking'
+    assert client.get('/api/public-page/coworking/flexible-suite-test/').status_code==404
+    assert all(x['path']!='/coworking/flexible-suite-test/'
+               for x in client.get('/api/public-pages').json())
+
+    destinations=client.get('/api/live/targets', headers=auth).json()
+    own=next(x for x in destinations if x['key']==f"page:{page['id']}")
+    assert own['enabled'] is True
+    assert own['path']=='/coworking/flexible-suite-test/'
+    assert own['category']=='Solution'
+    assert own['live'] is None
+
+    # The selector must never allow overwriting another newly created page.
+    bad=client.post(f"/api/pages/{page['id']}/push-live", headers=auth, json={
+        'target':'page:99999','edit_version':page['edit_version']})
+    assert bad.status_code==409
+
+    pushed=activate(client,auth,page)
+    assert pushed.status_code==200,pushed.text
+    assert pushed.json()['url']=='https://workspacebyemlen.co.uk/coworking/flexible-suite-test/'
+    html=client.get('/api/public-page/coworking/flexible-suite-test/')
+    assert html.status_code==200,html.text[:1000]
+    assert html.headers['x-robots-tag']=='noindex, nofollow'
+    assert 'One Person Office' in html.text
+    nav=client.get('/api/public-pages')
+    assert nav.status_code==200
+    assert {'group':'coworking','name':'Flexible Suite','kind':'Solution',
+            'path':'/coworking/flexible-suite-test/'} in nav.json()
+    live=next(x for x in client.get('/api/live/targets',headers=auth).json()
+              if x['key']==f"page:{page['id']}")
+    assert live['live']['page_id']==page['id']
+
+    # Saving an unpublished draft must not change the public version.
+    text_before=html.text
+    latest=client.get(f"/api/pages/{page['id']}",headers=auth).json()['page']
+    modified=client.put(f"/api/pages/{page['id']}",headers=auth,json={
+        'title':'Updated Flexible Suite','edit_version':latest['edit_version']})
+    assert modified.status_code==200,modified.text
+    assert client.get('/api/public-page/coworking/flexible-suite-test/').text==text_before
+    repushed=activate(client,auth,modified.json())
+    assert repushed.status_code==200,repushed.text
+    assert repushed.json()['version']>pushed.json()['version']
+    assert 'Updated Flexible Suite' in client.get('/api/public-page/coworking/flexible-suite-test/').text
+
+
+def test_new_category_page_uses_managed_master(client):
+    auth=login(client)
+    master=master_template(client,auth,'Managed Offices — Approved 2026')
+    page=new_page(client,auth,master,'Coworking Solutions',
+                  'coworking-solutions-test','coworking')
+    result=activate(client,auth,page)
+    assert result.status_code==200,result.text
+    html=client.get('/api/public-page/coworking-solutions-test/')
+    assert html.status_code==200
+    assert 'Managed Offices' in html.text
+    assert {'group':'coworking','name':'Coworking Solutions','kind':'Solution Category',
+            'path':'/coworking-solutions-test/'} in client.get('/api/public-pages').json()
+
+
+def test_new_routes_reject_reserved_paths_and_unapproved_templates(client):
+    auth=login(client)
+    master=master_template(client,auth,'One Person Office — Approved 2026')
+    for slug in ['api/protected','site/secret','workspaces/another',
+                 'managed-office/private-office','locations/test','legal/privacy-policy']:
+        response=client.post('/api/pages',headers=auth,json={
+            'name':'Colliding page','template_id':master['id'],
+            'slug':slug,'navigation_group':'managed-office'})
+        assert response.status_code==422,(slug,response.text)
+    invalid=client.post('/api/pages',headers=auth,json={
+        'name':'Unrecognised category','template_id':master['id'],
+        'slug':'standalone-page-example','navigation_group':'unknown-group'})
+    assert invalid.status_code==422
+    extra=new_page(client,auth,master,'Reserved example',
+                   'managed-office/reserved-example','managed-office')
+    # A valid but unpublished page must never be visible through the public route.
+    assert client.get('/api/public-page/managed-office/reserved-example/').status_code==404
+
+    # Imported templates remain editable and publishable locally, but are not
+    # implicitly approved to generate arbitrary production public URLs.
+    from tests.test_persona_qa import imported, approve
+    other=approve(client,auth,imported(client,auth))
+    copy=new_page(client,auth,other,'Different template','custom-template-page','coworking')
+    blocked=activate(client,auth,copy)
+    assert blocked.status_code==409
+    assert client.get('/api/public-page/custom-template-page/').status_code==404
