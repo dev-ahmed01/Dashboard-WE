@@ -1163,7 +1163,8 @@ def public_dynamic_page(slug:str,db:Session=Depends(get_db)):
     """Server-rendered HTML for an activated new route; drafts never appear."""
     publication=resolve_dynamic_publication(db,slug)
     if not publication:fail(404,'Live CMS page not found')
-    return HTMLResponse(public_ready_html(publication.html),headers={
+    page=db.get(Page,publication.page_id)
+    return HTMLResponse(public_ready_html(publication.html,(page.template_snapshot or {}).get('category') if page else None),headers={
         'X-Content-Type-Options':'nosniff',
         'X-Robots-Tag':'noindex, nofollow',
         'Cache-Control':'no-store',
