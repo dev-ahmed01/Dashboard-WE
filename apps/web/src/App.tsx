@@ -4,6 +4,8 @@ import SeoSettings from './SeoSettings'
 import AddPageWorkspace from './AddPageWorkspace'
 import BrandLogo from './components/BrandLogo'
 import ModuleSidebar from './components/ModuleSidebar'
+import LivePushCell from './components/LivePushCell'
+import type {LiveTarget} from './components/LivePushCell'
 import {MODULE_INFO, isModuleNav, moduleOfCategory} from './modules'
 
 type Mode='static'|'global'|'page'
@@ -281,6 +283,9 @@ export default function App(){
   const [media,setMedia]=useState<{id:number;filename:string;alt_text:string;url:string}[]>([])
   const [filter,setFilter]=useState<'All'|'Published'|'Draft'>('All')
   const [pageSearch,setPageSearch]=useState('')
+  const [liveTargets,setLiveTargets]=useState<LiveTarget[]>([])
+  const [liveSelection,setLiveSelection]=useState<Record<number,string>>({})
+  const [pushingPageId,setPushingPageId]=useState<number|null>(null)
   const [selectedPageIds,setSelectedPageIds]=useState<number[]>([])
   const [selectedTemplatePreview,setSelectedTemplatePreview]=useState('')
   const [templateDragActive,setTemplateDragActive]=useState(false)
@@ -380,6 +385,10 @@ export default function App(){
       }
     }catch(err){showError(err)}
   }
+  useEffect(()=>{
+    if(!user)return
+    api<LiveTarget[]>('/api/live/targets').then(setLiveTargets).catch(showError)
+  },[user])
   useEffect(()=>{if(!user)return;setMessage('');if(nav==='Shared Content'){api<Record<string,string>>('/api/shared').then(setShared).catch(showError);api<typeof sharedUsage>('/api/shared/usage').then(setSharedUsage).catch(showError)};if(nav==='SEO')api<typeof redirects>('/api/redirects').then(setRedirects).catch(showError);if(nav==='Team Access'&&user.role==='admin')api<typeof team>('/api/users').then(setTeam).catch(showError);if(nav==='Media Library')api<typeof media>('/api/media').then(setMedia).catch(showError);if(nav==='SEO')api<typeof seoStatus>('/api/seo/status').then(setSeoStatus).catch(showError);if(nav==='Archived')api<Page[]>('/api/pages?include_archived=true').then(ps=>setArchivedPages(ps.filter(p=>p.archived))).catch(showError)},[nav,user])
   function showError(e:unknown){setError(e instanceof Error?e.message:String(e));setMessage('')}
   async function action(fn:()=>Promise<void>){setBusy(true);setError('');setMessage('');try{await fn()}catch(e){showError(e)}finally{setBusy(false)}}
@@ -1382,6 +1391,25 @@ export default function App(){
     setTemplateFile(file);setError('')
     if(file)setUploadName(file.name.replace(/\.html$/i,''))
   }
+  async function pushRowToLive(p:Page,targetKey:string){
+    const target=liveTargets.find(item=>item.key===targetKey)
+    if(!target||!target.enabled||target.category!==(templates.find(t=>t.id===p.template_id)?.category||p.template_category)){
+      showError('This solution does not have a dedicated destination for this template.');return
+    }
+    if(!window.confirm('Push "'+p.title+'" to '+target.label+' on the public website?\\n'+
+      'Destination: https://workspacebyemlen.co.uk'+target.path+'\\nThis replaces the last published content for that destination.'))return
+    setPushingPageId(p.id)
+    await action(async()=>{
+      const result=await api<{url:string;patches:number;version:number}>(`/api/pages/${p.id}/push-live`,{
+        method:'POST',body:json({target:targetKey,edit_version:p.edit_version})
+      })
+      await refresh()
+      setLiveTargets(await api<LiveTarget[]>('/api/live/targets'))
+      notify('Live content updated: '+target.label+' ('+result.patches+' edited fields). Reload '+result.url+' to verify.')
+    })
+    setPushingPageId(null)
+  }
+
   async function archiveDraft(p:Page){
     if(p.published_version)return
     if(!window.confirm('Archive '+p.title+'? You can restore it later.'))return
@@ -1586,14 +1614,19 @@ export default function App(){
             const ids=categoryPages.map(p=>p.id)
             setSelectedPageIds(selected=>e.target.checked?[...new Set([...selected,...ids])]:selected.filter(id=>!ids.includes(id)))
           }} disabled={!categoryPages.length}/>
-          <span>Page Name</span><span>Template</span><span>Status</span><span>Updated</span><span className="category-action-title">Action</span>
+          <span>Page Name</span><span>Template</span><span>Status</span><span>Push to live</span><span className="category-action-title">Action</span>
         </div>
         {categoryPages.map(p=><div className="category-table-row" key={p.id}>
           <input type="checkbox" aria-label={'Select '+p.title} checked={selectedPageIds.includes(p.id)} onChange={e=>setSelectedPageIds(ids=>e.target.checked?[...ids,p.id]:ids.filter(id=>id!==p.id))}/>
           <div className="category-page-name"><strong>{p.title}</strong><span>{'/'+p.slug+'/'}</span></div>
           <div className="category-template-name">{templates.find(t=>t.id===p.template_id)?.name||p.template_name||'Previously removed template'}</div>
           <div><span className={'category-status '+(p.status==='published'?'category-published':'category-draft')}>{p.status==='published'?'Published':'Draft'}</span>{p.has_unpublished_changes&&<small className="category-draft-indicator">Unpublished changes</small>}</div>
-          <time dateTime={p.updated_at}>{new Date(p.updated_at).toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}</time>
+          <LivePushCell pageId={p.id} pageTitle={p.title}
+            category={templates.find(t=>t.id===p.template_id)?.category||p.template_category||''}
+            targets={liveTargets} selected={liveSelection[p.id]||''}
+            loading={busy||pushingPageId===p.id} canPush={user.role==='admin'}
+            onSelect={value=>setLiveSelection(current=>({...current,[p.id]:value}))}
+            onPush={key=>pushRowToLive(p,key)}/>
           <details className="category-actions"><summary aria-label={'Actions for '+p.title}><MoreHorizontal size={20}/></summary><div className="category-action-menu">
             <button type="button" onClick={()=>openPage(p)}>Edit page</button>
             {user.role==='admin'&&!p.published_version&&<button type="button" onClick={()=>archiveDraft(p)}>Archive draft</button>}

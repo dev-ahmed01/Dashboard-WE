@@ -1,0 +1,62 @@
+"""Route-bound live content feed regressions.
+
+The admin may promote saved approved content, never arbitrary paths or drafts.
+"""
+from app.live_publication import TARGETS, build_live_patches
+from tests.test_persona_qa import client, login
+
+
+def test_live_catalogue_has_real_routes_and_unavailable_shared_anchors():
+    assert TARGETS['managed-office']['path'] == '/managed-office/south-bangalore/'
+    assert TARGETS['one-person-office']['path'] == '/managed-office/one-person-office/'
+    assert TARGETS['private-office']['enabled'] is False
+    assert TARGETS['we-1001-jayanagar']['path'] == '/workspaces/'
+
+
+def test_live_patch_export_is_text_only_and_selector_anchored():
+    markup='''<html><body><main><section id="hero">
+      <h1 data-we-field="headline">Old heading</h1>
+      <a data-we-link-field="link" href="/old/">Enquire</a>
+      </section></main></body></html>'''
+    fields=[
+        {'key':'headline','mode':'page','kind':'text','attr':'text','marker':'data-we-field'},
+        {'key':'link','mode':'page','kind':'link','attr':'href','marker':'data-we-link-field'},
+    ]
+    patches=build_live_patches(markup,fields,{'headline':'New <script>alert(1)</script>',
+                                             'link':'/managed-office/one-person-office/'})
+    assert patches == [
+        {'selector':'#hero > h1:nth-of-type(1)','tag':'h1','mode':'text',
+         'value':'New <script>alert(1)</script>'},
+        {'selector':'#hero > a:nth-of-type(1)','tag':'a','mode':'href',
+         'value':'/managed-office/one-person-office/'}
+    ]
+
+
+def test_admin_can_push_approved_one_person_reference_and_read_public_feed(client):
+    auth=login(client)
+    seed=client.post('/api/official/bootstrap',headers=auth)
+    assert seed.status_code == 200, seed.text
+    listing=client.get('/api/pages',headers=auth).json()
+    p=next(p for p in listing if p['template_category']=='Solution')
+    first=client.get('/api/live-publication/one-person-office')
+    assert first.status_code==204
+    reject=client.post(f"/api/pages/{p['id']}/push-live",headers=auth,
+                       json={'target':'private-office','edit_version':p['edit_version']})
+    assert reject.status_code==409
+    wrong=client.post(f"/api/pages/{p['id']}/push-live",headers=auth,
+                       json={'target':'managed-office','edit_version':p['edit_version']})
+    assert wrong.status_code==409
+    pushed=client.post(f"/api/pages/{p['id']}/push-live",headers=auth,
+                       json={'target':'one-person-office','edit_version':p['edit_version']})
+    assert pushed.status_code==200,pushed.text
+    assert pushed.json()['url']=='https://workspacebyemlen.co.uk/managed-office/one-person-office/'
+    assert client.get('/api/pages',headers=auth).json()[1]['status'] in ('draft','published')
+    data=client.get('/api/live-publication/one-person-office')
+    assert data.status_code==200
+    assert data.headers['cache-control'].startswith('no-store')
+    assert data.json()['route']=='/managed-office/one-person-office/'
+    assert data.json()['page_id']==p['id']
+    stale=client.post(f"/api/pages/{p['id']}/push-live",headers=auth,
+                      json={'target':'one-person-office','edit_version':p['edit_version']-1})
+    assert stale.status_code in (409,422)
+    assert client.get('/api/live-publication/unknown-target').status_code==404

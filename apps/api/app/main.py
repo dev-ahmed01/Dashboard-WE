@@ -25,12 +25,14 @@ from .db import get_db, SessionLocal
 from .models import User, Template, Page, Publication, SharedContent, Redirect, Media, AuditLog, utcnow
 from .security import admin, current_user, issue_token, verify_password, seed_admin
 from .storage import ObjectStore
+from bs4 import BeautifulSoup
 from .template_engine import extract, render, SAFE_URL, SAFE_CLASS, is_safe_link, is_safe_icon_value, HEADINGS
 from .section_editor import edit_sections
 from .repeaters import overlay_metadata, PREFIX as REPEAT_PREFIX, VARIANT_PREFIX, MAX_ADDITIONS, VARIANTS, DESIGN_KEY, validate_design
 from .seo import metadata_html, safe_slug
 from .solution_mapping import solution_mapping, select_solution_office
 from .approved_sync import sync_current_officials
+from .live_publication import TARGETS, build_live_patches
 from .official_templates import (OFFICIAL_PAGES, official_key, legacy_official_key,
     fetch_official, make_template, refine_existing, read_only_section)
 
@@ -953,6 +955,112 @@ def publish(page_id:int,db:Session=Depends(get_db),user:User=Depends(admin)):
     audit(db,user,'publish',str(p.id),{'version':ver,'slug':p.slug})
     db.commit()
     return {'version':ver,'url':f'/site/{p.slug}/','message':'Published to local preview server only. Live website unchanged.'}
+
+
+class PushLiveRequest(BaseModel):
+    target: str = Field(min_length=3, max_length=80)
+    edit_version: int = Field(ge=1)
+
+
+@app.get('/api/live/targets')
+def live_targets(db: Session=Depends(get_db), _: User=Depends(current_user)):
+    """Allowed catalogue destinations and their currently deployed CMS revision."""
+    entries=[]
+    for info in TARGETS.values():
+        record=db.get(SharedContent, 'cms_site_live_' + info['key'])
+        live=None
+        if record:
+            try:
+                payload=json.loads(record.value)
+                live={'page_id':payload.get('page_id'), 'version':payload.get('version')}
+            except (ValueError, TypeError):
+                pass
+        entries.append({**info, 'live':live})
+    return entries
+
+
+@app.post('/api/pages/{page_id}/push-live')
+def push_page_live(page_id: int, payload: PushLiveRequest,
+                   db: Session=Depends(get_db), user: User=Depends(admin)):
+    """Explicitly activate an approved content revision on an existing WE route.
+
+    This publishes the saved CMS content only. Structural edits and unconfigured
+    destination URLs are refused, never published silently. Public site consumes
+    immutable, HTML-free JSON via its same-origin read-only reverse proxy.
+    """
+    target=TARGETS.get(payload.target)
+    if not target:fail(422,'Unknown solution destination')
+    if not target['enabled']:fail(409,'This solution needs its own public URL before it can be pushed live')
+    p=db.scalar(select(Page).where(Page.id==page_id).with_for_update())
+    if not p:fail(404,'Page not found')
+    if p.archived:fail(409,'Restore the draft before pushing live')
+    if p.edit_version != payload.edit_version:fail(409,'This page was edited since it was loaded. Refresh before pushing live.')
+    template=p.template_snapshot or template_json(get_template(db,p.template_id))
+    if not template.get('approved'):fail(409,'Template approval is required')
+    if template.get('category') != target['category']:
+        fail(409,'Selected solution does not match this page template')
+    if template.get('source_url') != 'https://workspacebyemlen.co.uk' + target['path']:
+        fail(409,'This template is not approved for that live page destination')
+
+    rendered=compiled(db,p)
+    try:
+        patches=build_live_patches(rendered,template.get('fields',[]),p.values or {})
+    except ValueError as exc:
+        fail(422,str(exc))
+    # Reuse the original public page metadata when the new reference draft
+    # does not yet have custom SEO. Noindex remains in force on the public site.
+    source=BeautifulSoup(rendered,'html.parser')
+    seo=dict(p.seo or {})
+    if not seo.get('seo_title'):
+        seo['seo_title']=((source.title.get_text(' ',strip=True) if source.title else '') or p.title)[:250]
+    if not seo.get('description'):
+        description=source.find('meta',attrs={'name':'description'})
+        seo['description']=(description.get('content','') if description else '') or 'Workspace by Emlen flexible workspace solutions.'
+    if seo!=p.seo:
+        p.seo=seo
+        p.edit_version+=1
+    db.flush()
+    # Keep existing local snapshot/version/redirect semantics exactly once.
+    published=publish(page_id, db, user)
+    current=latest_publication(db,page_id)
+    if not current:fail(500,'Publication snapshot missing')
+    data={'page_id':p.id, 'version':current.version,
+          'target':target['key'], 'route':target['path'], 'patches':patches}
+    key='cms_site_live_' + target['key']
+    record=db.get(SharedContent,key)
+    if record:
+        record.value=json.dumps(data,separators=(',',':'))
+        record.updated_at=utcnow()
+    else:
+        db.add(SharedContent(key=key,value=json.dumps(data,separators=(',',':'))))
+    audit(db,user,'push_live',str(p.id),
+          {'target':target['key'],'route':target['path'],
+           'version':current.version,'patches':len(patches)})
+    db.commit()
+    return {'ok':True,'target':target['label'],
+            'url':'https://workspacebyemlen.co.uk'+target['path'],
+            'version':current.version,'patches':len(patches),
+            'message':'Content revision activated. Reload the public page to see editable field updates.'}
+
+
+@app.get('/api/live-publication/{target}')
+def read_live_publication(target: str, db: Session=Depends(get_db)):
+    """Public read-only JSON, never draft content or an arbitrary route lookup."""
+    info=TARGETS.get(target)
+    if not info or not info['enabled']:fail(404,'Live route not found')
+    record=db.get(SharedContent,'cms_site_live_'+target)
+    if not record:
+        return Response(status_code=204,headers={'Cache-Control':'no-store'})
+    try:
+        data=json.loads(record.value)
+    except (TypeError,ValueError):
+        fail(503,'Live snapshot unavailable')
+    if data.get('route') != info['path'] or data.get('target') != target:
+        fail(503,'Live route snapshot mismatch')
+    return Response(content=json.dumps(data,separators=(',',':')),
+                    media_type='application/json',
+                    headers={'Cache-Control':'no-store, max-age=0',
+                             'X-Robots-Tag':'noindex, nofollow'})
 
 
 @app.get('/api/seo/status')
