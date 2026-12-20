@@ -4,6 +4,7 @@ import SeoSettings from './SeoSettings'
 import AddPageWorkspace from './AddPageWorkspace'
 import BrandLogo from './components/BrandLogo'
 import ModuleSidebar from './components/ModuleSidebar'
+import SharedComponentsPanel from './components/SharedComponentsPanel'
 import LivePushCell from './components/LivePushCell'
 import type {LiveTarget} from './components/LivePushCell'
 import {MODULE_INFO, isModuleNav, moduleOfCategory} from './modules'
@@ -274,7 +275,6 @@ export default function App(){
   const [shared,setShared]=useState<Record<string,string>>({})
   const [sharedUsage,setSharedUsage]=useState<{key:string;pages:number;published_pages:number}[]>([])
   const [publicationInfo,setPublicationInfo]=useState<{published:{slug:string;seo:SEO;version:number}|null}|null>(null)
-  const [newSharedKey,setNewSharedKey]=useState('')
   const [redirects,setRedirects]=useState<{id:number;from_path:string;to_path:string}[]>([])
   const [redirectFrom,setRedirectFrom]=useState('')
   const [redirectTo,setRedirectTo]=useState('')
@@ -1821,7 +1821,16 @@ export default function App(){
 
   {nav==='Archived'&&user.role==='admin'&&<><div className="page-top"><div><div className="small-label">PAGE LIBRARY</div><h1>Archived Drafts</h1><p>Restore an archived draft to make it editable again. Published pages must not be archived while live.</p></div></div><div className="list-table">{archivedPages.map(p=><div className="list-row" key={p.id}><span className="number">{p.id}</span><strong>{p.title}</strong><span>/{p.slug}/</span><span className="status draft">Archived</span><button className="row-action" onClick={()=>action(async()=>{await api(`/api/pages/${p.id}/restore`,{method:'POST'});setArchivedPages(ps=>ps.filter(x=>x.id!==p.id));await refresh();notify('Draft restored')})}>Restore</button></div>)}{!archivedPages.length&&<div className="empty">No archived drafts.</div>}</div></>}
 
-  {nav==='Shared Content'&&<><div className="page-top"><div><div className="small-label">SITE-WIDE CONTENT</div><h1>Shared Content</h1><p>Shared values update draft previews only. Existing published pages will keep their previous snapshots until each page is republished.</p></div></div><div className="shared-list">{Object.entries(shared).map(([key,val])=><label key={key}>{label(key)}<input value={val} disabled={user.role!=='admin'} onChange={e=>setShared(s=>({...s,[key]:e.target.value}))}/><small>{sharedUsage.find(x=>x.key===key)?.pages||0} draft pages use this field · {sharedUsage.find(x=>x.key===key)?.published_pages||0} published page(s) require republishing to reflect changes.</small></label>)}<label>New shared key<input disabled={user.role!=='admin'} value={newSharedKey} placeholder="e.g. callback_phone" onChange={e=>setNewSharedKey(e.target.value)}/></label><button className="outline" disabled={user.role!=='admin'} onClick={()=>{if(newSharedKey.trim())setShared(s=>({...s,[newSharedKey.trim()]:''}));setNewSharedKey('')}}><Plus size={16}/> Add field</button><button className="primary" disabled={busy||user.role!=='admin'} onClick={()=>action(async()=>{setShared(await api('/api/shared',{method:'PUT',body:json({items:shared})}));notify('Shared fields saved')})}>Save shared content</button></div></>}
+  {nav==='Shared Content'&&<SharedComponentsPanel values={shared} usage={sharedUsage}
+    busy={busy} isAdmin={user.role==='admin'}
+    onChange={(key,value)=>setShared(s=>({...s,[key]:value}))}
+    onAdd={key=>{if(!/^[a-z][a-z0-9_]{1,100}$/.test(key)){showError('Use a lowercase key, with letters, numbers or underscores.');return}setShared(s=>({...s,[key]:s[key]||''}))}}
+    onSave={keys=>action(async()=>{
+      const items=Object.fromEntries(keys.map(key=>[key,shared[key]]))
+      await api('/api/shared',{method:'PUT',body:json({items})})
+      setShared(await api<Record<string,string>>('/api/shared'))
+      notify('Shared component saved. Public pages with this component will show the change after reload.')
+    })}/>}
 
   {nav==='SEO'&&<><div className="page-top"><div><div className="small-label">SEARCH MANAGEMENT</div><h1>SEO & Redirects</h1><p>Metadata and robots options are edited per page. Redirects are managed here.</p></div></div><div className="stat-grid"><div className="stat"><span>Indexable published pages</span><strong>{seoStatus?.indexable??'—'}</strong></div><div className="stat"><span>Published noindex pages</span><strong>{seoStatus?.noindex??'—'}</strong></div><div className="stat"><span>301 Redirects</span><strong>{redirects.length}</strong></div></div><div className="link-row"><a href="/sitemap.xml" target="_blank" rel="noreferrer">View XML sitemap <ArrowUpRight size={16}/></a><a href="/robots.txt" target="_blank" rel="noreferrer">View robots.txt <ArrowUpRight size={16}/></a></div><div className="redirect-panel"><h2>301 Redirects</h2>{redirects.map(r=><div className="redirect-item" key={r.id}><code>/{r.from_path}/</code><ChevronRight size={16}/><code>/{r.to_path}/</code></div>)}<div className="redirect-form"><input placeholder="Old path (without /)" value={redirectFrom} onChange={e=>setRedirectFrom(e.target.value)}/><input placeholder="New path (without /)" value={redirectTo} onChange={e=>setRedirectTo(e.target.value)}/><button className="primary" disabled={busy||user.role!=='admin'} onClick={()=>action(async()=>{await api('/api/redirects',{method:'POST',body:json({from_path:redirectFrom,to_path:redirectTo})});setRedirects(await api('/api/redirects'));setRedirectFrom('');setRedirectTo('');notify('301 redirect saved')})}>Add redirect</button></div></div></>}
 
