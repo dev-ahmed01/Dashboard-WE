@@ -59,6 +59,8 @@ def test_new_solution_page_is_draft_then_live_and_republishable(client):
     assert html.status_code==200,html.text[:1000]
     assert html.headers['x-robots-tag']=='noindex, nofollow'
     assert 'One Person Office' in html.text
+    assert '/assets/js/current/site-navigation.js' in html.text
+    assert '/assets/js/current/one-person-1.js' in html.text
     nav=client.get('/api/public-pages')
     assert nav.status_code==200
     assert {'group':'coworking','name':'Flexible Suite','kind':'Solution',
@@ -90,6 +92,7 @@ def test_new_category_page_uses_managed_master(client):
     html=client.get('/api/public-page/coworking-solutions-test/')
     assert html.status_code==200
     assert 'Managed Offices' in html.text
+    assert '/assets/js/current/category-1.js' in html.text
     assert {'group':'coworking','name':'Coworking Solutions','kind':'Solution Category',
             'path':'/coworking-solutions-test/'} in client.get('/api/public-pages').json()
 
