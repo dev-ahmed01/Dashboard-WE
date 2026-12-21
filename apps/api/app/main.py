@@ -36,10 +36,11 @@ from .live_publication import TARGETS, build_live_patches
 from .dynamic_pages import (NAV_GROUPS, approved_master, safe_dynamic_slug,
     map_snapshot, publish_dynamic_route, resolve_dynamic_publication,
     dynamic_navigation, public_ready_html)
-from .official_templates import (OFFICIAL_PAGES, official_key, legacy_official_key,
+from .official_templates import (OFFICIAL_PAGES, SOLUTION_PAGE_CODES, official_key, legacy_official_key,
     fetch_official, make_template, refine_existing, read_only_section)
 from .shared_modules import MODULE_PREFIX, bootstrap_shared_modules
-from .solution_repair import repair_legacy_solutions
+from .solution_repair import (repair_legacy_solutions, consolidate_published_solutions,
+    master_solution_template, map_values_to_master)
 
 
 @asynccontextmanager
@@ -391,6 +392,47 @@ def bootstrap_official(db:Session=Depends(get_db),user:User=Depends(admin)):
                 result['unavailable'].append(item.title)
             continue
         try:
+            if item.code in SOLUTION_PAGE_CODES:
+                # Every official solution landing page (besides One-Person
+                # Office, which defines the master) shares that single
+                # reviewed "Solution Page" template. Only the page's own
+                # content differs, so no new Template row is created here.
+                master=master_solution_template(db)
+                if not master:
+                    # One-Person Office seeds first (it precedes these codes
+                    # in OFFICIAL_PAGES); this only triggers if its own seed
+                    # failed earlier in this same run.
+                    result['unavailable'].append(item.title)
+                    continue
+                target_source_url='https://workspacebyemlen.co.uk'+item.path
+                already_seeded=any(
+                    (p.template_snapshot or {}).get('source_url')==target_source_url
+                    for p in db.scalars(select(Page).where(Page.template_id==master.id)).all())
+                if already_seeded:
+                    # No per-code template or refresh key ever exists for a
+                    # shared-template solution page, so re-run detection
+                    # looks at whether this code's page was already seeded.
+                    result['existing']+=1
+                    continue
+                _,sections,fields=make_template(item,fetch_official(item))
+                values,_=map_values_to_master(master.fields,fields,{})
+                slug=item.page_slug
+                occupied=db.scalar(select(Page.id).where(Page.slug==slug))
+                if occupied:
+                    slug=f'{slug}-{master.id}'
+                p=Page(template_id=master.id,title=item.page_title,slug=slug,values=values,
+                       template_snapshot={**template_json(master),'object_key':master.object_key,
+                                          'source_url':'https://workspacebyemlen.co.uk'+item.path,
+                                          'legacy_solution_code':item.code},
+                       seo={'seo_title':'','description':'','noindex':True,'nofollow':True,
+                            'noarchive':False,'noimageindex':False,'nosnippet':False,
+                            'canonical_override':''},status='draft')
+                db.add(p);db.flush()
+                audit(db,user,'official_solution_seed_shared_template',str(p.id),
+                      {'code':item.code,'master_template_id':master.id,'page_id':p.id})
+                db.commit()
+                result['pages_created']+=1
+                continue
             source,sections,fields=make_template(item,fetch_official(item))
             # The official source and local CSS are versioned together.
             store.put(key,source.encode('utf-8'),'text/html')
@@ -433,6 +475,37 @@ def repair_historical_solution_drafts(db:Session=Depends(get_db),user:User=Depen
     immutable backups remain available for rollback.
     """
     return repair_legacy_solutions(db,user)
+
+
+@app.post('/api/official/consolidate-solution-templates')
+def consolidate_solution_templates(apply:bool=False,db:Session=Depends(get_db),user:User=Depends(admin)):
+    """Collapse the thirteen per-page official solution templates into one.
+
+    Every official solution landing page is re-pointed onto the single
+    reviewed One-Person Office "Solution Page" master, carrying each page's
+    real current content across as its own values -- so pages keep their own
+    content while sharing one template, exactly like One-Person Office
+    already does. Slugs, titles, status and publication history are never
+    touched, so an already-published page keeps serving its existing
+    publication unchanged until it is next pushed live.
+
+    Call with no body (or ?apply=false) first to read a dry-run report of
+    what would change; nothing is saved until you call again with
+    ?apply=true. A page whose real content cannot be safely carried across
+    (an advanced layout/repeater override, or content with no matching field
+    on the shared master) is left exactly as it is and listed under
+    "skipped" for manual review -- it is never guessed at or discarded.
+    Once every page using an old per-page template has moved to the shared
+    master, that now-unused template is permanently removed, same as
+    deleting it from the template library by hand.
+    """
+    result=consolidate_published_solutions(db,user,apply=apply)
+    result['templates_removed']=0
+    if apply and result.get('now_unused_template_ids'):
+        unused=[get_template(db,tid) for tid in result['now_unused_template_ids']]
+        removal=remove_templates(db,user,unused)
+        result['templates_removed']=removal['removed']
+    return result
 
 
 @app.post('/api/templates/import',status_code=201)

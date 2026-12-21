@@ -45,6 +45,176 @@ def _master_template(db):
     return max(eligible, key=lambda t:(int("-refresh-" in t.object_key),t.id))
 
 
+# Public alias: the single "Solution Page" master template that every
+# solution-type page (One-Person Office and the thirteen other official
+# solution landing pages) shares, so no page ever needs its own dedicated
+# Template row -- only its own page-level content (``values``) differs.
+master_solution_template = _master_template
+
+
+ADVANCED_VALUE_PREFIXES = ("__repeat__", "__variant__", "__design__", "__we_design")
+
+
+def _has_advanced_values(values):
+    return any(str(k).startswith(ADVANCED_VALUE_PREFIXES) for k in (values or {}))
+
+
+def _legacy_solution_code(template):
+    """Recover which official solution page a bootstrap-seeded template is for.
+
+    Only recognises the official bootstrap naming convention
+    (``templates/official-workspace-<code>-...``); a template an editor
+    imported or built by hand is left alone by the automatic consolidation.
+    """
+    key=str(template.object_key or "")
+    prefix="templates/official-workspace-"
+    if not key.startswith(prefix):
+        return None
+    rest=key[len(prefix):]
+    for code in SOLUTION_PAGE_CODES:
+        if rest==code or rest.startswith(code+"-"):
+            return code
+    return None
+
+
+def map_values_to_master(master_fields, legacy_fields, legacy_values):
+    """Carry a page's real, currently rendered content onto the shared master.
+
+    Matches fields by key: the thirteen official solution sources share the
+    exact same approved section/field structure as the One-Person Office
+    master (same site_builder composer), so a field's key -- generated
+    purely from its position in that shared structure -- lines up 1:1
+    between any two of these sources in the common case. A key match is
+    only trusted when the field is the same kind of content in both places
+    (same ``kind``/``attr``, e.g. both a link's ``href`` or both plain
+    text) -- never otherwise, since a real page could legitimately have one
+    extra element shifting every later field's generated key, and
+    transplanting e.g. a link's URL onto a master text field (or vice
+    versa) would corrupt that field. Returns the page-level values to store
+    against the master template, plus any legacy content that has no
+    trustworthy matching field on the master (so it is never silently
+    discarded).
+    """
+    legacy_by_key={f["key"]:f for f in (legacy_fields or [])}
+    master_keys={f["key"] for f in (master_fields or [])}
+    values={}
+    mismatched_keys=set()
+    for field in master_fields or []:
+        if field.get("mode")!="page":
+            continue
+        key=field["key"]
+        old=legacy_by_key.get(key)
+        if old is None:
+            continue
+        if old.get("kind")!=field.get("kind") or old.get("attr")!=field.get("attr"):
+            mismatched_keys.add(key)
+            continue
+        old_value=(legacy_values or {}).get(key,old.get("default"))
+        if old_value is not None and str(old_value)!=str(field.get("default")):
+            values[key]=old_value
+    dropped=[]
+    for key,old in legacy_by_key.items():
+        if old.get("mode")!="page" or (key in master_keys and key not in mismatched_keys):
+            continue
+        current=(legacy_values or {}).get(key,old.get("default"))
+        if str(current)!=str(old.get("default")):
+            dropped.append({"key":key,"label":old.get("label"),"value":current})
+    return values,dropped
+
+
+def consolidate_published_solutions(db,actor,apply=False):
+    """Re-point every official solution page onto the single shared master.
+
+    Collapses the thirteen per-page "approved" templates the official
+    bootstrap historically created (one per solution code) into the single
+    reviewed One-Person Office "Solution Page" master, carrying each page's
+    real current content across as its own ``values`` -- exactly as a draft
+    page already works. Never touches a page's slug, title, status or
+    publication history, so an already-published static route keeps serving
+    its existing, unchanged publication until it is next pushed live.
+
+    Conservative by construction: a page is only migrated when every one of
+    its real, currently-saved content values has a matching field on the
+    master; anything else -- an advanced repeater/variant/design override,
+    or content with no matching master field -- is left exactly as it is
+    and reported for manual review. Always run once with ``apply=False``
+    first and read the report before re-running with ``apply=True``.
+    """
+    master=_master_template(db)
+    if not master:
+        return {"mode":"apply" if apply else "dry-run","master_found":False,
+                "consolidated":[],"skipped":[],"now_unused_template_ids":[]}
+    items_by_code={item.code:item for item in OFFICIAL_PAGES}
+    legacy_templates=db.scalars(select(Template).where(
+        Template.category=="Solution",
+        Template.is_deleted.is_(False),
+        Template.id!=master.id,
+    ).with_for_update()).all()
+    consolidated=[]
+    skipped=[]
+    now_unused_template_ids=[]
+    for template in legacy_templates:
+        code=_legacy_solution_code(template)
+        if code is None or code not in items_by_code:
+            skipped.append({"template_id":template.id,"template_name":template.name,
+                            "reason":"Not an official solution template; left untouched."})
+            continue
+        item=items_by_code[code]
+        pages=db.scalars(select(Page).where(
+            Page.template_id==template.id, Page.archived.is_(False)
+        ).with_for_update()).all()
+        all_migrated=True
+        for page in pages:
+            values=page.values or {}
+            if _has_advanced_values(values):
+                skipped.append({"page_id":page.id,"title":page.title,"code":code,
+                    "reason":"Uses advanced layout/repeater overrides; consolidate manually."})
+                all_migrated=False
+                continue
+            new_values,dropped=map_values_to_master(master.fields,template.fields,values)
+            if dropped:
+                skipped.append({"page_id":page.id,"title":page.title,"code":code,
+                    "reason":"Real content has no matching field on the shared template.",
+                    "dropped_fields":[d["label"] for d in dropped]})
+                all_migrated=False
+                continue
+            consolidated.append({"page_id":page.id,"title":page.title,
+                                 "slug":page.slug,"code":code})
+            if apply:
+                old_snapshot=page.template_snapshot or {}
+                db.add(AuditLog(actor_id=actor.id,action="solution_template_consolidate",
+                    subject=str(page.id),details={
+                        "code":code,"previous_template_id":page.template_id,
+                        "previous_template_snapshot":old_snapshot,
+                        "previous_values":values,"new_template_id":master.id}))
+                page.template_id=master.id
+                page.template_snapshot={
+                    "id":master.id,"name":master.name,"category":master.category,
+                    "approved":master.approved,"version":master.version,
+                    "sections":master.sections,"fields":master.fields,
+                    "object_key":master.object_key,
+                    "created_at":master.created_at.isoformat(),
+                    "navigation_group":old_snapshot.get("navigation_group") or GROUPS.get(code),
+                    # Each page keeps ITS OWN real public URL here, even though
+                    # several pages now share one Template row: publishing
+                    # destination is authorised from the page's own snapshot,
+                    # never from the shared Template object alone.
+                    "source_url":old_snapshot.get("source_url") or (PUBLIC_SITE+item.path),
+                    "legacy_solution_code":code,
+                }
+                page.values=new_values
+                page.edit_version+=1
+                page.updated_at=utcnow()
+        if all_migrated:
+            now_unused_template_ids.append(template.id)
+    if apply:
+        db.commit()
+    return {"mode":"apply" if apply else "dry-run","master_found":True,
+            "master_template_id":master.id,
+            "consolidated":consolidated,"skipped":skipped,
+            "now_unused_template_ids":now_unused_template_ids}
+
+
 def _is_pristine_legacy(page, item):
     snapshot=page.template_snapshot or {}
     url=snapshot.get("source_url")

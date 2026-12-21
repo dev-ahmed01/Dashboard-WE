@@ -2,7 +2,7 @@
 from bs4 import BeautifulSoup
 from sqlalchemy import select
 from app.official_templates import (
-    OFFICIAL_PAGES, fetch_official, make_template, refine_existing,
+    OFFICIAL_PAGES, SOLUTION_PAGE_CODES, fetch_official, make_template, refine_existing,
     legacy_official_key, official_key,
 )
 from app.template_engine import extract, render
@@ -124,7 +124,9 @@ def test_legacy_page_upgrade_preserves_user_edits_and_is_idempotent(client):
     auth=login(client)
     first=client.post('/api/official/bootstrap',headers=auth)
     assert first.status_code==200,first.text
-    assert first.json()['templates_created']==len(OFFICIAL_PAGES)
+    # Every official solution code besides One-Person Office (the master)
+    # now shares that single template instead of creating its own.
+    assert first.json()['templates_created']==len(OFFICIAL_PAGES)-len(SOLUTION_PAGE_CODES)
     with SessionLocal() as db:
         template=db.scalar(select(Template).where(Template.object_key==official_key('one-person')))
         assert template
@@ -163,4 +165,4 @@ def test_legacy_page_upgrade_preserves_user_edits_and_is_idempotent(client):
     assert rejected.status_code==422
     result=client.post('/api/official/bootstrap',headers=auth)
     assert result.json()['existing']==len(OFFICIAL_PAGES) and result.json()['repaired']==0
-    assert len(client.get('/api/templates',headers=auth).json())==len(OFFICIAL_PAGES)
+    assert len(client.get('/api/templates',headers=auth).json())==len(OFFICIAL_PAGES)-len(SOLUTION_PAGE_CODES)

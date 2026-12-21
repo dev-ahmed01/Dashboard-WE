@@ -1,7 +1,8 @@
 """Three native CMS modules and their idempotent official template bootstrap."""
 from app import main
 from app.official_templates import (
-    OFFICIAL_PAGES, make_template, prepare_html, official_key, read_only_section, fetch_official,
+    OFFICIAL_PAGES, SOLUTION_PAGE_CODES, make_template, prepare_html, official_key,
+    read_only_section, fetch_official,
 )
 from tests.test_persona_qa import client, login, FakeStore
 from app.db import SessionLocal
@@ -178,7 +179,10 @@ def test_idempotent_bootstrap_preserves_other_templates(client,monkeypatch):
     assert original.status_code==201
     first=client.post('/api/official/bootstrap',headers=auth)
     assert first.status_code==200,first.text
-    assert first.json()['templates_created']==len(OFFICIAL_PAGES)
+    # Every official solution code besides One-Person Office (the master)
+    # shares that single template instead of creating its own; each code
+    # still gets its own Page with its own content.
+    assert first.json()['templates_created']==len(OFFICIAL_PAGES)-len(SOLUTION_PAGE_CODES)
     assert first.json()['pages_created']==len(OFFICIAL_PAGES)
     assert first.json()['unavailable']==[]
     second=client.post('/api/official/bootstrap',headers=auth)
@@ -186,7 +190,7 @@ def test_idempotent_bootstrap_preserves_other_templates(client,monkeypatch):
     assert second.json()['existing']==len(OFFICIAL_PAGES)
     assert second.json()['pages_created']==0
     listed=client.get('/api/templates',headers=auth).json()
-    assert len(listed)==len(OFFICIAL_PAGES)+1
+    assert len(listed)==len(OFFICIAL_PAGES)-len(SOLUTION_PAGE_CODES)+1
     assert any(x['name']=='Existing' for x in listed)
     assert {x['category'] for x in listed}=={'Solution Category','Solution','Property','Legal'}
     pages=client.get('/api/pages',headers=auth).json()
