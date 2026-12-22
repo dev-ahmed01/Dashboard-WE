@@ -1461,7 +1461,12 @@ export default function App(){
       ?(groupPrefixes[newGroup]||'spaces')+'/':'')+baseSlug
   const newPageSlug=newCustomSlug||suggestedSlug
   const allVisibleSelected=categoryPages.length>0&&categoryPages.every(p=>selectedPageIds.includes(p.id))
-  const selectedHasPublished=modulePages.some(p=>selectedPageIds.includes(p.id)&&!!p.published_version)
+  // Whether each page is live on the real public website right now - not the
+  // same as p.published_version, which is also set by the local-preview-only
+  // publish flow. Archiving is only unsafe while a page is actually live.
+  const livePageIds=new Set(liveTargets.filter(t=>t.live).map(t=>t.live!.page_id))
+  const isPageLive=(p:Page)=>livePageIds.has(p.id)
+  const selectedHasPublished=modulePages.some(p=>selectedPageIds.includes(p.id)&&isPageLive(p))
   function chooseTemplateFile(file:File|null){
     if(file&&(!file.name.toLowerCase().endsWith('.html')||file.size>8*1024*1024)){
       setTemplateFile(null);showError('Choose an HTML file (.html) up to 8 MB.');return
@@ -1495,9 +1500,27 @@ export default function App(){
     })
     setPushingPageId(null)
   }
+  async function unpublishRowFromLive(p:Page,targetKey:string){
+    const target=liveTargets.find(item=>item.key===targetKey)
+    if(!target)return
+    if(!window.confirm('Unpublish "'+p.title+'" from '+target.label+'?\\n'+
+      (targetKey.startsWith('page:')
+        ?'The page at https://workspacebyemlen.co.uk'+target.path+' will stop working. Nothing is deleted - you can push it live again at any time.'
+        :'https://workspacebyemlen.co.uk'+target.path+' will revert to its original, unedited content. Nothing is deleted - you can push these edits live again at any time.')))return
+    setPushingPageId(p.id)
+    await action(async()=>{
+      const result=await api<{url:string}>(`/api/pages/${p.id}/unpublish`,{
+        method:'POST',body:json({target:targetKey})
+      })
+      await refresh()
+      setLiveTargets(await api<LiveTarget[]>('/api/live/targets'))
+      notify('Unpublished: '+result.url)
+    })
+    setPushingPageId(null)
+  }
 
   async function archiveDraft(p:Page){
-    if(p.published_version)return
+    if(isPageLive(p))return
     if(!window.confirm('Archive '+p.title+'? You can restore it later.'))return
     await action(async()=>{
       await api('/api/pages/'+p.id+'/archive',{method:'POST'})
@@ -1506,7 +1529,7 @@ export default function App(){
     })
   }
   async function archiveSelectedDrafts(){
-    const drafts=pages.filter(p=>selectedPageIds.includes(p.id)&&!p.published_version)
+    const drafts=pages.filter(p=>selectedPageIds.includes(p.id)&&!isPageLive(p))
     if(!drafts.length||selectedHasPublished)return
     if(!window.confirm('Archive '+drafts.length+' selected drafts?'))return
     await action(async()=>{
@@ -1725,10 +1748,11 @@ export default function App(){
             targets={liveTargets} selected={liveSelection[p.id]||''}
             loading={busy||pushingPageId===p.id} canPush={user.role==='admin'}
             onSelect={value=>setLiveSelection(current=>({...current,[p.id]:value}))}
-            onPush={key=>pushRowToLive(p,key)}/>
+            onPush={key=>pushRowToLive(p,key)}
+            onUnpublish={key=>unpublishRowFromLive(p,key)}/>
           <details className="category-actions"><summary aria-label={'Actions for '+p.title}><MoreHorizontal size={20}/></summary><div className="category-action-menu">
             <button type="button" onClick={()=>openPage(p)}>Edit page</button>
-            {user.role==='admin'&&!p.published_version&&<button type="button" onClick={()=>archiveDraft(p)}>Archive draft</button>}
+            {user.role==='admin'&&!isPageLive(p)&&<button type="button" onClick={()=>archiveDraft(p)}>Archive draft</button>}
           </div></details>
         </div>)}
         {!categoryPages.length&&<div className="category-empty">
@@ -1899,7 +1923,7 @@ export default function App(){
   </div>}</>}
 
 
-  {(nav==='Saved Drafts'||nav==='Published')&&<><div className="page-top"><div><div className="small-label">PAGE LIBRARY</div><h1>{nav}</h1><p>{nav==='Published'?'Published snapshots are immutable until a new version is explicitly published.':'Saved pages can be edited without affecting the published website.'}</p></div></div><div className="list-table"><div className="list-header"><span>No.</span><span>Page name</span><span>URL</span><span>Status</span><span>Action</span></div>{visiblePages.map((p,i)=><div className="list-row" key={p.id}><span className="number">{String(i+1).padStart(2,'0')}</span><strong>{p.title}</strong><span>/{p.slug}/</span><span className={`status ${p.status}`}>{p.has_unpublished_changes?'Published · Draft changes':p.status}</span><div className="row-actions"><button className="row-action" onClick={()=>openPage(p)}>Edit <ArrowUpRight size={16}/></button>{user.role==='admin'&&!p.published_version&&<button className="quiet-action" onClick={()=>action(async()=>{if(!window.confirm(`Archive ${p.title}? This hides it from the page list.`))return;await api(`/api/pages/${p.id}/archive`,{method:'POST'});await refresh();notify('Page archived')})}>Archive</button>}</div></div>)}{!visiblePages.length&&<div className="empty">No pages here yet.</div>}</div></>}
+  {(nav==='Saved Drafts'||nav==='Published')&&<><div className="page-top"><div><div className="small-label">PAGE LIBRARY</div><h1>{nav}</h1><p>{nav==='Published'?'Published snapshots are immutable until a new version is explicitly published.':'Saved pages can be edited without affecting the published website.'}</p></div></div><div className="list-table"><div className="list-header"><span>No.</span><span>Page name</span><span>URL</span><span>Status</span><span>Action</span></div>{visiblePages.map((p,i)=><div className="list-row" key={p.id}><span className="number">{String(i+1).padStart(2,'0')}</span><strong>{p.title}</strong><span>/{p.slug}/</span><span className={`status ${p.status}`}>{p.has_unpublished_changes?'Published · Draft changes':p.status}</span><div className="row-actions"><button className="row-action" onClick={()=>openPage(p)}>Edit <ArrowUpRight size={16}/></button>{user.role==='admin'&&!isPageLive(p)&&<button className="quiet-action" onClick={()=>action(async()=>{if(!window.confirm(`Archive ${p.title}? This hides it from the page list.`))return;await api(`/api/pages/${p.id}/archive`,{method:'POST'});await refresh();notify('Page archived')})}>Archive</button>}</div></div>)}{!visiblePages.length&&<div className="empty">No pages here yet.</div>}</div></>}
 
   {nav==='Archived'&&user.role==='admin'&&<><div className="page-top"><div><div className="small-label">PAGE LIBRARY</div><h1>Archived Drafts</h1><p>Restore an archived draft to make it editable again. Published pages must not be archived while live.</p></div></div><div className="list-table">{archivedPages.map(p=><div className="list-row" key={p.id}><span className="number">{p.id}</span><strong>{p.title}</strong><span>/{p.slug}/</span><span className="status draft">Archived</span><button className="row-action" onClick={()=>action(async()=>{await api(`/api/pages/${p.id}/restore`,{method:'POST'});setArchivedPages(ps=>ps.filter(x=>x.id!==p.id));await refresh();notify('Draft restored')})}>Restore</button></div>)}{!archivedPages.length&&<div className="empty">No archived drafts.</div>}</div></>}
 

@@ -134,8 +134,12 @@ def test_archive_and_restore_only_unpublished_drafts(client):
     assert put_page(client,p['id'],auth,{'title':'Should not save'}).status_code==409
     assert client.post(f'/api/pages/{p["id"]}/restore',headers=auth).status_code==200
     assert len(client.get('/api/pages',headers=auth).json())==1
+    # A local-preview-only publish (POST .../publish) never puts the page on
+    # a real public route, so it must not block archiving - only an actual
+    # live push does (see test_push_live_blocks_archive_until_unpublished in
+    # tests/test_dynamic_live_pages.py for the live/unpublish/archive cycle).
     seo(client,auth,p);publish(client,auth,p)
-    assert client.post(f'/api/pages/{p["id"]}/archive',headers=auth).status_code==409
+    assert client.post(f'/api/pages/{p["id"]}/archive',headers=auth).status_code==200
 
 
 def test_template_annotations_and_highlight_preview(client):

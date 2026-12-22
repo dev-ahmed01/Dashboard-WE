@@ -108,6 +108,59 @@ def publish_dynamic_route(db, page: Page, publication: Publication) -> None:
         db.add(SharedContent(key=DYNAMIC_ROUTES_KEY, value=encoded))
 
 
+def unpublish_dynamic_route(db, page: Page) -> str | None:
+    """Deactivate this page's public route, if any; return the slug removed.
+
+    The inverse of publish_dynamic_route: removes only the route-activation
+    entry (resolve_dynamic_publication and dynamic_navigation then stop
+    surfacing it). The page row and every immutable Publication snapshot are
+    left untouched, so the route can be pushed live again later and nothing
+    is deleted -- matching the engagement rule that publishing/unpublishing
+    must never remove production data or rollback capability.
+    """
+    record = db.scalar(
+        select(SharedContent).where(SharedContent.key == DYNAMIC_ROUTES_KEY).with_for_update()
+    )
+    routes = map_snapshot(db)
+    removed_slug = next((slug for slug, entry in routes.items()
+                         if isinstance(entry, dict) and entry.get("page_id") == page.id), None)
+    if removed_slug is None:
+        return None
+    routes = {slug: entry for slug, entry in routes.items() if slug != removed_slug}
+    if record:
+        record.value = json.dumps(routes, separators=(",", ":"))
+        record.updated_at = utcnow()
+    return removed_slug
+
+
+def page_is_live(db, page: Page) -> bool:
+    """True if this page is currently activated on any real public route.
+
+    Checks both activation mechanisms: a CMS-created page's own dynamic
+    route (cms_site_dynamic_routes), and an existing static WE page whose
+    live content-patch snapshot (cms_site_live_<target>) currently points
+    at this page. `Page.published_version`/`status` alone do not mean
+    "live" -- a page can be published to the local-preview-only snapshot
+    (POST /api/pages/{id}/publish) without ever being pushed to a real
+    public route, so callers that need to know whether archiving a page
+    would take a live page down must check this instead.
+    """
+    if any(isinstance(entry, dict) and entry.get("page_id") == page.id
+           for entry in map_snapshot(db).values()):
+        return True
+    for info in TARGETS.values():
+        record = db.get(SharedContent, "cms_site_live_" + info["key"])
+        if not record:
+            continue
+        try:
+            data = json.loads(record.value)
+        except (TypeError, ValueError):
+            continue
+        if data.get("page_id") == page.id:
+            return True
+    return False
+
+
 def resolve_dynamic_publication(db, raw_slug: str):
     """Return only an explicitly activated immutable published snapshot."""
     try:
@@ -181,6 +234,24 @@ def trusted_master_scripts(kind: str) -> tuple[tuple[str, bool], ...]:
     return tuple(scripts)
 
 
+def _stable_current_alias(path: str, kind: str) -> str | None:
+    """Map a fingerprinted WE asset path to its stable 'current' alias.
+
+    WE's build (packages/site_builder/assets.py) writes every CSS/JS asset
+    twice: once under its content-hashed name (for long-lived immutable
+    caching on WE's own, rebuilt-every-release pages) and once under a
+    stable `assets/{css,js}/current/<stem>.{css,js}` alias that keeps
+    working across future WE releases even though the hash changes. CMS
+    master snapshots bundled into Dashboard-WE are only an editorial
+    starting point (see AGENTS.md: "Treat existing Dashboard official_pages
+    snapshots as legacy compatibility data, not masters") and can carry a
+    stale hash, so published pages must always reference the stable alias
+    rather than whatever hash happened to be baked into the snapshot.
+    """
+    match = re.fullmatch(rf"/assets/{kind}/(.+)[.]([0-9a-f]{{10}})[.]{kind}", path)
+    return f"/assets/{kind}/current/{match.group(1)}.{kind}" if match else None
+
+
 def public_ready_html(html: str, kind: str | None = None) -> str:
     """Render safe public HTML with only reviewed master JS and public media.
 
@@ -193,6 +264,16 @@ def public_ready_html(html: str, kind: str | None = None) -> str:
         match = re.fullmatch(r"/api/media/([1-9][0-9]*)/content", src)
         if match:
             img["src"] = "/_we_media/" + match.group(1) + "/content"
+    for link in soup.find_all("link", rel="stylesheet", href=True):
+        href = str(link.get("href") or "")
+        parsed = urlsplit(href)
+        if parsed.scheme or parsed.netloc or parsed.query or parsed.fragment:
+            continue
+        if ".." in parsed.path.split("/"):
+            continue
+        alias = _stable_current_alias(parsed.path, "css")
+        if alias:
+            link["href"] = alias
     for src, deferred in trusted_master_scripts(kind or ""):
         script = soup.new_tag("script", src=src)
         if deferred:

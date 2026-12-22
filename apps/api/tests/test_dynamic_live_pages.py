@@ -82,6 +82,78 @@ def test_new_solution_page_is_draft_then_live_and_republishable(client):
     assert 'Updated Flexible Suite' in client.get('/api/public-page/coworking/flexible-suite-test/').text
 
 
+def test_push_live_blocks_archive_until_unpublished(client):
+    """Unpublish is the inverse of push-live: route goes away, nothing is
+    deleted, and the page becomes archivable again afterwards."""
+    auth=login(client)
+    master=master_template(client,auth,'One Person Office — Approved 2026')
+    page=new_page(client,auth,master,'Temp Live Page',
+                  'coworking/temp-live-page-test','coworking')
+    pushed=activate(client,auth,page)
+    assert pushed.status_code==200,pushed.text
+    assert client.get('/api/public-page/coworking/temp-live-page-test/').status_code==200
+
+    # A live page cannot be archived directly.
+    blocked=client.post(f"/api/pages/{page['id']}/archive",headers=auth)
+    assert blocked.status_code==409,blocked.text
+
+    # Unpublishing a different page's target is rejected.
+    wrong=client.post(f"/api/pages/{page['id']}/unpublish",headers=auth,
+                      json={'target':'page:99999'})
+    assert wrong.status_code==409
+
+    result=client.post(f"/api/pages/{page['id']}/unpublish",headers=auth,
+                       json={'target':f"page:{page['id']}"})
+    assert result.status_code==200,result.text
+    assert result.json()['url']=='https://workspacebyemlen.co.uk/coworking/temp-live-page-test/'
+
+    # Route is gone, nav entry is gone, but the page/publication rows remain.
+    assert client.get('/api/public-page/coworking/temp-live-page-test/').status_code==404
+    assert all(x['path']!='/coworking/temp-live-page-test/'
+               for x in client.get('/api/public-pages').json())
+    live=next(x for x in client.get('/api/live/targets',headers=auth).json()
+              if x['key']==f"page:{page['id']}")
+    assert live['live'] is None
+    still_there=client.get(f"/api/pages/{page['id']}",headers=auth)
+    assert still_there.status_code==200
+    assert still_there.json()['page']['published_version']>=1
+
+    # Unpublishing again (nothing live) is rejected, not silently accepted.
+    again=client.post(f"/api/pages/{page['id']}/unpublish",headers=auth,
+                      json={'target':f"page:{page['id']}"})
+    assert again.status_code==409
+
+    # Now that it is not live, it can be archived, and can be pushed live
+    # again later without anything having been lost.
+    archived=client.post(f"/api/pages/{page['id']}/archive",headers=auth)
+    assert archived.status_code==200,archived.text
+    client.post(f"/api/pages/{page['id']}/restore",headers=auth)
+    repushed=activate(client,auth,client.get(f"/api/pages/{page['id']}",headers=auth).json()['page'])
+    assert repushed.status_code==200,repushed.text
+    assert client.get('/api/public-page/coworking/temp-live-page-test/').status_code==200
+
+
+def test_published_page_html_has_no_unstyled_or_duplicate_nav_risk(client):
+    """Regression coverage for the reported 'unstyled / duplicate nav' bug:
+    the published document must be a full HTML document carrying the
+    design inline (not dependent on any external, possibly stale-hashed
+    stylesheet link), and must carry the original master nav markup plus
+    the hiding rule/class that the re-injected site-navigation.js script
+    needs to avoid rendering two navigation headers at once."""
+    auth=login(client)
+    master=master_template(client,auth,'One Person Office — Approved 2026')
+    page=new_page(client,auth,master,'Style Check Page',
+                  'coworking/style-check-test','coworking')
+    pushed=activate(client,auth,page)
+    assert pushed.status_code==200,pushed.text
+    html=client.get('/api/public-page/coworking/style-check-test/').text
+    assert html.strip().lower().startswith('<!doctype')
+    assert '<style' in html  # design is inline, not a fragile external link
+    assert 'class="site-nav"' in html  # the master's own baked-in header
+    assert 'em-nav-replaced' in html  # script's hide-the-original hook present
+    assert html.count('<nav') <= html.count('</nav>') + 1  # no unbalanced duplication
+
+
 def test_fixed_solution_route_cannot_be_overwritten_by_new_dynamic_page(client):
     # Every solution now has a real static WE route and a matching approved
     # template target, so a second dynamic page must not capture that slug.
