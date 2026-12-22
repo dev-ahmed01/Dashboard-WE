@@ -1,10 +1,9 @@
-import {ChevronRight, Grid3X3, Layers, LayoutTemplate, LogOut, Scale, Blocks,
-  Library, Search, Image, Users, Inbox} from 'lucide-react'
+import {ChevronRight, Layers, LayoutTemplate, LogOut, Scale, Blocks, Inbox} from 'lucide-react'
 import {MODULE_NAV} from '../modules'
 import type {ModuleNav} from '../modules'
 import BrandLogo from './BrandLogo'
 
-type OtherNav='Shared Content'|'Templates'|'SEO'|'Media Library'|'Team Access'|'Leads'
+type OtherNav='Shared Content'|'Leads'
 type Props={active:string;isAdmin:boolean;onNavigate:(module:ModuleNav|OtherNav)=>void;onSignOut:()=>void}
 
 export default function ModuleSidebar({active,isAdmin,onNavigate,onSignOut}:Props){
@@ -30,22 +29,6 @@ export default function ModuleSidebar({active,isAdmin,onNavigate,onSignOut}:Prop
         type="button" onClick={()=>onNavigate('Leads')} aria-current={active==='Leads'?'page':undefined}>
         <Inbox size={18}/><span>Leads</span><ChevronRight className="right-chevron" size={15}/>
       </button>
-      <button className={'nav-item'+(active==='Templates'?' active':'')}
-        type="button" onClick={()=>onNavigate('Templates')} aria-current={active==='Templates'?'page':undefined}>
-        <Library size={18}/><span>Template Library</span><ChevronRight className="right-chevron" size={15}/>
-      </button>
-      <button className={'nav-item'+(active==='SEO'?' active':'')}
-        type="button" onClick={()=>onNavigate('SEO')} aria-current={active==='SEO'?'page':undefined}>
-        <Search size={18}/><span>SEO &amp; Redirects</span><ChevronRight className="right-chevron" size={15}/>
-      </button>
-      <button className={'nav-item'+(active==='Media Library'?' active':'')}
-        type="button" onClick={()=>onNavigate('Media Library')} aria-current={active==='Media Library'?'page':undefined}>
-        <Image size={18}/><span>Media Library</span><ChevronRight className="right-chevron" size={15}/>
-      </button>
-      {isAdmin&&<button className={'nav-item'+(active==='Team Access'?' active':'')}
-        type="button" onClick={()=>onNavigate('Team Access')} aria-current={active==='Team Access'?'page':undefined}>
-        <Users size={18}/><span>Team Access</span><ChevronRight className="right-chevron" size={15}/>
-      </button>}
     </nav>
     <button className="logout" type="button" onClick={onSignOut}><LogOut size={17}/> Sign out</button>
   </aside>
