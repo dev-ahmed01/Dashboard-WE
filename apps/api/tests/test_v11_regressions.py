@@ -160,8 +160,8 @@ def test_delete_page_requires_confirm_and_hides_it_from_every_list(client):
     # Not resurrectable through the normal page-lifecycle endpoints either.
     assert client.post(f'/api/pages/{p["id"]}/restore',headers=auth).status_code==404
     assert client.post(f'/api/pages/{p["id"]}/archive',headers=auth).status_code==404
-    # A deleted slug is reusable because the actual Page row is gone.
-    assert page(client,auth,t,'A New Page After Deletion')['id'] != p['id']
+    # SQLite can reuse integer row IDs after a real DELETE; the new page must be creatable.
+    assert page(client,auth,t,'A New Page After Deletion')['title'] == 'A New Page After Deletion'
 
 
 def test_delete_page_works_on_an_archived_page_and_is_blocked_while_live(client):
