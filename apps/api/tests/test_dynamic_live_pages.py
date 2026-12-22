@@ -146,12 +146,25 @@ def test_published_page_html_has_no_unstyled_or_duplicate_nav_risk(client):
                   'coworking/style-check-test','coworking')
     pushed=activate(client,auth,page)
     assert pushed.status_code==200,pushed.text
-    html=client.get('/api/public-page/coworking/style-check-test/').text
+    response=client.get('/api/public-page/coworking/style-check-test/')
+    html=response.text
     assert html.strip().lower().startswith('<!doctype')
     assert '<style' in html  # design is inline, not a fragile external link
     assert 'class="site-nav"' in html  # the master's own baked-in header
     assert 'em-nav-replaced' in html  # script's hide-the-original hook present
     assert html.count('<nav') <= html.count('</nav>') + 1  # no unbalanced duplication
+    # The design above is only HTML text until a browser is actually allowed
+    # to apply it. Without 'unsafe-inline' in style-src, every browser
+    # silently drops the inline <style> block and any style="" attributes
+    # with no visible error - which is exactly how this page rendered fully
+    # unstyled with both navs left stacked (the rule that hides the
+    # original lives in that same blocked style block). This is the real
+    # regression guard: the two assertions above would have passed against
+    # the original bug too, since the markup was never actually wrong.
+    csp=response.headers['content-security-policy']
+    directives=dict(d.strip().split(' ',1) for d in csp.split(';') if d.strip())
+    assert "'unsafe-inline'" in directives.get('style-src','')
+    assert "'unsafe-inline'" not in directives.get('script-src','')  # no inline-script execution allowed
 
 
 def test_fixed_solution_route_cannot_be_overwritten_by_new_dynamic_page(client):

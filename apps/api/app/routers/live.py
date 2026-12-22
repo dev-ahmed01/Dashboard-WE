@@ -261,7 +261,21 @@ def public_dynamic_page(slug:str,db:Session=Depends(get_db)):
         'X-Content-Type-Options':'nosniff',
         'X-Robots-Tag':'noindex, nofollow',
         'Cache-Control':'no-store',
-        'Content-Security-Policy':"default-src 'self' https: data:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'"})
+        # The approved master design is embedded as an inline <style> block
+        # (see official_templates.embedded_styles) and some master content
+        # uses inline style="" attributes; without 'unsafe-inline' in
+        # style-src, browsers silently drop all of it (no CSP violation is
+        # visible without opening devtools), which is exactly what made
+        # newly published pages render as bare, unstyled HTML with the
+        # pre-existing original nav left visibly stacked under the
+        # JS-injected one (the rule that hides it lives in this same
+        # style block). script-src stays locked to 'self' https: with no
+        # inline/unsafe-eval, since only external, allowlisted <script src>
+        # tags are ever injected here (see trusted_master_scripts above) —
+        # matching the already-correct CSP on /site/{slug} below.
+        'Content-Security-Policy':"default-src 'self' https: data:; script-src 'self' https:; "
+                                   "style-src 'self' 'unsafe-inline' https:; object-src 'none'; "
+                                   "base-uri 'self'; frame-ancestors 'self'"})
 
 
 @router.get('/site/{slug:path}',response_class=HTMLResponse)
