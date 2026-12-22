@@ -280,6 +280,8 @@ export default function App(){
   const [publicationInfo,setPublicationInfo]=useState<{published:{slug:string;seo:SEO;version:number}|null}|null>(null)
   const [revisions,setRevisions]=useState<{current_version:number;revisions:{version:number;slug:string;published_at:string;is_live:boolean}[]}|null>(null)
   const [showRevisions,setShowRevisions]=useState(false)
+  const [templateRevisions,setTemplateRevisions]=useState<{templateId:number;current_version:number;revisions:{version:number;action:string;approved:boolean;created_at:string;is_current:boolean}[]}|null>(null)
+  const [showTemplateRevisions,setShowTemplateRevisions]=useState(false)
   const [redirects,setRedirects]=useState<{id:number;from_path:string;to_path:string}[]>([])
   const [redirectFrom,setRedirectFrom]=useState('')
   const [redirectTo,setRedirectTo]=useState('')
@@ -541,6 +543,21 @@ export default function App(){
     if(!editor)return
     await action(async()=>{
       const rev=await api<{html:string}>(`/api/pages/${editor.page.id}/revisions/${version}`)
+      const url=URL.createObjectURL(new Blob([rev.html],{type:'text/html'}))
+      window.open(url,'_blank','noopener')
+      setTimeout(()=>URL.revokeObjectURL(url),60000)
+    })
+  }
+  async function toggleTemplateRevisions(templateId:number){
+    if(showTemplateRevisions&&templateRevisions?.templateId===templateId){setShowTemplateRevisions(false);return}
+    await action(async()=>{
+      const data=await api<{current_version:number;revisions:{version:number;action:string;approved:boolean;created_at:string;is_current:boolean}[]}>(`/api/templates/${templateId}/revisions`)
+      setTemplateRevisions({...data,templateId});setShowTemplateRevisions(true)
+    })
+  }
+  async function viewTemplateRevision(templateId:number,version:number){
+    await action(async()=>{
+      const rev=await api<{html:string}>(`/api/templates/${templateId}/revisions/${version}`)
       const url=URL.createObjectURL(new Blob([rev.html],{type:'text/html'}))
       window.open(url,'_blank','noopener')
       setTimeout(()=>URL.revokeObjectURL(url),60000)
@@ -1738,6 +1755,19 @@ export default function App(){
         </select></label>
         {mapping&&<div className="we-template-toolbar-actions">
           <button className="outline compact" type="button" onClick={()=>setTemplatePreviewOpen(v=>!v)}><Eye size={16}/> {templatePreviewOpen?'Hide preview':'Preview'}</button>
+          <div className="we-revisions-wrap">
+            <button className="outline compact" type="button" onClick={()=>toggleTemplateRevisions(mapping.id)} disabled={busy}
+              aria-expanded={showTemplateRevisions&&templateRevisions?.templateId===mapping.id}>History</button>
+            {showTemplateRevisions&&templateRevisions?.templateId===mapping.id&&<div className="we-revisions-panel" role="menu">
+              <div className="we-revisions-heading">Template versions</div>
+              {templateRevisions.revisions.map(r=><div className="we-revision-row" key={r.version}>
+                <span>v{r.version}{r.is_current&&<em className="we-revision-live">Current</em>}</span>
+                <span className="we-revision-date">{new Date(r.created_at).toLocaleString()}</span>
+                <button type="button" className="quiet-action" onClick={()=>viewTemplateRevision(mapping.id,r.version)}>View <ArrowUpRight size={13}/></button>
+              </div>)}
+              {!templateRevisions.revisions.length&&<div className="we-revision-row empty">No version history yet.</div>}
+            </div>}
+          </div>
           <button className="primary" type="button" disabled={busy} onClick={()=>saveMapping(mapping)}><Save size={16}/> Save changes</button>
         </div>}
       </div>
