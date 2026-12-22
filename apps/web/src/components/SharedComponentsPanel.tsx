@@ -1,5 +1,6 @@
 import {useState} from 'react'
-import {Check, Save, Plus} from 'lucide-react'
+import {Check, Save} from 'lucide-react'
+import '../styles/shared-review-groups.css'
 
 type Usage={key:string;pages:number;published_pages:number}
 type Props={
@@ -9,8 +10,7 @@ type Props={
 }
 const groups=[
   {id:'experience',title:'Experience',description:'Shared value cards, credibility figures and their captions.',prefix:'module_experience_'},
-  {id:'reviews',title:'Reviews',description:'Shared visitor quotes, authors and review attributions.',prefix:'module_reviews_'},
-  {id:'other',title:'Other shared fields',description:'Custom shared values used by individual page templates.',prefix:''}
+  {id:'reviews',title:'Reviews',description:'Shared visitor quotes, authors and review attributions.',prefix:'module_reviews_'}
 ] as const
 
 function nameFor(key:string,prefix:string){
@@ -19,51 +19,80 @@ function nameFor(key:string,prefix:string){
     .replace(/^stat_/, 'Statistic · ').replace(/_/g,' ')
     .replace(/\b\w/g,letter=>letter.toUpperCase())
 }
-export default function SharedComponentsPanel({values,usage,busy,isAdmin,onChange,onSave,onAdd}:Props){
+
+const reviewFieldOrder=['author','quote','role']
+function reviewIndex(key:string):number|null {
+  const match=/^module_reviews_item(\d+)_/.exec(key)
+  return match?Number(match[1]):null
+}
+function orderReviewField(key:string):number {
+  const tail=key.replace(/^module_reviews_item\d+_/,'')
+  const index=reviewFieldOrder.indexOf(tail)
+  return index>=0?index:reviewFieldOrder.length
+}
+
+export default function SharedComponentsPanel({values,usage,busy,isAdmin,onChange,onSave}:Props){
   const [selected,setSelected]=useState<(typeof groups)[number]['id']>('experience')
-  const [newField,setNewField]=useState('')
   const active=groups.find(g=>g.id===selected)||groups[0]
-  const keys=Object.keys(values).filter(key=>active.id==='other'?!key.startsWith('module_'):key.startsWith(active.prefix)).sort()
-  const [saved,setSaved]=useState('')
+  const keys=Object.keys(values).filter(key=>key.startsWith(active.prefix)).sort()
   const usageMap=new Map(usage.map(item=>[item.key,item]))
   const isLong=(key:string,value:string)=>/(intro|copy|quote|message|description)/.test(key)||value.length>110
+  const reviewGroups=new Map<number,string[]>()
+  const commonReviewFields:string[]=[]
+  if(active.id==='reviews'){
+    for(const key of keys){
+      const index=reviewIndex(key)
+      if(index===null)commonReviewFields.push(key)
+      else reviewGroups.set(index,[...(reviewGroups.get(index)||[]),key])
+    }
+  }
+
+  function field(key:string,grouped=false){
+    const value=values[key]||''
+    const usageInfo=usageMap.get(key)
+    const label=grouped?key.replace(/^module_reviews_item\d+_/,'').replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase()):nameFor(key,active.prefix)
+    return <label key={key} className={'we-shared-field'+(isLong(key,value)?' is-wide':'')}>
+      <span>{label}</span>
+      {isLong(key,value)
+        ?<textarea rows={3} maxLength={3000} value={value} disabled={!isAdmin} onChange={e=>onChange(key,e.target.value)}/>
+        :<input maxLength={3000} value={value} disabled={!isAdmin} onChange={e=>onChange(key,e.target.value)}/>}
+      {usageInfo&&usageInfo.pages>0&&<small>Linked to {usageInfo.pages} CMS page(s)</small>}
+    </label>
+  }
+
   return <section className="we-shared-components" aria-label="Shared Components">
     <header className="we-shared-heading">
-      <div><span className="small-label">GLOBAL COMPONENTS</span><h1>Shared Components</h1>
-        <p>Manage common content once. Supported changes appear across the live website on the next page load, without republishing each page.</p></div>
+      <div><h1>Shared Components</h1></div>
       <span className="we-shared-live-label"><Check size={14}/> Site-wide</span>
     </header>
     <div className="we-shared-switch" role="tablist" aria-label="Shared component type">
       {groups.map(group=><button type="button" role="tab" key={group.id}
         className={selected===group.id?'active':''}
-        aria-selected={selected===group.id} onClick={()=>{setSelected(group.id);setSaved('')}}>{group.title}</button>)}
+        aria-selected={selected===group.id} onClick={()=>setSelected(group.id)}>{group.title}</button>)}
     </div>
     <section className="we-shared-panel" role="tabpanel">
       <div className="we-shared-panel-head"><div><h2>{active.title}</h2><p>{active.description}</p></div>
         <span>{keys.length} fields</span></div>
-      <div className="we-shared-fields">
-        {keys.map(key=>{
-          const value=values[key]||''
-          const usageInfo=usageMap.get(key)
-          return <label key={key} className={'we-shared-field'+(isLong(key,value)?' is-wide':'')}>
-            <span>{nameFor(key,active.prefix)}</span>
-            {isLong(key,value)
-              ?<textarea rows={3} maxLength={3000} value={value} disabled={!isAdmin} onChange={e=>{onChange(key,e.target.value);setSaved('')}}/>
-              :<input maxLength={3000} value={value} disabled={!isAdmin} onChange={e=>{onChange(key,e.target.value);setSaved('')}}/>}
-            {usageInfo&&usageInfo.pages>0&&<small>Linked to {usageInfo.pages} CMS page(s)</small>}
-          </label>
-        })}
-        {!keys.length&&<p className="we-shared-empty">No fields in this group yet.</p>}
-      </div>
-      {active.id==='other'&&isAdmin&&<div className="we-shared-new"><label>New shared field
-        <input value={newField} placeholder="e.g. contact_phone" onChange={e=>setNewField(e.target.value)}/></label>
-        <button type="button" className="outline compact" onClick={()=>{const key=newField.trim();if(!key)return;onAdd(key);setNewField('')}}><Plus size={15}/> Add field</button></div>}
+      {active.id==='reviews'?<div className="we-shared-review-list">
+        {!!commonReviewFields.length&&<section className="we-shared-review-card" aria-label="Reviews section settings">
+          <h3>Reviews section</h3>
+          <div className="we-shared-fields">{commonReviewFields.map(key=>field(key))}</div>
+        </section>}
+        {[...reviewGroups.entries()].sort(([a],[b])=>a-b).map(([index,groupKeys])=>
+          <section className="we-shared-review-card" key={index} aria-label={'Review '+index}>
+            <h3>Review {index}</h3>
+            <div className="we-shared-fields">{groupKeys.sort((a,b)=>orderReviewField(a)-orderReviewField(b)||a.localeCompare(b)).map(key=>field(key,true))}</div>
+          </section>)}
+        {!keys.length&&<p className="we-shared-empty">No reviews yet.</p>}
+      </div>:<div className="we-shared-fields">
+        {keys.map(key=>field(key))}
+        {!keys.length&&<p className="we-shared-empty">No experience fields yet.</p>}
+      </div>}
       <div className="we-shared-bottom">
-        <small>Text updates only. Styling, form validation and page-specific content remain unchanged. All components retain the website's existing design.</small>
+        <small>Changes update shared content without altering the approved design.</small>
         <button className="primary" disabled={!isAdmin||busy||keys.length===0}
-          onClick={()=>{setSaved('');onSave(keys)}}><Save size={16}/> Save {active.title}</button>
+          onClick={()=>onSave(keys)}><Save size={16}/> Save {active.title}</button>
       </div>
-      {saved&&<p role="status">{saved}</p>}
     </section>
   </section>
 }
