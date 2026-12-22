@@ -33,17 +33,17 @@ export default function LeadsPanel({busy,action,api,json,notify}:Props){
   const totalPages=Math.max(1,Math.ceil(data.total/PAGE_SIZE))
 
   return <>
-    <div className="page-top">
-      <div><div className="small-label">BUSINESS DATA</div><h1>Leads</h1>
-      <p>Submissions from the public site's enquiry form and lead-magnet sections.</p></div>
+    <div className="page-top we-leads-header">
+      <h1>Leads</h1>
+      <span className="we-leads-summary">{data.total} {data.total===1?'submission':'submissions'}</span>
     </div>
     <div className="we-leads-filters" role="tablist" aria-label="Filter by status">
       <button type="button" className={status===''?'selected':''} onClick={()=>{setStatus('');setPage(1)}}>All</button>
       {STATUSES.map(s=><button key={s} type="button" className={status===s?'selected':''}
         onClick={()=>{setStatus(s);setPage(1)}}>{s[0].toUpperCase()+s.slice(1)}</button>)}
-      <span className="we-leads-total">{data.total} total</span>
+      
     </div>
-    <div className="list-table we-leads-table">
+    <div className="we-leads-table-scroll"><div className="list-table we-leads-table">
       <div className="list-header"><span>Received</span><span>Contact</span><span>Form</span><span>Message</span><span>Status</span></div>
       {data.items.map(lead=><div className="list-row we-lead-row" key={lead.id}>
         <span className="we-lead-date">{new Date(lead.created_at).toLocaleString()}</span>
@@ -65,6 +65,7 @@ export default function LeadsPanel({busy,action,api,json,notify}:Props){
         </select>
       </div>)}
       {!loading&&!data.items.length&&<div className="empty">No leads {status?`with status "${status}"`:'yet'}.</div>}
+    </div>
     </div>
     {totalPages>1&&<div className="we-leads-pagination">
       <button type="button" className="outline compact" disabled={page<=1} onClick={()=>setPage(p=>p-1)}>Previous</button>
