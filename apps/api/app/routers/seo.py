@@ -21,7 +21,7 @@ router = APIRouter()
 @router.get('/api/seo/status')
 def seo_status(db:Session=Depends(get_db),_:User=Depends(current_user)):
     published=0;indexable=0
-    for p in db.scalars(select(Page).where(Page.status=='published',Page.archived==False)).all():
+    for p in db.scalars(select(Page).where(Page.status=='published',Page.archived==False,Page.deleted_at.is_(None))).all():
         pub=latest_publication(db,p.id)
         if not pub:continue
         published+=1
@@ -39,7 +39,7 @@ def seo_status(db:Session=Depends(get_db),_:User=Depends(current_user)):
 def sitemap(db:Session=Depends(get_db)):
     origin=get_settings().public_site_url.rstrip('/')
     urls=[]
-    for p in db.scalars(select(Page).where(Page.status=='published',Page.archived==False)).all():
+    for p in db.scalars(select(Page).where(Page.status=='published',Page.archived==False,Page.deleted_at.is_(None))).all():
         pub=latest_publication(db,p.id)
         if not pub:continue
         if pub.seo_snapshot is not None:

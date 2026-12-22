@@ -88,7 +88,7 @@ def bootstrap_official(db:Session=Depends(get_db),user:User=Depends(admin)):
                 snapshot_template_revision(db,existing,'official_template_editor_repair')
                 count=0
                 for page in db.scalars(select(Page).where(
-                    Page.template_id==existing.id)).all():
+                    Page.template_id==existing.id,Page.deleted_at.is_(None))).all():
                     snapshot=page.template_snapshot or {}
                     if (page.published_version or page.archived or
                         snapshot.get('object_key')!=old_key):
@@ -127,7 +127,7 @@ def bootstrap_official(db:Session=Depends(get_db),user:User=Depends(admin)):
                 target_source_url='https://workspacebyemlen.co.uk'+item.path
                 already_seeded=any(
                     (p.template_snapshot or {}).get('source_url')==target_source_url
-                    for p in db.scalars(select(Page).where(Page.template_id==master.id)).all())
+                    for p in db.scalars(select(Page).where(Page.template_id==master.id,Page.deleted_at.is_(None))).all())
                 if already_seeded:
                     # No per-code template or refresh key ever exists for a
                     # shared-template solution page, so re-run detection

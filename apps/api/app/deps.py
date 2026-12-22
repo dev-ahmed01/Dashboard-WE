@@ -62,7 +62,7 @@ def globals_dict(db):
 
 def get_page(db, id):
     p = db.get(Page, id)
-    if not p:
+    if not p or p.deleted_at is not None:
         fail(404, 'Page not found')
     return p
 
@@ -100,6 +100,9 @@ class AdminResetPassword(BaseModel):
     new_password:str=Field(min_length=12,max_length=256)
 
 class DeleteTemplatesRequest(BaseModel):
+    confirm: bool = False
+
+class ConfirmRequest(BaseModel):
     confirm: bool = False
 
 class FieldConfig(BaseModel):

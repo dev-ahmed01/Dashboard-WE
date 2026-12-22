@@ -15,7 +15,8 @@ router = APIRouter()
 
 @router.get('/api/overview')
 def overview(db:Session=Depends(get_db),_:User=Depends(current_user)):
+    not_deleted=Page.deleted_at.is_(None)
     return {'templates':db.scalar(select(func.count()).select_from(Template)),
-      'drafts':db.scalar(select(func.count()).select_from(Page).where(Page.status=='draft')),
-      'published':db.scalar(select(func.count()).select_from(Page).where(Page.status=='published')),
-      'pages':db.scalar(select(func.count()).select_from(Page))}
+      'drafts':db.scalar(select(func.count()).select_from(Page).where(Page.status=='draft',not_deleted)),
+      'published':db.scalar(select(func.count()).select_from(Page).where(Page.status=='published',not_deleted)),
+      'pages':db.scalar(select(func.count()).select_from(Page).where(not_deleted))}

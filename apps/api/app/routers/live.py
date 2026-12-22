@@ -38,7 +38,7 @@ def live_targets(db: Session=Depends(get_db), _: User=Depends(current_user)):
                 pass
         entries.append({**info, 'live':live})
     activated=map_snapshot(db)
-    for page in db.scalars(select(Page).where(Page.archived==False)).all():
+    for page in db.scalars(select(Page).where(Page.archived==False,Page.deleted_at.is_(None))).all():
         template=db.get(Template,page.template_id)
         if not template or not approved_master(page,template):
             continue

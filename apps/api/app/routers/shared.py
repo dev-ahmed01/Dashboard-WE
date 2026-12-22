@@ -19,7 +19,7 @@ router = APIRouter()
 @router.get('/api/shared/usage')
 def shared_usage(db:Session=Depends(get_db),_:User=Depends(current_user)):
     usage={}
-    for p in db.scalars(select(Page).where(Page.archived==False)).all():
+    for p in db.scalars(select(Page).where(Page.archived==False,Page.deleted_at.is_(None))).all():
         # A historic draft may have an incomplete template snapshot. Shared
         # Components must stay readable even when one legacy page's mapping
         # is malformed; this is usage metadata, not publishing validation.

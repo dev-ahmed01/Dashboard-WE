@@ -65,7 +65,7 @@ def publishing_status(db: Session = Depends(get_db), user: User = Depends(curren
             (not entry['live'] or entry['live'].get('version') != page.published_version))
 
     preview_only_pages = []
-    for page in db.scalars(select(Page).where(Page.archived == False, Page.published_version > 0)).all():
+    for page in db.scalars(select(Page).where(Page.archived == False, Page.published_version > 0, Page.deleted_at.is_(None))).all():
         if page.id in paged_keys:
             continue
         group = (page.template_snapshot or {}).get('navigation_group')
