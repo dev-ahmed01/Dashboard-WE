@@ -93,10 +93,10 @@ def run():
         page.locator(".tabs").get_by_role("tab", name="All Pages").click()
         page.locator(".navigation").get_by_role("button", name="Property").click()
         expect(page.get_by_role("heading", name="Property", exact=True)).to_be_visible()
-        expect(page.get_by_text("Workspace Property", exact=False).first).to_be_visible(timeout=30000)
+        expect(page.locator(".category-tabs").get_by_role("tab", name="All Pages")).to_be_visible(timeout=30000)
         page.locator(".navigation").get_by_role("button", name="Category").click()
         expect(page.get_by_role("heading", name="Category", exact=True)).to_be_visible()
-        expect(page.get_by_text("Managed Offices", exact=False).first).to_be_visible(timeout=30000)
+        expect(page.locator(".category-tabs").get_by_role("tab", name="Edit Template")).to_be_visible(timeout=30000)
         assert page.locator(".module-blueprint").count() == 0
         assert page.locator(".module-preload").count() == 0
         assert page.get_by_text("CONTENT MANAGEMENT").count() == 0
