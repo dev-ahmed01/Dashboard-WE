@@ -22,6 +22,8 @@
   transition:background .15s ease,box-shadow .15s ease}
 .we-push-button:hover:not(:disabled){background:#d91c20;box-shadow:0 4px 10px rgba(237,32,36,.13)}
 .we-push-button:disabled{background:#f3f0ef;border-color:#eae5e2;color:#988d88;opacity:1}
+.we-unpublish-button{border-color:#302d2b;background:#302d2b}
+.we-unpublish-button:hover:not(:disabled){background:#1c1a19;box-shadow:0 4px 10px rgba(0,0,0,.14)}
 .we-push-cell select:disabled{background:#f8f7f6;color:#958c87}
 @media(max-width:1180px){
   .category-pages-table{overflow-x:auto}

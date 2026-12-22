@@ -22,7 +22,7 @@ from ..template_engine import extract, render, SAFE_URL, SAFE_CLASS, is_safe_lin
 from ..repeaters import overlay_metadata, PREFIX as REPEAT_PREFIX, VARIANT_PREFIX, MAX_ADDITIONS, VARIANTS, DESIGN_KEY, validate_design
 from ..seo import metadata_html, safe_slug
 from ..solution_mapping import solution_mapping, select_solution_office
-from ..dynamic_pages import NAV_GROUPS, safe_dynamic_slug
+from ..dynamic_pages import NAV_GROUPS, safe_dynamic_slug, page_is_live
 from ..official_templates import read_only_section
 from ..deps import audit, fail, template_json, page_json, globals_dict, get_page, get_template, latest_publication, NewPage, PageUpdate
 
@@ -172,7 +172,7 @@ def upgrade_page_repeaters(page_id:int,payload:dict,db:Session=Depends(get_db),u
 @router.post('/api/pages/{page_id}/archive')
 def archive_page(page_id:int,db:Session=Depends(get_db),user:User=Depends(admin)):
     p=get_page(db,page_id)
-    if p.published_version:fail(409,'Published pages cannot be archived while live; an explicit unpublish workflow is required')
+    if page_is_live(db,p):fail(409,'This page is live on the public website; unpublish it before archiving')
     p.archived=True
     audit(db,user,'page_archive',str(p.id))
     db.commit()

@@ -139,6 +139,9 @@ class PushLiveRequest(BaseModel):
     target: str = Field(min_length=3, max_length=80)
     edit_version: int = Field(ge=1)
 
+class UnpublishRequest(BaseModel):
+    target: str = Field(min_length=3, max_length=80)
+
 class SharedUpdate(BaseModel):
     items:dict[str,str]
 

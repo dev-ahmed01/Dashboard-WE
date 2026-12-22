@@ -14,9 +14,10 @@ from ..security import admin, current_user
 from bs4 import BeautifulSoup
 from ..live_publication import TARGETS, build_live_patches
 from ..dynamic_pages import (NAV_GROUPS, approved_master, safe_dynamic_slug, map_snapshot,
-    publish_dynamic_route, resolve_dynamic_publication, dynamic_navigation, public_ready_html)
+    publish_dynamic_route, unpublish_dynamic_route, resolve_dynamic_publication, dynamic_navigation,
+    public_ready_html)
 from ..shared_modules import MODULE_PREFIX
-from ..deps import audit, fail, template_json, get_template, latest_publication, PushLiveRequest
+from ..deps import audit, fail, template_json, get_template, latest_publication, PushLiveRequest, UnpublishRequest
 from .pages import compiled, publish
 
 router = APIRouter()
@@ -167,6 +168,44 @@ def push_page_live(page_id: int, payload: PushLiveRequest,
             'message':'Content revision activated. Reload the public page to see editable field updates.'}
 
 
+@router.post('/api/pages/{page_id}/unpublish')
+def unpublish_page_live(page_id: int, payload: UnpublishRequest,
+                        db: Session=Depends(get_db), user: User=Depends(admin)):
+    """Deactivate a page's live route. Inverse of push-live.
+
+    Only the route activation is removed (the dynamic-route entry, or the
+    live content-patch snapshot for an existing static page); the page row
+    and every Publication snapshot are kept so the page can be pushed live
+    again later. No production data and no rollback capability is removed.
+    """
+    p=db.scalar(select(Page).where(Page.id==page_id).with_for_update())
+    if not p:fail(404,'Page not found')
+    if payload.target.startswith('page:'):
+        if payload.target!=f'page:{p.id}':fail(409,'Destination belongs to a different page')
+        slug=unpublish_dynamic_route(db,p)
+        if not slug:fail(409,'This page is not currently live')
+        audit(db,user,'unpublish_dynamic_live',str(p.id),{'route':'/'+slug+'/'})
+        db.commit()
+        return {'ok':True,'target':p.title,
+                'url':'https://workspacebyemlen.co.uk/'+slug+'/',
+                'message':'Page removed from the public website. It can be pushed live again at any time.'}
+    target=TARGETS.get(payload.target)
+    if not target:fail(422,'Unknown solution destination')
+    key='cms_site_live_'+target['key']
+    record=db.scalar(select(SharedContent).where(SharedContent.key==key).with_for_update())
+    if not record:fail(409,'This page is not currently live')
+    data={}
+    try:data=json.loads(record.value)
+    except (TypeError,ValueError):pass
+    if data.get('page_id') not in (None,p.id):fail(409,'This destination is live from a different page')
+    db.delete(record)
+    audit(db,user,'unpublish_live',str(p.id),{'target':target['key'],'route':target['path']})
+    db.commit()
+    return {'ok':True,'target':target['label'],
+            'url':'https://workspacebyemlen.co.uk'+target['path'],
+            'message':'Live content edits withdrawn. The public page now shows its original, unedited content.'}
+
+
 @router.get('/api/live-publication/{target}')
 def read_live_publication(target: str, db: Session=Depends(get_db)):
     """Public read-only JSON, never draft content or an arbitrary route lookup."""
@@ -222,7 +261,21 @@ def public_dynamic_page(slug:str,db:Session=Depends(get_db)):
         'X-Content-Type-Options':'nosniff',
         'X-Robots-Tag':'noindex, nofollow',
         'Cache-Control':'no-store',
-        'Content-Security-Policy':"default-src 'self' https: data:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'"})
+        # The approved master design is embedded as an inline <style> block
+        # (see official_templates.embedded_styles) and some master content
+        # uses inline style="" attributes; without 'unsafe-inline' in
+        # style-src, browsers silently drop all of it (no CSP violation is
+        # visible without opening devtools), which is exactly what made
+        # newly published pages render as bare, unstyled HTML with the
+        # pre-existing original nav left visibly stacked under the
+        # JS-injected one (the rule that hides it lives in this same
+        # style block). script-src stays locked to 'self' https: with no
+        # inline/unsafe-eval, since only external, allowlisted <script src>
+        # tags are ever injected here (see trusted_master_scripts above) —
+        # matching the already-correct CSP on /site/{slug} below.
+        'Content-Security-Policy':"default-src 'self' https: data:; script-src 'self' https:; "
+                                   "style-src 'self' 'unsafe-inline' https:; object-src 'none'; "
+                                   "base-uri 'self'; frame-ancestors 'self'"})
 
 
 @router.get('/site/{slug:path}',response_class=HTMLResponse)
