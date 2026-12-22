@@ -10,6 +10,7 @@ import type {LiveTarget} from './components/LivePushCell'
 import TeamAccessPanel from './components/TeamAccessPanel'
 import MediaLibraryPanel from './components/MediaLibraryPanel'
 import SeoRedirectsPanel from './components/SeoRedirectsPanel'
+import LeadsPanel from './components/LeadsPanel'
 import {MODULE_INFO, isModuleNav, moduleOfCategory} from './modules'
 
 type Mode='static'|'global'|'page'
@@ -38,7 +39,7 @@ type Section={id:string;name:string;order:number;repeaters?:Repeater[]}
 type Template={id:number;name:string;category:string;approved:boolean;version:number;sections:Section[];fields:Field[]}
 type SEO={seo_title:string;description:string;noindex:boolean;nofollow:boolean;noarchive?:boolean;noimageindex?:boolean;nosnippet?:boolean;canonical_override:string;og_title?:string;og_description?:string}
 type Page={id:number;template_id:number;template_name?:string;template_category?:string;title:string;slug:string;navigation_group?:string|null;source_url?:string|null;values:Record<string,string>;seo:SEO;status:'draft'|'published';published_version:number;edit_version:number;updated_at:string;has_unpublished_changes:boolean;archived:boolean}
-type Nav='Category'|'Solution'|'Property'|'Legal'|'Templates'|'Saved Drafts'|'Published'|'Archived'|'Shared Content'|'SEO'|'Team Access'|'Media Library'
+type Nav='Category'|'Solution'|'Property'|'Legal'|'Templates'|'Saved Drafts'|'Published'|'Archived'|'Shared Content'|'SEO'|'Team Access'|'Media Library'|'Leads'
 type Tab='All Pages'|'Add Page'|'Edit Template'
 let accessToken=sessionStorage.getItem('emlen_access_token')||''
 async function api<T>(path:string, options:RequestInit={}):Promise<T>{
@@ -1863,6 +1864,7 @@ export default function App(){
     teamRole={teamRole} setTeamRole={setTeamRole} action={action} api={api} json={json} notify={notify} setTeam={setTeam}/>}
 
   {nav==='Media Library'&&<MediaLibraryPanel media={media} busy={busy} action={action} api={api} json={json} notify={notify} setMedia={setMedia}/>}
+  {nav==='Leads'&&<LeadsPanel busy={busy} action={action} api={api} json={json} notify={notify}/>}
   </>}
   </div></main>
   {deletingTemplate!==null&&<div className="dialog-backdrop template-delete-backdrop">
