@@ -56,7 +56,8 @@ def draft_summary(p):
 
 
 def draft_filter():
-    return (Page.archived == False, Page.status == "draft", Page.published_version == 0)
+    return (Page.archived == False, Page.status == "draft", Page.published_version == 0,
+            Page.deleted_at.is_(None))
 
 
 def get_draft(db, request, lock=False):

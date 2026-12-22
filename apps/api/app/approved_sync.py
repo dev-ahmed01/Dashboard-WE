@@ -93,7 +93,7 @@ def sync_current_officials(db: Session, actor, dry_run: bool = False) -> dict:
         if store.get(key) != payload:
             raise RuntimeError("Approved source failed object-store verification")
 
-    pages = db.scalars(select(Page).where(Page.archived.is_(False)).with_for_update()).all()
+    pages = db.scalars(select(Page).where(Page.archived.is_(False),Page.deleted_at.is_(None)).with_for_update()).all()
     current_ids = {by_key[key].id for _, key in definitions if key in by_key}
     created_ids = []
     for item, key, source, sections, fields in prepared:

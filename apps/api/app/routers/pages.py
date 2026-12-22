@@ -24,7 +24,7 @@ from ..seo import metadata_html, safe_slug
 from ..solution_mapping import solution_mapping, select_solution_office
 from ..dynamic_pages import NAV_GROUPS, safe_dynamic_slug, page_is_live
 from ..official_templates import read_only_section
-from ..deps import audit, fail, template_json, page_json, globals_dict, get_page, get_template, latest_publication, NewPage, PageUpdate
+from ..deps import audit, fail, template_json, page_json, globals_dict, get_page, get_template, latest_publication, NewPage, PageUpdate, ConfirmRequest
 
 router = APIRouter()
 
@@ -66,7 +66,7 @@ def create_page(payload:NewPage,db:Session=Depends(get_db),user:User=Depends(cur
 
 @router.get('/api/pages')
 def list_pages(status:str|None=None,include_archived:bool=False,db:Session=Depends(get_db),_:User=Depends(current_user)):
-    query=select(Page).order_by(Page.updated_at.desc())
+    query=select(Page).where(Page.deleted_at.is_(None)).order_by(Page.updated_at.desc())
     if not include_archived:query=query.where(Page.archived==False)
     if status in ('draft','published'):query=query.where(Page.status==status)
     return [page_json(p) for p in db.scalars(query).all()]
@@ -184,6 +184,28 @@ def restore_page(page_id:int,db:Session=Depends(get_db),user:User=Depends(admin)
     p=get_page(db,page_id)
     p.archived=False
     audit(db,user,'page_restore',str(p.id))
+    db.commit()
+    return {'ok':True,'page_id':p.id}
+
+
+@router.delete('/api/pages/{page_id}')
+def delete_page(page_id:int,payload:ConfirmRequest,db:Session=Depends(get_db),user:User=Depends(admin)):
+    """Remove a page from every page list (Saved Drafts/Published/Archived).
+
+    Soft-delete only, matching this repo's non-negotiable "archive, don't
+    delete" rule: every Publication snapshot for this page is immutable
+    history (rule 1) and would otherwise be orphaned by a hard delete, so
+    the row and its publications are kept and simply hidden (deleted_at
+    set) rather than removed. Usable both from the main list (for a draft
+    or a published-but-not-live page) and from the Archived list (for an
+    archived page) -- the only requirement either way is that the page is
+    not currently live, exactly like /archive.
+    """
+    if not payload.confirm:fail(422,'Please confirm page deletion')
+    p=get_page(db,page_id)
+    if page_is_live(db,p):fail(409,'This page is live on the public website; unpublish it before deleting')
+    p.deleted_at=utcnow()
+    audit(db,user,'page_delete',str(p.id),{'was_archived':p.archived,'had_publications':bool(p.published_version)})
     db.commit()
     return {'ok':True,'page_id':p.id}
 

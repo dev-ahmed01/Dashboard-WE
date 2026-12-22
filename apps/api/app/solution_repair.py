@@ -161,7 +161,7 @@ def consolidate_published_solutions(db,actor,apply=False):
             continue
         item=items_by_code[code]
         pages=db.scalars(select(Page).where(
-            Page.template_id==template.id, Page.archived.is_(False)
+            Page.template_id==template.id, Page.archived.is_(False), Page.deleted_at.is_(None)
         ).with_for_update()).all()
         all_migrated=True
         for page in pages:
@@ -272,7 +272,7 @@ def repair_legacy_solutions(db, actor):
     if not master:
         return {"repaired":0,"archived_duplicates":0,
                 "skipped":["Reviewed One-Person Office master is missing"]}
-    existing=db.scalars(select(Page).order_by(Page.id.asc()).with_for_update()).all()
+    existing=db.scalars(select(Page).where(Page.deleted_at.is_(None)).order_by(Page.id.asc()).with_for_update()).all()
     repaired,archived=[],[]
     skipped=[]
     for item in OFFICIAL_PAGES:

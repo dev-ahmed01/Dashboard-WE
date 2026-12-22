@@ -55,6 +55,7 @@ class Page(Base):
     edit_version: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
     published_edit_version: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     archived: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
 class Publication(Base):

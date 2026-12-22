@@ -88,7 +88,7 @@ def run(directory, apply, backup_verified):
     keys = {entry[1] for entry in prepared}
     with SessionLocal() as db:
         templates = db.scalars(select(Template).where(Template.is_deleted==False).with_for_update()).all()
-        pages = db.scalars(select(Page).where(Page.archived==False).with_for_update()).all()
+        pages = db.scalars(select(Page).where(Page.archived==False,Page.deleted_at.is_(None)).with_for_update()).all()
         current = [t for t in templates if t.object_key in keys]
         old = [t for t in templates if t.object_key not in keys]
         current_ids = {t.id for t in current}

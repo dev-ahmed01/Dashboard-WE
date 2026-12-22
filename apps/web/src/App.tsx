@@ -1538,6 +1538,16 @@ export default function App(){
       await refresh();notify('Selected drafts archived')
     })
   }
+  async function deletePage(p:Page){
+    if(isPageLive(p))return
+    if(!window.confirm('Permanently delete "'+p.title+'"? This removes it from every page list. Published versions already live elsewhere are never affected, and this cannot be undone from here.'))return
+    await action(async()=>{
+      await api('/api/pages/'+p.id,{method:'DELETE',body:json({confirm:true})})
+      setSelectedPageIds(ids=>ids.filter(id=>id!==p.id))
+      setArchivedPages(ps=>ps.filter(x=>x.id!==p.id))
+      await refresh();notify('Page deleted')
+    })
+  }
 
   if (!user) return (
     <div className="login-bg">
@@ -1753,6 +1763,7 @@ export default function App(){
           <details className="category-actions"><summary aria-label={'Actions for '+p.title}><MoreHorizontal size={20}/></summary><div className="category-action-menu">
             <button type="button" onClick={()=>openPage(p)}>Edit page</button>
             {user.role==='admin'&&!isPageLive(p)&&<button type="button" onClick={()=>archiveDraft(p)}>Archive draft</button>}
+            {user.role==='admin'&&!isPageLive(p)&&<button type="button" className="danger" onClick={()=>deletePage(p)}>Delete page</button>}
           </div></details>
         </div>)}
         {!categoryPages.length&&<div className="category-empty">
@@ -1923,9 +1934,9 @@ export default function App(){
   </div>}</>}
 
 
-  {(nav==='Saved Drafts'||nav==='Published')&&<><div className="page-top"><div><div className="small-label">PAGE LIBRARY</div><h1>{nav}</h1><p>{nav==='Published'?'Published snapshots are immutable until a new version is explicitly published.':'Saved pages can be edited without affecting the published website.'}</p></div></div><div className="list-table"><div className="list-header"><span>No.</span><span>Page name</span><span>URL</span><span>Status</span><span>Action</span></div>{visiblePages.map((p,i)=><div className="list-row" key={p.id}><span className="number">{String(i+1).padStart(2,'0')}</span><strong>{p.title}</strong><span>/{p.slug}/</span><span className={`status ${p.status}`}>{p.has_unpublished_changes?'Published · Draft changes':p.status}</span><div className="row-actions"><button className="row-action" onClick={()=>openPage(p)}>Edit <ArrowUpRight size={16}/></button>{user.role==='admin'&&!isPageLive(p)&&<button className="quiet-action" onClick={()=>action(async()=>{if(!window.confirm(`Archive ${p.title}? This hides it from the page list.`))return;await api(`/api/pages/${p.id}/archive`,{method:'POST'});await refresh();notify('Page archived')})}>Archive</button>}</div></div>)}{!visiblePages.length&&<div className="empty">No pages here yet.</div>}</div></>}
+  {(nav==='Saved Drafts'||nav==='Published')&&<><div className="page-top"><div><div className="small-label">PAGE LIBRARY</div><h1>{nav}</h1><p>{nav==='Published'?'Published snapshots are immutable until a new version is explicitly published.':'Saved pages can be edited without affecting the published website.'}</p></div></div><div className="list-table"><div className="list-header"><span>No.</span><span>Page name</span><span>URL</span><span>Status</span><span>Action</span></div>{visiblePages.map((p,i)=><div className="list-row" key={p.id}><span className="number">{String(i+1).padStart(2,'0')}</span><strong>{p.title}</strong><span>/{p.slug}/</span><span className={`status ${p.status}`}>{p.has_unpublished_changes?'Published · Draft changes':p.status}</span><div className="row-actions"><button className="row-action" onClick={()=>openPage(p)}>Edit <ArrowUpRight size={16}/></button>{user.role==='admin'&&!isPageLive(p)&&<button className="quiet-action" onClick={()=>action(async()=>{if(!window.confirm(`Archive ${p.title}? This hides it from the page list.`))return;await api(`/api/pages/${p.id}/archive`,{method:'POST'});await refresh();notify('Page archived')})}>Archive</button>}{user.role==='admin'&&!isPageLive(p)&&<button className="quiet-action danger" onClick={()=>deletePage(p)}>Delete</button>}</div></div>)}{!visiblePages.length&&<div className="empty">No pages here yet.</div>}</div></>}
 
-  {nav==='Archived'&&user.role==='admin'&&<><div className="page-top"><div><div className="small-label">PAGE LIBRARY</div><h1>Archived Drafts</h1><p>Restore an archived draft to make it editable again. Published pages must not be archived while live.</p></div></div><div className="list-table">{archivedPages.map(p=><div className="list-row" key={p.id}><span className="number">{p.id}</span><strong>{p.title}</strong><span>/{p.slug}/</span><span className="status draft">Archived</span><button className="row-action" onClick={()=>action(async()=>{await api(`/api/pages/${p.id}/restore`,{method:'POST'});setArchivedPages(ps=>ps.filter(x=>x.id!==p.id));await refresh();notify('Draft restored')})}>Restore</button></div>)}{!archivedPages.length&&<div className="empty">No archived drafts.</div>}</div></>}
+  {nav==='Archived'&&user.role==='admin'&&<><div className="page-top"><div><div className="small-label">PAGE LIBRARY</div><h1>Archived Drafts</h1><p>Restore an archived draft to make it editable again, or delete it permanently. Published pages must not be archived while live.</p></div></div><div className="list-table">{archivedPages.map(p=><div className="list-row" key={p.id}><span className="number">{p.id}</span><strong>{p.title}</strong><span>/{p.slug}/</span><span className="status draft">Archived</span><div className="row-actions"><button className="row-action" onClick={()=>action(async()=>{await api(`/api/pages/${p.id}/restore`,{method:'POST'});setArchivedPages(ps=>ps.filter(x=>x.id!==p.id));await refresh();notify('Draft restored')})}>Restore</button><button className="quiet-action danger" onClick={()=>deletePage(p)}>Delete</button></div></div>)}{!archivedPages.length&&<div className="empty">No archived drafts.</div>}</div></>}
 
   {nav==='Shared Content'&&<SharedComponentsPanel values={shared} usage={sharedUsage}
     busy={busy} isAdmin={user.role==='admin'}

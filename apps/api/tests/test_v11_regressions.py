@@ -1,5 +1,6 @@
 """Role-preserving V11 regression cases. All I/O is local synthetic data."""
 from tests.test_persona_qa import client, login, imported, approve, page, seo, publish, put_page
+from tests.test_dynamic_live_pages import master_template, new_page, activate
 from app import main
 
 
@@ -140,6 +141,50 @@ def test_archive_and_restore_only_unpublished_drafts(client):
     # tests/test_dynamic_live_pages.py for the live/unpublish/archive cycle).
     seo(client,auth,p);publish(client,auth,p)
     assert client.post(f'/api/pages/{p["id"]}/archive',headers=auth).status_code==200
+
+
+def test_delete_page_requires_confirm_and_hides_it_from_every_list(client):
+    """Delete is a soft-delete (Page.deleted_at), consistent with this
+    repo's 'archive, don't delete' rule: the Publication history behind a
+    page is immutable, so the row is kept and simply hidden everywhere
+    rather than removed, and it is never reachable again via the API."""
+    auth=login(client);t=approve(client,auth,imported(client,auth));p=page(client,auth,t)
+    missing_confirm=client.request('DELETE',f'/api/pages/{p["id"]}',headers=auth,json={'confirm':False})
+    assert missing_confirm.status_code==422
+    assert client.get(f'/api/pages/{p["id"]}',headers=auth).status_code==200
+
+    deleted=client.request('DELETE',f'/api/pages/{p["id"]}',headers=auth,json={'confirm':True})
+    assert deleted.status_code==200,deleted.text
+    assert deleted.json()=={'ok':True,'page_id':p['id']}
+
+    assert client.get('/api/pages',headers=auth).json()==[]
+    assert client.get('/api/pages?include_archived=true',headers=auth).json()==[]
+    assert client.get(f'/api/pages/{p["id"]}',headers=auth).status_code==404
+    # Not resurrectable through the normal page-lifecycle endpoints either.
+    assert client.post(f'/api/pages/{p["id"]}/restore',headers=auth).status_code==404
+    assert client.post(f'/api/pages/{p["id"]}/archive',headers=auth).status_code==404
+    assert client.request('DELETE',f'/api/pages/{p["id"]}',headers=auth,json={'confirm':True}).status_code==404
+
+
+def test_delete_page_works_on_an_archived_page_and_is_blocked_while_live(client):
+    auth=login(client)
+    t=approve(client,auth,imported(client,auth))
+    archived=page(client,auth,t,'To Be Archived Then Deleted')
+    assert client.post(f'/api/pages/{archived["id"]}/archive',headers=auth).status_code==200
+    deleted=client.request('DELETE',f'/api/pages/{archived["id"]}',headers=auth,json={'confirm':True})
+    assert deleted.status_code==200,deleted.text
+    assert client.get('/api/pages?include_archived=true',headers=auth).json()==[]
+
+    master=master_template(client,auth,'One Person Office — Approved 2026')
+    live=new_page(client,auth,master,'Live Page Not Deletable',
+                  'coworking/live-page-not-deletable-test','coworking')
+    assert activate(client,auth,live).status_code==200
+    blocked=client.request('DELETE',f'/api/pages/{live["id"]}',headers=auth,json={'confirm':True})
+    assert blocked.status_code==409,blocked.text
+    assert 'unpublish' in blocked.text.lower()
+    assert client.post(f"/api/pages/{live['id']}/unpublish",headers=auth,
+                       json={'target':f"page:{live['id']}"}).status_code==200
+    assert client.request('DELETE',f'/api/pages/{live["id"]}',headers=auth,json={'confirm':True}).status_code==200
 
 
 def test_template_annotations_and_highlight_preview(client):
