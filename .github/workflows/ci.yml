@@ -21,6 +21,46 @@ jobs:
       - name: Run Python tests
         working-directory: apps/api
         run: python -m pytest -q
+      - name: Validate Alembic migration chain against a fresh database
+        # The app's own test fixtures bootstrap schema via
+        # Base.metadata.create_all (see AGENTS.md: "0001_initial.py used
+        # Base.metadata.create_all, so later migrations cannot assume a
+        # clean historical baseline") -- that is deliberate and
+        # documented, but it means the pytest run above never actually
+        # exercises `alembic upgrade head` end to end. This step runs
+        # only the real migration chain against a throwaway database, so
+        # a broken or non-additive migration fails CI instead of being
+        # discovered on a real upgrade.
+        working-directory: apps/api
+        env:
+          DATABASE_URL: sqlite:////tmp/ci_migration_check.sqlite
+          JWT_SECRET: ci-migration-check-secret-32-chars-long
+          ADMIN_EMAIL: ci-check@example.test
+          ADMIN_PASSWORD: ci_migration_check_password_123
+        run: |
+          set -euo pipefail
+          rm -f /tmp/ci_migration_check.sqlite
+          alembic upgrade head
+          python3 - <<'PY'
+          import sqlite3
+          expected = {
+              "users", "templates", "shared_content", "redirects", "media",
+              "pages", "publications", "audit_log",
+              "lead_submissions", "template_revisions",
+          }
+          con = sqlite3.connect("/tmp/ci_migration_check.sqlite")
+          tables = {r[0] for r in con.execute(
+              "select name from sqlite_master where type='table'")}
+          missing = expected - tables
+          assert not missing, f"migration chain did not create: {missing}"
+          print(f"OK: alembic upgrade head created all {len(expected)} expected tables")
+          PY
+          # Re-running the chain against an already-migrated database must
+          # be a safe no-op -- this is the same idempotency property each
+          # migration's own guard (e.g. 0005's "if 'template_revisions' in
+          # inspector.get_table_names(): return") is supposed to provide.
+          alembic upgrade head
+          rm -f /tmp/ci_migration_check.sqlite
   frontend:
     runs-on: ubuntu-24.04
     steps:
