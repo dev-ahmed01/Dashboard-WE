@@ -47,3 +47,89 @@
 @media(max-width:900px){.we-leads-table .list-header,.we-leads-table .list-row{grid-template-columns:130px minmax(180px,1.4fr) 110px minmax(180px,1.2fr) 120px!important}
 .we-leads-table .list-header span:nth-child(3),.we-leads-table .list-header span:nth-child(4),.we-leads-table .list-row>span:nth-child(3),.we-leads-table .list-row>.we-lead-message{display:block!important}}
 @media(max-width:760px){.category-shell .content{padding-top:20px}.category-sidebar>.we-logo-lockup{width:205px;margin:4px 8px 16px}.we-shared-switch button{min-width:112px}.we-shared-panel{padding:20px}.we-leads-header{flex-direction:row;align-items:center}.we-leads-filters{max-width:100%}.category-pages-table .category-table-head,.category-pages-table .category-table-row{min-width:800px}}
+
+/* Property-module visual rhythm shared by Shared Components and Leads. */
+.category-shell .content:has(.we-shared-components),
+.category-shell .content:has(.we-leads-header){padding-top:22px;max-width:1400px}
+.category-sidebar>.we-logo-lockup.we-logo-light{
+  width:auto;align-self:stretch;justify-content:flex-start;
+  background:transparent;border:0;box-shadow:none;border-radius:0;
+  padding:5px 12px;margin:5px 5px 33px;gap:10px
+}
+.category-sidebar .we-logo-light .we-logo-mark{
+  width:29px;height:29px;flex-basis:29px
+}
+.category-sidebar .we-logo-light .we-logo-wordmark strong{
+  font-size:22px;color:#fff;letter-spacing:-.06em
+}
+.category-sidebar .we-logo-light .we-logo-wordmark small{
+  font-size:8px;color:#d7d7d7;letter-spacing:.2em;opacity:1
+}
+.we-shared-components{max-width:none}
+.we-shared-heading{margin-bottom:19px}
+.we-shared-heading h1,.we-leads-header h1{
+  font-size:30px;font-weight:750;letter-spacing:-.042em;line-height:1.2
+}
+.we-shared-live-label{font-size:11px;padding:7px 10px}
+.we-shared-switch,
+.we-leads-filters{
+  width:100%;display:grid;align-items:stretch;
+  gap:0;padding:0;margin:0 0 22px;
+  background:transparent;border:1px solid #e9e6e3;
+  border-radius:13px;overflow:hidden;box-shadow:none
+}
+.we-shared-switch{grid-template-columns:repeat(2,minmax(0,1fr))}
+.we-leads-filters{grid-template-columns:repeat(5,minmax(0,1fr))}
+.we-shared-switch button,.we-leads-filters button{
+  position:relative;display:flex;justify-content:center;align-items:center;
+  width:100%;min-width:0;min-height:46px;
+  padding:12px 15px;margin:0;border:0;border-radius:0;
+  background:#fff;color:#74706e;font-size:13px;
+  font-weight:650;line-height:1.2;box-shadow:none
+}
+.we-shared-switch button:not(:last-child),.we-leads-filters button:not(:last-child){
+  border-right:1px solid #eeecea
+}
+.we-shared-switch button.active,.we-leads-filters button.selected{
+  background:#fff7f7;color:#ed2024;box-shadow:none
+}
+.we-shared-switch button.active::after,.we-leads-filters button.selected::after{
+  position:absolute;content:"";height:3px;bottom:0;left:0;right:0;
+  background:#ed2024
+}
+.we-shared-panel{padding:20px 22px;border-radius:14px}
+.we-shared-panel-head{margin-bottom:16px}
+.we-shared-panel-head h2{font-size:20px;margin:0}
+.we-shared-panel-head>span{font-size:11px}
+.we-shared-review-list{gap:12px}
+.we-shared-review-card,
+.we-experience-groups .we-shared-review-card:first-child{
+  background:#fdfcfb;border:1px solid #ece9e6;
+  padding:16px 18px;border-radius:12px
+}
+.we-shared-review-card h3{font-size:15px;letter-spacing:-.025em;margin:0 0 14px}
+.we-shared-review-card .we-shared-fields{column-gap:16px;row-gap:13px}
+.we-shared-field{gap:6px}
+.we-shared-field>span{font-size:12px;font-weight:650}
+.we-shared-field input,.we-shared-field textarea{
+  font-size:13px;padding:9px 12px;border-radius:9px;min-height:40px;
+}
+.we-shared-field textarea{min-height:76px}
+.we-shared-bottom{margin-top:18px;padding-top:17px}
+.we-shared-bottom .primary{min-height:40px}
+.we-leads-header{margin-bottom:17px}
+.we-leads-filters{margin-bottom:19px}
+.we-leads-table .list-header,.we-leads-table .list-row{
+  padding:15px 18px;gap:14px
+}
+.we-leads-table .list-header{font-size:11px}
+.we-leads-table .list-row{min-height:70px}
+.we-leads-table .empty{padding:34px 18px}
+@media(max-width:760px){
+  .category-sidebar>.we-logo-lockup.we-logo-light{padding:4px 8px;margin:5px 7px 15px;max-width:210px}
+  .we-shared-heading h1,.we-leads-header h1{font-size:26px}
+  .we-shared-panel{padding:15px}
+  .we-shared-review-card{padding:14px}
+  .we-shared-switch,.we-leads-filters{margin-bottom:15px}
+  .we-shared-switch button,.we-leads-filters button{padding:10px 6px;font-size:11px;min-height:41px}
+}
