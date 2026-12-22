@@ -12,7 +12,7 @@ from fastapi import HTTPException
 from sqlalchemy import select
 from pydantic import BaseModel, Field
 
-from .models import Template, Page, Publication, SharedContent, AuditLog
+from .models import Template, Page, Publication, SharedContent, AuditLog, LeadSubmission
 
 
 logger = logging.getLogger(__name__)
@@ -130,3 +130,25 @@ class MediaAltUpdate(BaseModel):
 class RedirectInput(BaseModel):
     from_path:str
     to_path:str
+
+class LeadSubmissionInput(BaseModel):
+    """Contract the public WE site's forms submit against. See
+    docs/architecture/LEAD_FORMS_DATABASE.md for the WE-side forms this
+    corresponds to (the shared enquiry form and the per-page lead-magnet
+    banners)."""
+    form_key:str=Field(min_length=1,max_length=80)
+    source_path:str=Field(default='',max_length=255)
+    name:str=Field(default='',max_length=200)
+    email:str=Field(default='',max_length=255)
+    phone:str=Field(default='',max_length=50)
+    message:str=Field(default='',max_length=4000)
+    fields:dict=Field(default_factory=dict)
+
+class LeadStatusUpdate(BaseModel):
+    status:str=Field(pattern='^(new|contacted|qualified|closed|spam)$')
+
+def lead_json(lead: LeadSubmission):
+    return {'id': lead.id, 'form_key': lead.form_key, 'source_path': lead.source_path,
+            'name': lead.name, 'email': lead.email, 'phone': lead.phone,
+            'message': lead.message, 'fields': lead.fields, 'status': lead.status,
+            'created_at': lead.created_at.isoformat()}
