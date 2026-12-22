@@ -29,7 +29,7 @@ from-scratch rebuild (non-negotiable rule 2).
 | G1 | "Publish" only creates a local `/site/...` snapshot or patches already-deployed DOM; it does not trigger a WE rebuild/redeploy. Explicitly documented in `README.md` ("What is intentionally not yet connected"). This is a **scope decision to confirm with the client**, not an obvious bug — see the open question below. | `live_publication.py`, `dynamic_pages.py`, README |
 | G2 | WE's route list is duplicated by hand in `live_publication.py::CATALOGUE` and `official_templates.py::OFFICIAL_PAGES`, with per-page `EXPECTED`/`MIN_SECTIONS` section counts hardcoded in `refresh_official_templates.py`/`approved_sync.py`. Nothing fails until an operator re-runs the refresh script. | `apps/api/app/*.py` |
 | G3 | `apps/api/app/main.py` is a 1,464-line file with 54 inline `@app.*` routes spanning every domain (auth, users, templates, official-library, pages, publish/live, media, redirects, SEO, sitemap). No `APIRouter` split. | `apps/api/app/main.py` |
-| G5 | This session only has a depth-1 shallow clone of both repos; full history/secret-scan and CI run history were not reviewed in this pass. | n/a |
+| G5 | This review used a depth-1 shallow clone of both repos; full history/secret-scan and CI run history were not reviewed as part of it. | n/a |
 
 (G4, the WE-side one-person-office page-family duplication, is tracked
 in the WE copy of this document, not here.)
@@ -43,7 +43,7 @@ scan before Stage 1, per non-negotiable rule 17.
 
 | Stage | Scope | Repo(s) | Risk |
 |---|---|---|---|
-| 0 (this doc) | Discovery, `AGENTS.md` + architecture docs | both | none |
+| 0 (this doc) | Discovery, `CONTRIBUTING.md` + architecture docs | both | none |
 | 1 | Split `main.py` into `APIRouter` modules by domain, preserving every path/status/response shape, full existing `pytest` suite green | Dashboard-WE | low |
 | 2 | Single shared source of truth for the WE route list, consumed by both `live_publication.CATALOGUE` and WE's `source/data/pages.json`-driven composers | both | medium |
 | 3 | Resolve G1 — decide whether "publish" should trigger a real WE rebuild/redeploy, or stay a two-tier model (instant DOM patch + full rebuild only via WE's own CI) | both + deploy | depends on decision |

@@ -243,7 +243,7 @@ def _stable_current_alias(path: str, kind: str) -> str | None:
     stable `assets/{css,js}/current/<stem>.{css,js}` alias that keeps
     working across future WE releases even though the hash changes. CMS
     master snapshots bundled into Dashboard-WE are only an editorial
-    starting point (see AGENTS.md: "Treat existing Dashboard official_pages
+    starting point (see CONTRIBUTING.md: "Treat existing Dashboard official_pages
     snapshots as legacy compatibility data, not masters") and can carry a
     stale hash, so published pages must always reference the stable alias
     rather than whatever hash happened to be baked into the snapshot.
@@ -253,7 +253,7 @@ def _stable_current_alias(path: str, kind: str) -> str | None:
 
 
 # Footer category heading text -> the same NAV_GROUPS key navigation.js
-# matches on. Publications are immutable snapshots (see AGENTS.md): a page
+# matches on. Publications are immutable snapshots (see CONTRIBUTING.md): a page
 # published before the data-we-footer-group hook existed in WE's footer
 # markup carries whatever the footer looked like on the day it was
 # compiled, and never gets re-rendered from a newer master. Matching by
