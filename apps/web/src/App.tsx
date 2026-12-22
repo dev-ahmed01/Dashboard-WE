@@ -278,6 +278,8 @@ export default function App(){
   const [shared,setShared]=useState<Record<string,string>>({})
   const [sharedUsage,setSharedUsage]=useState<{key:string;pages:number;published_pages:number}[]>([])
   const [publicationInfo,setPublicationInfo]=useState<{published:{slug:string;seo:SEO;version:number}|null}|null>(null)
+  const [revisions,setRevisions]=useState<{current_version:number;revisions:{version:number;slug:string;published_at:string;is_live:boolean}[]}|null>(null)
+  const [showRevisions,setShowRevisions]=useState(false)
   const [redirects,setRedirects]=useState<{id:number;from_path:string;to_path:string}[]>([])
   const [redirectFrom,setRedirectFrom]=useState('')
   const [redirectTo,setRedirectTo]=useState('')
@@ -408,7 +410,7 @@ export default function App(){
     const result=await api<{access_token:string;user:{email:string;role:string}}>('/api/auth/login',{method:'POST',body:json({identifier:loginIdentifier,password:loginPassword})})
     accessToken=result.access_token;sessionStorage.setItem('emlen_access_token',accessToken);setUser(result.user);await refresh()
   })}
-  async function openPage(p:Page){if(!mayLeave())return;await action(async()=>{const data=await api<{page:Page;template:Template}>(`/api/pages/${p.id}`);setEditor(data);setSavedPage(structuredClone(data.page));api<typeof publicationInfo>(`/api/pages/${p.id}/publication-status`).then(setPublicationInfo).catch(showError);setActiveEditorSection(null);setFocusedPreviewField('');setCanvasMode(false);setCanvasSelection(null);setCanvasGroupId('')})}
+  async function openPage(p:Page){if(!mayLeave())return;await action(async()=>{const data=await api<{page:Page;template:Template}>(`/api/pages/${p.id}`);setEditor(data);setSavedPage(structuredClone(data.page));api<typeof publicationInfo>(`/api/pages/${p.id}/publication-status`).then(setPublicationInfo).catch(showError);setActiveEditorSection(null);setFocusedPreviewField('');setCanvasMode(false);setCanvasSelection(null);setCanvasGroupId('');setRevisions(null);setShowRevisions(false)})}
   async function createPage(){await action(async()=>{
     if(!newName.trim()||!selectedTemplate)throw new Error('Enter a page name and select a template')
     const selected=templates.find(t=>t.id===selectedTemplate)
@@ -527,7 +529,21 @@ export default function App(){
       if(dirty){const saved=await api<Page>(`/api/pages/${p.id}`,{method:'PUT',body:json({title:p.title,slug:p.slug,values:p.values,seo:p.seo,edit_version:p.edit_version})});setEditor(prev=>prev?{...prev,page:saved}:prev);setSavedPage(structuredClone(saved))}
       await api(`/api/pages/${p.id}/publish`,{method:'POST'})
       const latest=await api<{page:Page;template:Template}>(`/api/pages/${p.id}`)
-      setEditor(latest);setSavedPage(structuredClone(latest.page));api<typeof publicationInfo>(`/api/pages/${p.id}/publication-status`).then(setPublicationInfo).catch(showError);await refresh();notify('Published to the local CMS only. The live WordPress website is unchanged.')
+      setEditor(latest);setSavedPage(structuredClone(latest.page));api<typeof publicationInfo>(`/api/pages/${p.id}/publication-status`).then(setPublicationInfo).catch(showError);setRevisions(null);setShowRevisions(false);await refresh();notify('Published to the local CMS only. The live WordPress website is unchanged.')
+    })
+  }
+  async function toggleRevisions(){
+    if(!editor)return
+    if(showRevisions){setShowRevisions(false);return}
+    await action(async()=>{setRevisions(await api(`/api/pages/${editor.page.id}/revisions`));setShowRevisions(true)})
+  }
+  async function viewRevision(version:number){
+    if(!editor)return
+    await action(async()=>{
+      const rev=await api<{html:string}>(`/api/pages/${editor.page.id}/revisions/${version}`)
+      const url=URL.createObjectURL(new Blob([rev.html],{type:'text/html'}))
+      window.open(url,'_blank','noopener')
+      setTimeout(()=>URL.revokeObjectURL(url),60000)
     })
   }
   async function fullPreview(section?:string){if(!editor)return;await action(async()=>{
@@ -1564,6 +1580,18 @@ export default function App(){
       <div className="we-editor-secondary-actions">
         <button className="outline" onClick={()=>fullPreview()} disabled={busy}>Full-page preview <ArrowUpRight size={16}/></button>
         <button type="button" className="outline" onClick={downloadDraftHtml} disabled={busy}><Download size={15}/> Download HTML</button>
+        {!!editor.page.published_version&&<div className="we-revisions-wrap">
+          <button type="button" className="outline" onClick={toggleRevisions} disabled={busy} aria-expanded={showRevisions}>History</button>
+          {showRevisions&&revisions&&<div className="we-revisions-panel" role="menu">
+            <div className="we-revisions-heading">Published versions</div>
+            {revisions.revisions.map(r=><div className="we-revision-row" key={r.version}>
+              <span>v{r.version}{r.is_live&&<em className="we-revision-live">Live</em>}</span>
+              <span className="we-revision-date">{new Date(r.published_at).toLocaleString()}</span>
+              <button type="button" className="quiet-action" onClick={()=>viewRevision(r.version)}>View <ArrowUpRight size={13}/></button>
+            </div>)}
+            {!revisions.revisions.length&&<div className="we-revision-row empty">No published versions yet.</div>}
+          </div>}
+        </div>}
         <button className="outline" onClick={enableRepeatersOnThisPage} disabled={busy||dirty}><Plus size={15}/> Enable / refresh repeaters</button>
         {hasFixedLinkOrIcon&&user.role==='admin'&&<button className="outline" onClick={enableLinksAndIconsOnThisPage} disabled={busy||dirty}><LockKeyhole size={15}/> Enable links & icons</button>}
       </div>

@@ -401,3 +401,33 @@ def publication_status(page_id:int,db:Session=Depends(get_db),_:User=Depends(cur
     return {'draft':{'slug':p.slug,'seo':p.seo,'edit_version':p.edit_version},
       'published':({'slug':pub.slug,'version':pub.version,'seo':pub.seo_snapshot or {}} if pub else None),
       'has_unpublished_changes':bool(pub and p.edit_version>p.published_edit_version)}
+
+
+@router.get('/api/pages/{page_id}/revisions')
+def list_revisions(page_id:int,db:Session=Depends(get_db),_:User=Depends(current_user)):
+    """Every Publication row is already an immutable, append-only snapshot
+    of one published version (see publish() above) -- this just surfaces
+    that history instead of leaving it only queryable by hand. Metadata
+    only (no html) to keep the list light; fetch one revision's full html
+    with GET .../revisions/{version}."""
+    p=get_page(db,page_id)
+    revisions=db.scalars(
+        select(Publication).where(Publication.page_id==page_id).order_by(Publication.version.desc())
+    ).all()
+    return {'current_version':p.published_version,
+            'revisions':[{'version':r.version,'slug':r.slug,'published_at':r.published_at.isoformat(),
+                           'seo':r.seo_snapshot or {},'is_live':r.version==p.published_version}
+                          for r in revisions]}
+
+
+@router.get('/api/pages/{page_id}/revisions/{version}')
+def read_revision(page_id:int,version:int,db:Session=Depends(get_db),_:User=Depends(current_user)):
+    """Full html for one past published version, e.g. to preview what an
+    older revision looked like. Does not restore or republish it -- see
+    docs/architecture/STAGE4_REMAINING.md for why rollback is out of
+    scope for this pass."""
+    get_page(db,page_id)
+    rev=db.scalar(select(Publication).where(Publication.page_id==page_id,Publication.version==version))
+    if not rev:fail(404,'Revision not found')
+    return {'version':rev.version,'slug':rev.slug,'published_at':rev.published_at.isoformat(),
+            'seo':rev.seo_snapshot or {},'html':rev.html}

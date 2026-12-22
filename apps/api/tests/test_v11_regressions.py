@@ -21,6 +21,38 @@ def test_seo_from_publication_snapshot_only(client):
     assert client.get('/api/seo/status',headers=auth).json()['noindex']==1
 
 
+def test_revision_history_lists_every_publish_and_fetches_one(client):
+    """Publication rows are already immutable per-version snapshots; this
+    surfaces that history via the API (Stage 4's 'revisions' item) rather
+    than leaving it only queryable from the database directly."""
+    auth=login(client);t=approve(client,auth,imported(client,auth));p=page(client,auth,t)
+    seo(client,auth,p,noindex=False)
+    first=publish(client,auth,p)
+    assert first['version']==1
+    none_yet=client.get(f'/api/pages/{p["id"]}/revisions',headers=auth).json()
+    assert none_yet['current_version']==1
+    assert len(none_yet['revisions'])==1
+    assert none_yet['revisions'][0]=={'version':1,'slug':p['slug'],
+        'published_at':none_yet['revisions'][0]['published_at'],
+        'seo':none_yet['revisions'][0]['seo'],'is_live':True}
+
+    put_page(client,p['id'],auth,{'title':'Revised title'})
+    second=publish(client,auth,p)
+    assert second['version']==2
+    listed=client.get(f'/api/pages/{p["id"]}/revisions',headers=auth).json()
+    assert listed['current_version']==2
+    versions=[r['version'] for r in listed['revisions']]
+    assert versions==[2,1]  # newest first
+    live_flags={r['version']:r['is_live'] for r in listed['revisions']}
+    assert live_flags=={2:True,1:False}
+
+    old=client.get(f'/api/pages/{p["id"]}/revisions/1',headers=auth).json()
+    assert old['version']==1
+    assert '<html' in old['html'].lower()
+    assert client.get(f'/api/pages/{p["id"]}/revisions/999',headers=auth).status_code==404
+    assert client.get(f'/api/pages/{p["id"]}/revisions').status_code==401  # staff-only
+
+
 def test_unsaved_preview_renders_form_values_without_persisting(client):
     auth=login(client);t=approve(client,auth,imported(client,auth),{'Custom office summary':'page'});p=page(client,auth,t)
     field=next(f for f in t['fields'] if f['mode']=='page')
