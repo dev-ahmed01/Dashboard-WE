@@ -13,14 +13,14 @@ from sqlalchemy import select, func, text
 from sqlalchemy.orm import Session
 from ..config import get_settings
 from ..db import get_db
-from ..models import User, Template, Page
+from ..models import User, Template, Page, TemplateRevision
 from ..security import admin, current_user
 from ..storage import ObjectStore
 from bs4 import BeautifulSoup
 from ..template_engine import extract, render, SAFE_URL, SAFE_CLASS, is_safe_link, HEADINGS
 from ..section_editor import edit_sections
 from ..official_templates import OFFICIAL_PAGES, read_only_section
-from ..deps import audit, fail, template_json, globals_dict, get_template, DeleteTemplatesRequest, FieldConfig, TemplateMapping, SectionEdit
+from ..deps import audit, fail, template_json, globals_dict, get_template, snapshot_template_revision, DeleteTemplatesRequest, FieldConfig, TemplateMapping, SectionEdit
 
 router = APIRouter()
 
@@ -101,6 +101,7 @@ async def import_template(file:UploadFile=File(...),name:str='',category:str='So
     ObjectStore().put(key,source.encode('utf-8'),'text/html')
     t=Template(name=(name.strip() or PurePath(file.filename).stem)[:200],category=category[:80],object_key=key,sections=sections,fields=fields)
     db.add(t);db.flush()
+    snapshot_template_revision(db,t,'template_import')
     audit(db,user,'template_import',str(t.id),{'sections':len(sections),'fields':len(fields)})
     db.commit();db.refresh(t)
     return template_json(t)
@@ -153,6 +154,7 @@ def save_mapping(template_id:int,payload:TemplateMapping,db:Session=Depends(get_
                     for i,s in enumerate(payload.sections)]
     t.approved=payload.approved
     t.version+=1
+    snapshot_template_revision(db,t,'mapping_update')
     audit(db,user,'mapping_update',str(t.id),{'approved':t.approved})
     db.commit()
     return template_json(t)
@@ -186,6 +188,7 @@ def edit_template_sections(template_id:int,payload:SectionEdit,db:Session=Depend
          else f'templates/{uuid4().hex}.html')
     store.put(key,updated.encode('utf-8'),'text/html')
     t.object_key=key;t.sections=sections;t.fields=fields;t.version+=1
+    snapshot_template_revision(db,t,'template_section_'+payload.operation)
     audit(db,user,'template_section_'+payload.operation,str(t.id),{'section_id':payload.section_id,'source_template_id':payload.source_template_id,'ordered_section_ids':payload.ordered_section_ids})
     db.commit()
     return template_json(t)
@@ -222,9 +225,45 @@ def redetect_template(template_id:int,db:Session=Depends(get_db),user:User=Depen
     ObjectStore().put(new_key,fresh_source.encode('utf-8'),'text/html')
     t.object_key=new_key
     t.sections=sections;t.fields=fields;t.approved=False;t.version+=1
+    snapshot_template_revision(db,t,'template_redetect')
     audit(db,user,'template_redetect',str(t.id),{'before':previous,'after':len(sections),'fields':len(fields)})
     db.commit()
     return template_json(t)
+
+
+@router.get('/api/templates/{template_id}/revisions')
+def list_template_revisions(template_id:int,db:Session=Depends(get_db),_:User=Depends(current_user)):
+    """Read-only release history (Stage 4's 'versioned template release
+    mechanism'). One row per version since TemplateRevision started being
+    written -- a template created before this shipped has no earlier rows,
+    only whichever versions it moves through from here on."""
+    t=get_template(db,template_id)
+    revisions=db.scalars(
+        select(TemplateRevision).where(TemplateRevision.template_id==template_id)
+        .order_by(TemplateRevision.version.desc())
+    ).all()
+    return {'current_version':t.version,
+            'revisions':[{'version':r.version,'action':r.action,'approved':r.approved,
+                           'section_count':len(r.sections),'field_count':len(r.fields),
+                           'created_at':r.created_at.isoformat(),'is_current':r.version==t.version}
+                          for r in revisions]}
+
+
+@router.get('/api/templates/{template_id}/revisions/{version}')
+def read_template_revision(template_id:int,version:int,db:Session=Depends(get_db),_:User=Depends(current_user)):
+    """Preview one past template version's markup, rendered the same way
+    template_preview() renders the current one, so an admin can actually
+    see what changed rather than just reading section/field counts."""
+    get_template(db,template_id)
+    rev=db.scalar(select(TemplateRevision).where(
+        TemplateRevision.template_id==template_id,TemplateRevision.version==version))
+    if not rev:fail(404,'Revision not found')
+    try:
+        src=ObjectStore().get(rev.object_key).decode('utf-8')
+    except Exception:
+        fail(404,'Source for this revision is no longer available')
+    html=render(src,rev.fields,{},globals_dict(db))
+    return {'version':rev.version,'action':rev.action,'created_at':rev.created_at.isoformat(),'html':html}
 
 
 @router.get('/api/templates/{template_id}/preview',response_class=HTMLResponse)

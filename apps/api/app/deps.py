@@ -12,10 +12,28 @@ from fastapi import HTTPException
 from sqlalchemy import select
 from pydantic import BaseModel, ConfigDict, Field
 
-from .models import Template, Page, Publication, SharedContent, AuditLog, LeadSubmission
+from .models import Template, Page, Publication, SharedContent, AuditLog, LeadSubmission, TemplateRevision
 
 
 logger = logging.getLogger(__name__)
+
+
+def snapshot_template_revision(db, t: Template, action: str):
+    """Record the immutable history row for a Template version. Call this
+    right after bumping t.version (and any other field changes) and before
+    db.commit() -- see TemplateRevision's docstring in models.py. Uses
+    merge-on-conflict semantics implicitly via the unique (template_id,
+    version) constraint: if a revision for this exact version already
+    exists (shouldn't happen since version always increases), this is a
+    silent no-op rather than a crash, so a retried request can't 500."""
+    exists = db.scalar(select(TemplateRevision.id).where(
+        TemplateRevision.template_id == t.id, TemplateRevision.version == t.version))
+    if exists:
+        return
+    db.add(TemplateRevision(
+        template_id=t.id, version=t.version, action=action, object_key=t.object_key,
+        sections=t.sections, fields=t.fields, approved=t.approved,
+    ))
 
 
 def audit(db, user, action, subject, details=None):

@@ -6,6 +6,7 @@ official bootstrap catalogue.
 """
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from .deps import snapshot_template_revision
 from .models import AuditLog, Page, Publication, Redirect, Template
 from .official_templates import OFFICIAL_PAGES, fetch_official, make_template
 from .storage import ObjectStore
@@ -103,6 +104,7 @@ def sync_current_officials(db: Session, actor, dry_run: bool = False) -> dict:
         )
         db.add(template)
         db.flush()
+        snapshot_template_revision(db, template, 'official_library_current_sync')
         snapshot = {
             "id": template.id, "name": template.name,
             "category": template.category, "approved": True,

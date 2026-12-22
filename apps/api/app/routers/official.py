@@ -15,7 +15,7 @@ from ..approved_sync import sync_current_officials
 from ..official_templates import OFFICIAL_PAGES, SOLUTION_PAGE_CODES, official_key, legacy_official_key, fetch_official, make_template, refine_existing
 from ..shared_modules import bootstrap_shared_modules
 from ..solution_repair import repair_legacy_solutions, consolidate_published_solutions, master_solution_template, map_values_to_master
-from ..deps import logger, audit, template_json, get_template
+from ..deps import logger, audit, template_json, get_template, snapshot_template_revision
 from .templates import remove_templates
 
 router = APIRouter()
@@ -85,6 +85,7 @@ def bootstrap_official(db:Session=Depends(get_db),user:User=Depends(admin)):
                 existing.fields=fields
                 existing.sections=sections
                 existing.version+=1
+                snapshot_template_revision(db,existing,'official_template_editor_repair')
                 count=0
                 for page in db.scalars(select(Page).where(
                     Page.template_id==existing.id)).all():
@@ -158,6 +159,7 @@ def bootstrap_official(db:Session=Depends(get_db),user:User=Depends(admin)):
             t=Template(name=item.title,category=item.category,object_key=key,
                        fields=fields,sections=sections,version=1,approved=True)
             db.add(t);db.flush()
+            snapshot_template_revision(db,t,'official_template_seed')
             slug=item.page_slug
             occupied=db.scalar(select(Page.id).where(Page.slug==slug))
             if occupied:
