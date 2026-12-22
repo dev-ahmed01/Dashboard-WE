@@ -344,3 +344,64 @@ def test_footer_registry_sorts_by_category_self_excludes_and_falls_back(client):
     assert '/managed-office/two-desk-office-test/' not in after_offices
     # The page content itself is untouched, not deleted.
     assert client.get(f"/api/pages/{offices_page['id']}",headers=auth).status_code==200
+
+
+def test_footer_registry_matches_legacy_publications_by_heading_text():
+    """Publications are immutable (AGENTS.md): a page published before the
+    data-we-footer-group hook existed in WE's footer markup still carries
+    whatever footer HTML was baked in on the day it was compiled, and is
+    never re-rendered from a newer master. apply_footer_registry() must
+    still find the right columns on such a page -- by the same heading
+    text every footer revision has always shipped -- not only on pages
+    (re)published after the hook was added."""
+    from unittest.mock import patch
+    from bs4 import BeautifulSoup
+    from app.dynamic_pages import apply_footer_registry
+
+    legacy_footer = '''
+    <footer class="we-universal-footer"><div class="we-footer-inner">
+      <nav class="we-footer-solutions" aria-label="Workspace solutions">
+        <h4>Solutions</h4>
+        <div class="we-footer-link-group"><h5>Offices</h5><ul>
+          <li><a href="/managed-office/south-bangalore/">Managed Offices</a></li>
+        </ul></div>
+        <div class="we-footer-link-group"><h5>Enterprise</h5><ul>
+          <li><a href="/managed-office/enterprise-gcc/">Enterprise &amp; GCC</a></li>
+        </ul></div>
+      </nav>
+      <div class="we-footer-properties"><h4>Workspaces</h4><ul>
+        <li><a href="/locations/">All workspaces</a></li>
+      </ul></div>
+    </div></footer>'''
+    soup = BeautifulSoup(legacy_footer, 'html.parser')
+
+    fake_links = [
+        {'group': 'managed-office', 'name': '2 Person Office', 'kind': 'Solution',
+         'path': '/managed-office/2-person-office/'},
+        {'group': 'enterprise', 'name': 'GCC Hub', 'kind': 'Solution',
+         'path': '/enterprise/gcc-hub/'},
+        {'group': 'locations', 'name': 'Koramangala', 'kind': 'Property',
+         'path': '/spaces/koramangala/'},
+        {'group': 'managed-office', 'name': 'Self', 'kind': 'Solution',
+         'path': '/here/'},
+    ]
+    with patch('app.dynamic_pages.dynamic_navigation', return_value=fake_links):
+        apply_footer_registry(soup, db=None, exclude_path='/here/')
+
+    offices_ul = soup.find('h5', string='Offices').find_next_sibling('ul')
+    assert any(a['href'] == '/managed-office/2-person-office/' for a in offices_ul.find_all('a'))
+    assert not any(a['href'] == '/here/' for a in offices_ul.find_all('a'))
+
+    # "Enterprise" has its own real column in this legacy footer (no
+    # dedicated data-we-footer-group column, since it predates that hook) --
+    # the registry's 'enterprise' group isn't in _FOOTER_HEADING_GROUPS, so
+    # it falls back to a newly-created generic "More" list instead of being
+    # silently dropped or misfiled into the real Enterprise column.
+    enterprise_ul = soup.find('h5', string='Enterprise').find_next_sibling('ul')
+    assert not any('gcc-hub' in a['href'] for a in enterprise_ul.find_all('a'))
+    more = soup.find(id='we-footer-cms-solutions')
+    assert more is not None and more.get('hidden') is None
+    assert any(a['href'] == '/enterprise/gcc-hub/' for a in more.find_all('a'))
+
+    workspaces_ul = soup.find('h4', string='Workspaces').find_next_sibling('ul')
+    assert any(a['href'] == '/spaces/koramangala/' for a in workspaces_ul.find_all('a'))

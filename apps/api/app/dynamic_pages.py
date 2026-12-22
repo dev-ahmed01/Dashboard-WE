@@ -252,6 +252,75 @@ def _stable_current_alias(path: str, kind: str) -> str | None:
     return f"/assets/{kind}/current/{match.group(1)}.{kind}" if match else None
 
 
+# Footer category heading text -> the same NAV_GROUPS key navigation.js
+# matches on. Publications are immutable snapshots (see AGENTS.md): a page
+# published before the data-we-footer-group hook existed in WE's footer
+# markup carries whatever the footer looked like on the day it was
+# compiled, and never gets re-rendered from a newer master. Matching by
+# the heading text next to each list -- present in every footer revision
+# this site has ever shipped -- means the fix also reaches those older,
+# already-published pages, not only ones (re)published after today.
+_FOOTER_HEADING_GROUPS = {
+    "office spaces": "managed-office", "offices": "managed-office",
+    "coworking": "coworking",
+    "meeting & events": "meeting-events", "meetings & events": "meeting-events",
+    "virtual office": "virtual-office",
+}
+
+
+def _footer_group_list(soup, group: str):
+    """The <ul> for a footer category, by data attribute first, else by
+    the <h5> heading text next to it (see _FOOTER_HEADING_GROUPS)."""
+    tagged = soup.select_one(f'ul[data-we-footer-group="{group}"]')
+    if tagged is not None:
+        return tagged
+    for heading, key in _FOOTER_HEADING_GROUPS.items():
+        if key != group:
+            continue
+        h5 = soup.find("h5", string=lambda s: s and s.strip().lower() == heading)
+        if h5 is not None:
+            ul = h5.find_next_sibling("ul")
+            if ul is not None:
+                return ul
+    return None
+
+
+def _footer_fallback_list(soup):
+    """The generic 'More' bucket: by id first, else by its heading text,
+    else create one so even a footer with no fallback container at all
+    (an older publication) can still carry an ungrouped category."""
+    container = soup.find(id="we-footer-cms-solutions")
+    if container is not None:
+        return container, container.find("ul")
+    h5 = soup.find("h5", string=lambda s: s and s.strip().lower() == "more")
+    if h5 is not None:
+        ul = h5.find_next_sibling("ul")
+        if ul is not None:
+            return h5.parent, ul
+    solutions_nav = soup.find("nav", attrs={"aria-label": "Workspace solutions"})
+    if solutions_nav is None:
+        return None, None
+    container = soup.new_tag("div", id="we-footer-cms-solutions")
+    container["class"] = "we-footer-link-group we-footer-cms-solutions"
+    container["hidden"] = ""
+    heading = soup.new_tag("h5")
+    heading.string = "More"
+    ul = soup.new_tag("ul")
+    container.append(heading)
+    container.append(ul)
+    solutions_nav.append(container)
+    return container, ul
+
+
+def _footer_properties_list(soup):
+    """The Workspaces <ul>: by id first, else by its heading text."""
+    tagged = soup.find(id="we-footer-properties-list")
+    if tagged is not None:
+        return tagged
+    h4 = soup.find("h4", string=lambda s: s and s.strip() == "Workspaces")
+    return h4.find_next_sibling("ul") if h4 is not None else None
+
+
 def apply_footer_registry(soup, db, exclude_path: str | None = None) -> None:
     """Fill in the footer's category lists from the same registry nav uses.
 
@@ -271,9 +340,8 @@ def apply_footer_registry(soup, db, exclude_path: str | None = None) -> None:
         links = dynamic_navigation(db)
     except Exception:
         return  # Footer still works without CMS links; never fail the page over this.
-    solutions_more = soup.find(id="we-footer-cms-solutions")
-    solutions_more_ul = solutions_more.find("ul") if solutions_more else None
-    properties_ul = soup.find(id="we-footer-properties-list")
+    solutions_more, solutions_more_ul = _footer_fallback_list(soup)
+    properties_ul = _footer_properties_list(soup)
     added_more = False
     for item in links:
         path = item.get("path")
@@ -281,7 +349,7 @@ def apply_footer_registry(soup, db, exclude_path: str | None = None) -> None:
             continue  # never link a page to itself in its own footer
         is_solution = item.get("kind") in ("Solution", "Solution Category")
         if is_solution:
-            target = soup.select_one(f'ul[data-we-footer-group="{item.get("group")}"]') or solutions_more_ul
+            target = _footer_group_list(soup, item.get("group") or "") or solutions_more_ul
         elif item.get("kind") == "Property":
             target = properties_ul
         else:
