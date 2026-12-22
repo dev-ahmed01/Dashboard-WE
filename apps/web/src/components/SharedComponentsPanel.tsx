@@ -47,10 +47,24 @@ export default function SharedComponentsPanel({values,usage,busy,isAdmin,onChang
     }
   }
 
+  const experienceStats=active.id==='experience'?keys.filter(key=>key.startsWith('module_experience_stat_')):[]
+  const experienceValueGroups=new Map<number,string[]>()
+  const experienceOther:string[]=[]
+  if(active.id==='experience'){
+    for(const key of keys){
+      if(experienceStats.includes(key))continue
+      const matched=/^module_experience_value(\d+)_/.exec(key)
+      if(matched){
+        const index=Number(matched[1])
+        experienceValueGroups.set(index,[...(experienceValueGroups.get(index)||[]),key])
+      }else experienceOther.push(key)
+    }
+  }
+
   function field(key:string,grouped=false){
     const value=values[key]||''
     const usageInfo=usageMap.get(key)
-    const label=grouped?key.replace(/^module_reviews_item\d+_/,'').replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase()):nameFor(key,active.prefix)
+    const label=grouped?key.replace(/^module_(?:reviews_item|experience_value)\d+_/,'').replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase()):nameFor(key,active.prefix)
     return <label key={key} className={'we-shared-field'+(isLong(key,value)?' is-wide':'')}>
       <span>{label}</span>
       {isLong(key,value)
@@ -84,8 +98,20 @@ export default function SharedComponentsPanel({values,usage,busy,isAdmin,onChang
             <div className="we-shared-fields">{groupKeys.sort((a,b)=>orderReviewField(a)-orderReviewField(b)||a.localeCompare(b)).map(key=>field(key,true))}</div>
           </section>)}
         {!keys.length&&<p className="we-shared-empty">No reviews yet.</p>}
-      </div>:<div className="we-shared-fields">
-        {keys.map(key=>field(key))}
+      </div>:<div className="we-shared-review-list we-experience-groups">
+        {!!experienceStats.length&&<section className="we-shared-review-card" aria-label="Experience statistics">
+          <h3>Key figures</h3>
+          <div className="we-shared-fields">{experienceStats.map(key=>field(key))}</div>
+        </section>}
+        {[...experienceValueGroups.entries()].sort(([a],[b])=>a-b).map(([index,groupKeys])=>
+          <section className="we-shared-review-card" key={index} aria-label={'Experience value '+index}>
+            <h3>Value {index}</h3>
+            <div className="we-shared-fields">{groupKeys.sort((a,b)=>a.includes('_title')?-1:b.includes('_title')?1:a.localeCompare(b)).map(key=>field(key,true))}</div>
+          </section>)}
+        {!!experienceOther.length&&<section className="we-shared-review-card" aria-label="Other experience settings">
+          <h3>Experience settings</h3>
+          <div className="we-shared-fields">{experienceOther.map(key=>field(key))}</div>
+        </section>}
         {!keys.length&&<p className="we-shared-empty">No experience fields yet.</p>}
       </div>}
       <div className="we-shared-bottom">

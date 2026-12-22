@@ -49,7 +49,7 @@ def run():
         assert px(".category-tabs button") == 14, "Tab labels should be 14px"
         assert px(".category-sidebar .nav-item") == 13, "Sidebar label should be 13px"
         assert px(".category-table-head") == 11, "Table header should be 11px"
-        assert px(".category-shell .topbar", "height") == 68, "Top bar should be 68px"
+        assert page.locator(".category-shell .topbar").is_hidden(), "Redundant account breadcrumb bar must be hidden"
         page.screenshot(path=str(OUT/"01_admin_dashboard.png"))
 
         # First-time administrator: upload a real HTML fragment and map one variable field.
@@ -93,10 +93,10 @@ def run():
         page.locator(".tabs").get_by_role("tab", name="All Pages").click()
         page.locator(".navigation").get_by_role("button", name="Property").click()
         expect(page.get_by_role("heading", name="Property", exact=True)).to_be_visible()
-        expect(page.get_by_text("Workspace Property", exact=False).first).to_be_visible(timeout=30000)
+        expect(page.locator(".category-tabs").get_by_role("tab", name="All Pages")).to_be_visible(timeout=30000)
         page.locator(".navigation").get_by_role("button", name="Category").click()
         expect(page.get_by_role("heading", name="Category", exact=True)).to_be_visible()
-        expect(page.get_by_text("Managed Offices", exact=False).first).to_be_visible(timeout=30000)
+        expect(page.locator(".category-tabs").get_by_role("tab", name="Edit Template")).to_be_visible(timeout=30000)
         assert page.locator(".module-blueprint").count() == 0
         assert page.locator(".module-preload").count() == 0
         assert page.get_by_text("CONTENT MANAGEMENT").count() == 0

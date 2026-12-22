@@ -1419,13 +1419,15 @@ export default function App(){
     </div>
   }
 
+  const livePageIds=new Set(liveTargets.filter(t=>t.live).map(t=>t.live!.page_id))
+  const isPageLive=(p:Page)=>livePageIds.has(p.id)
   const mapping=templates.find(t=>t.id===mappingId)||uploaded
   const activeModule=isModuleNav(nav)?nav:'Category'
   const moduleTemplates=templates.filter(t=>moduleOfCategory(t.category)===activeModule)
   const modulePages=pages.filter(p=>moduleOfCategory(
     templates.find(t=>t.id===p.template_id)?.category||p.template_category||'Solution Category'
   )===activeModule)
-  const visiblePages=pages.filter(p=>(nav==='Saved Drafts'?(p.status==='draft'||p.has_unpublished_changes):nav==='Published'?p.status==='published':filter==='All'?true:filter==='Draft'?(p.status==='draft'||p.has_unpublished_changes):p.status==='published'))
+  const visiblePages=pages.filter(p=>(nav==='Saved Drafts'?!isPageLive(p):nav==='Published'?isPageLive(p):filter==='All'?true:filter==='Draft'?!isPageLive(p):isPageLive(p)))
   const categoryPages=visiblePages.filter(p=>{
     if(!modulePages.some(modulePage=>modulePage.id===p.id))return false
     const search=pageSearch.trim().toLowerCase()
@@ -1463,8 +1465,6 @@ export default function App(){
   // Whether each page is live on the real public website right now - not the
   // same as p.published_version, which is also set by the local-preview-only
   // publish flow. Archiving is only unsafe while a page is actually live.
-  const livePageIds=new Set(liveTargets.filter(t=>t.live).map(t=>t.live!.page_id))
-  const isPageLive=(p:Page)=>livePageIds.has(p.id)
   const selectedHasPublished=modulePages.some(p=>selectedPageIds.includes(p.id)&&isPageLive(p))
   function chooseTemplateFile(file:File|null){
     if(file&&(!file.name.toLowerCase().endsWith('.html')||file.size>8*1024*1024)){
@@ -1728,7 +1728,7 @@ export default function App(){
         <div className="category-filters" role="group" aria-label="Page status filter">
           {(['All','Published','Draft'] as const).map(name=>
             <button type="button" key={name} className={filter===name?'active':''} aria-pressed={filter===name} onClick={()=>{setFilter(name);setSelectedPageIds([])}}>
-              {name} <span>{name==='All'?modulePages.length:name==='Published'?modulePages.filter(p=>p.status==='published').length:modulePages.filter(p=>p.status==='draft'||p.has_unpublished_changes).length}</span>
+              {name} <span>{name==='All'?modulePages.length:name==='Published'?modulePages.filter(isPageLive).length:modulePages.filter(p=>!isPageLive(p)).length}</span>
             </button>
           )}
         </div>
@@ -1744,13 +1744,13 @@ export default function App(){
             const ids=categoryPages.map(p=>p.id)
             setSelectedPageIds(selected=>e.target.checked?[...new Set([...selected,...ids])]:selected.filter(id=>!ids.includes(id)))
           }} disabled={!categoryPages.length}/>
-          <span>Page Name</span><span>Template</span><span>Status</span><span>Push to live</span><span className="category-action-title">Action</span>
+          <span>Page Name</span><span>Template</span><span>Status</span><span>Destination / Publishing</span><span className="category-action-title">Action</span>
         </div>
         {categoryPages.map(p=><div className="category-table-row" key={p.id}>
           <input type="checkbox" aria-label={'Select '+p.title} checked={selectedPageIds.includes(p.id)} onChange={e=>setSelectedPageIds(ids=>e.target.checked?[...ids,p.id]:ids.filter(id=>id!==p.id))}/>
           <div className="category-page-name"><strong>{p.title}</strong><span>{'/'+p.slug+'/'}</span></div>
           <div className="category-template-name">{templates.find(t=>t.id===p.template_id)?.name||p.template_name||'Previously removed template'}</div>
-          <div><span className={'category-status '+(p.status==='published'?'category-published':'category-draft')}>{p.status==='published'?'Published':'Draft'}</span>{p.has_unpublished_changes&&<small className="category-draft-indicator">Unpublished changes</small>}</div>
+          <div><span className={'category-status '+(isPageLive(p)?'category-published':'category-draft')}>{isPageLive(p)?'Published':'Draft'}</span>{isPageLive(p)&&p.has_unpublished_changes&&<small className="category-draft-indicator">Draft changes available</small>}</div>
           <LivePushCell pageId={p.id} pageTitle={p.title}
             category={templates.find(t=>t.id===p.template_id)?.category||p.template_category||''}
             sourceUrl={p.source_url}

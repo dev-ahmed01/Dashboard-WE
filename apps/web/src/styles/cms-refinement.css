@@ -1,0 +1,49 @@
+/* Compact CMS chrome and approved brand imagery. */
+.category-shell .topbar{display:none!important}
+.category-shell .content{padding-top:28px}
+.category-shell .page-top:not(.we-editor-header) .small-label,
+.category-shell .page-top:not(.we-editor-header) p{display:none}
+.we-logo-lockup .we-logo-official{display:block;width:100%;height:auto;max-width:194px;max-height:48px;object-fit:contain}
+.category-sidebar>.we-logo-lockup{display:flex;align-items:center;justify-content:center;align-self:stretch;margin:3px 5px 40px;padding:13px 10px;background:#fff;border-radius:12px}
+.login-brand .we-logo-lockup{max-width:220px}
+.login-brand .we-logo-official{max-width:205px}
+/* The destination is informational; publishing has one clear action per page. */
+.category-pages-table .category-table-head,.category-pages-table .category-table-row{
+ grid-template-columns:26px minmax(150px,1.7fr) minmax(116px,1.15fr) minmax(84px,.8fr) minmax(150px,1.2fr) 40px;
+ gap:12px
+}
+.we-push-cell{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:7px;min-width:0}
+.we-push-category{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#706b66;font-size:11px;font-weight:600}
+.we-push-button{min-width:100px}
+.category-pages-table .category-table-head>span:nth-child(5){font-size:11px}
+/* Shared content: centred tabs, consistent cards and field spacing. */
+.we-shared-components{max-width:1180px;margin:0 auto}
+.we-shared-heading{margin-bottom:18px;align-items:center}
+.we-shared-heading h1{margin:0}
+.we-shared-switch{justify-content:center;gap:18px;margin:0 auto 24px;overflow-x:auto}
+.we-shared-switch button{font-size:14px;min-width:130px;text-align:center}
+.we-shared-panel{padding:28px}
+.we-shared-review-list{gap:15px}
+.we-shared-review-card{padding:22px 24px;background:#fff;border-color:#e9e7e5}
+.we-shared-review-card h3{margin-bottom:18px}
+.we-experience-groups .we-shared-review-card:first-child{background:#fdfcfc}
+.we-shared-panel-head p{display:none}
+.we-shared-panel-head{align-items:center}
+.we-shared-bottom small{max-width:560px}
+/* Leads: a quiet title, grouped status filters, and an accessible complete table. */
+.we-leads-header{align-items:center;margin-bottom:20px}
+.we-leads-header h1{font-size:32px}
+.we-leads-summary{font-size:12px;color:#6c6763;font-weight:600}
+.we-leads-filters{width:fit-content;max-width:100%;padding:5px;background:#f0eeec;border-radius:13px;gap:3px;margin-bottom:20px;overflow-x:auto;flex-wrap:nowrap}
+.we-leads-filters button{background:transparent;border-radius:9px;white-space:nowrap;min-height:36px}
+.we-leads-filters button.selected{background:#fff;color:#ed2024;box-shadow:0 1px 5px #16161615}
+.we-leads-table-scroll{overflow-x:auto;border-radius:15px}
+.we-leads-table{min-width:850px}
+.we-leads-table .list-header,.we-leads-table .list-row{grid-template-columns:130px minmax(180px,1.4fr) 110px minmax(180px,1.2fr) 120px;gap:18px;align-items:center}
+.we-leads-table .list-header{background:#f5f4f2}
+.we-leads-table .list-row{min-height:86px}
+.we-lead-contact strong{font-size:12px}
+.we-leads-table .we-lead-row select{border-radius:9px}
+@media(max-width:900px){.we-leads-table .list-header,.we-leads-table .list-row{grid-template-columns:130px minmax(180px,1.4fr) 110px minmax(180px,1.2fr) 120px!important}
+.we-leads-table .list-header span:nth-child(3),.we-leads-table .list-header span:nth-child(4),.we-leads-table .list-row>span:nth-child(3),.we-leads-table .list-row>.we-lead-message{display:block!important}}
+@media(max-width:760px){.category-shell .content{padding-top:20px}.category-sidebar>.we-logo-lockup{width:205px;margin:4px 8px 16px}.we-shared-switch button{min-width:112px}.we-shared-panel{padding:20px}.we-leads-header{flex-direction:row;align-items:center}.we-leads-filters{max-width:100%}.category-pages-table .category-table-head,.category-pages-table .category-table-row{min-width:800px}}
