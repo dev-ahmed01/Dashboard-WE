@@ -11,7 +11,6 @@ import TeamAccessPanel from './components/TeamAccessPanel'
 import MediaLibraryPanel from './components/MediaLibraryPanel'
 import SeoRedirectsPanel from './components/SeoRedirectsPanel'
 import LeadsPanel from './components/LeadsPanel'
-import PublishingPanel from './components/PublishingPanel'
 import {MODULE_INFO, isModuleNav, moduleOfCategory} from './modules'
 
 type Mode='static'|'global'|'page'
@@ -1540,12 +1539,12 @@ export default function App(){
   }
   async function deletePage(p:Page){
     if(isPageLive(p))return
-    if(!window.confirm('Permanently delete "'+p.title+'"? This removes it from every page list. Published versions already live elsewhere are never affected, and this cannot be undone from here.'))return
+    if(!window.confirm('Permanently delete "'+p.title+'" and all its saved publication versions? This cannot be undone. Live pages must be unpublished first.'))return
     await action(async()=>{
       await api('/api/pages/'+p.id,{method:'DELETE',body:json({confirm:true})})
       setSelectedPageIds(ids=>ids.filter(id=>id!==p.id))
       setArchivedPages(ps=>ps.filter(x=>x.id!==p.id))
-      await refresh();notify('Page deleted')
+      await refresh();notify('Page permanently deleted')
     })
   }
 
@@ -1959,7 +1958,6 @@ export default function App(){
 
   {nav==='Media Library'&&<MediaLibraryPanel media={media} busy={busy} action={action} api={api} json={json} notify={notify} setMedia={setMedia}/>}
   {nav==='Leads'&&<LeadsPanel busy={busy} action={action} api={api} json={json} notify={notify}/>}
-  {nav==='Publishing'&&<PublishingPanel api={api}/>}
   </>}
   </div></main>
   {deletingTemplate!==null&&<div className="dialog-backdrop template-delete-backdrop">
