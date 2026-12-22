@@ -1,6 +1,6 @@
 # Workspace by Emlen — shared Contabo VPS staging runbook
 
-**Staging only.** This prepares the WE Dashboard CMS for a shared Ubuntu VPS also hosting SaS and AE. It does **not** deploy to the public `workspacebyemlen.co.in` website, enable WordPress publishing, import live customer data, or assert release acceptance.
+**Staging only.** This prepares the WE Dashboard CMS for a shared Ubuntu VPS also hosting SaS and AE. It does **not** deploy to the public `workspacebyemlen.co.uk` website, enable WordPress publishing, import live customer data, or assert release acceptance.
 
 ## Deployment architecture
 

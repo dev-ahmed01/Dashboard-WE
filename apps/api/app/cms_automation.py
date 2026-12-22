@@ -85,7 +85,7 @@ def image_allowed(value):
     if re.fullmatch(r"/api/media/[1-9][0-9]*/content", value):
         return True
     url = urlsplit(value)
-    return (url.scheme == "https" and url.netloc in {"workspacebyemlen.co.uk", "workspacebyemlen.co.in"}
+    return (url.scheme == "https" and url.netloc == "workspacebyemlen.co.uk"
             and url.path.startswith("/assets/") and not url.query and not url.fragment)
 
 

@@ -117,14 +117,14 @@ def test_redetect_saved_six_to_seven_and_configure_controls(client):
     assert page.status_code == 201, page.text
     pid=page.json()['id']
     current=client.get(f'/api/pages/{pid}',headers=a).json()['page']
-    values={button_link['key']:'https://workspacebyemlen.co.in/enquire/',
+    values={button_link['key']:'https://workspacebyemlen.co.uk/enquire/',
             icon['key']:'https://example.com/changed.png'}
     saved=client.put(f'/api/pages/{pid}',headers=a,
                      json={'edit_version':current['edit_version'],'values':values})
     assert saved.status_code == 200,saved.text
     preview=client.get(f'/api/pages/{pid}/preview',headers=a)
     assert preview.status_code==200
-    assert 'https://workspacebyemlen.co.in/enquire/' in preview.text
+    assert 'https://workspacebyemlen.co.uk/enquire/' in preview.text
     assert 'https://example.com/changed.png' in preview.text
     assert any('Private Offices' in tag.get_text(' ', strip=True) for tag in BeautifulSoup(preview.text,'html.parser').find_all('h2'))
 

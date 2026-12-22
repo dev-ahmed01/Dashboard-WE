@@ -41,7 +41,7 @@ export default function SeoSettings({page,fields,shared,published,onChange}:Prop
   const seoDescription=(seo.description||'').trim()
   const displayTitle=seoTitle||fallbackTitle
   const displayDescription=seoDescription||sourceDescription
-  const siteUrl='https://workspacebyemlen.co.in/'+page.slug.replace(/^\/+|\/+$/g,'')+'/'
+  const siteUrl='https://workspacebyemlen.co.uk/'+page.slug.replace(/^\/+|\/+$/g,'')+'/'
   const canFill=(!seoTitle&&!!fallbackTitle)||(!seoDescription&&!!sourceDescription)
 
   const directives=[
