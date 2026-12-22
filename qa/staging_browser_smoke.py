@@ -49,7 +49,7 @@ def run():
         assert px(".category-tabs button") == 14, "Tab labels should be 14px"
         assert px(".category-sidebar .nav-item") == 13, "Sidebar label should be 13px"
         assert px(".category-table-head") == 11, "Table header should be 11px"
-        assert px(".category-shell .topbar", "height") == 68, "Top bar should be 68px"
+        assert page.locator(".category-shell .topbar").is_hidden(), "Redundant account breadcrumb bar must be hidden"
         page.screenshot(path=str(OUT/"01_admin_dashboard.png"))
 
         # First-time administrator: upload a real HTML fragment and map one variable field.
