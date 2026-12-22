@@ -1,4 +1,4 @@
-import {ChevronRight, Layers, LayoutTemplate, LogOut, Scale, Blocks, Inbox} from 'lucide-react'
+import {ChevronRight, Grid3X3, Layers, LayoutTemplate, LogOut, Scale, Blocks, Inbox} from 'lucide-react'
 import {MODULE_NAV} from '../modules'
 import type {ModuleNav} from '../modules'
 import BrandLogo from './BrandLogo'
@@ -6,7 +6,7 @@ import BrandLogo from './BrandLogo'
 type OtherNav='Shared Content'|'Leads'
 type Props={active:string;isAdmin:boolean;onNavigate:(module:ModuleNav|OtherNav)=>void;onSignOut:()=>void}
 
-export default function ModuleSidebar({active,isAdmin,onNavigate,onSignOut}:Props){
+export default function ModuleSidebar({active,onNavigate,onSignOut}:Props){
   const icons=[LayoutTemplate,Layers,Grid3X3,Scale]
   return <aside className="sidebar category-sidebar">
     <BrandLogo />
