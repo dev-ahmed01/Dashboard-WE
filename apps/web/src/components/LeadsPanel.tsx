@@ -13,7 +13,7 @@ type Props={
   json:(o:unknown)=>string
   notify:(msg:string)=>void
 }
-const STATUSES=['new','contacted','qualified','closed','spam'] as const
+const STATUSES=['new','contacted','qualified','closed'] as const
 const PAGE_SIZE=25
 
 export default function LeadsPanel({busy,action,api,json,notify}:Props){
@@ -38,10 +38,9 @@ export default function LeadsPanel({busy,action,api,json,notify}:Props){
       <span className="we-leads-summary">{data.total} {data.total===1?'submission':'submissions'}</span>
     </div>
     <div className="we-leads-filters" role="tablist" aria-label="Filter by status">
-      <button type="button" className={status===''?'selected':''} onClick={()=>{setStatus('');setPage(1)}}>All</button>
-      {STATUSES.map(s=><button key={s} type="button" className={status===s?'selected':''}
+      <button type="button" role="tab" aria-selected={status===''} className={status===''?'selected':''} onClick={()=>{setStatus('');setPage(1)}}>All</button>
+      {STATUSES.map(s=><button key={s} type="button" role="tab" aria-selected={status===s} className={status===s?'selected':''}
         onClick={()=>{setStatus(s);setPage(1)}}>{s[0].toUpperCase()+s.slice(1)}</button>)}
-      
     </div>
     <div className="we-leads-table-scroll"><div className="list-table we-leads-table">
       <div className="list-header"><span>Received</span><span>Contact</span><span>Form</span><span>Message</span><span>Status</span></div>
@@ -61,6 +60,7 @@ export default function LeadsPanel({busy,action,api,json,notify}:Props){
             notify('Lead status updated')
             load()
           })}>
+          {lead.status==='spam'&&<option value="spam" disabled>Spam (legacy)</option>}
           {STATUSES.map(s=><option key={s} value={s}>{s[0].toUpperCase()+s.slice(1)}</option>)}
         </select>
       </div>)}

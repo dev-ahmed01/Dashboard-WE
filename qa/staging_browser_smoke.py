@@ -60,6 +60,13 @@ def run():
             "Category, Solution, Property, Legal and Shared Components must be visible"
         for label in ("Category", "Solution", "Property", "Legal", "Shared Components"):
             assert page.locator(".navigation").get_by_role("button", name=label).count() == 1
+        assert page.locator(".category-sidebar>.we-logo-lockup").evaluate(
+            "(el) => getComputedStyle(el).backgroundColor"
+        ) in ("rgba(0, 0, 0, 0)", "transparent"), "Sidebar logo must not sit on a white card"
+        page.locator(".navigation").get_by_role("button", name="Leads").click()
+        expect(page.get_by_role("heading", name="Leads", exact=True)).to_be_visible()
+        assert page.get_by_role("tab", name="Spam", exact=True).count() == 0, "Spam filter must be hidden"
+        assert page.locator(".we-leads-filters").get_by_role("tab").count() == 5
         page.locator(".navigation").get_by_role("button", name="Shared Components").click()
         expect(page.get_by_role("heading", name="Shared Components")).to_be_visible()
         for name in ("Experience", "Reviews"):
