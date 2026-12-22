@@ -24,7 +24,7 @@ It is now:
   `RedirectInput`).
 - `app/routers/{health,auth,users,overview,templates,official,pages,
   live,seo,shared,media,redirects}.py` — one `APIRouter` per domain,
-  mounted in `main.py`. Domain grouping matches `AGENTS.md`'s own
+  mounted in `main.py`. Domain grouping matches `CONTRIBUTING.md`'s own
   categorization of the route list.
 
 Every route's path, method, status code, and handler body is

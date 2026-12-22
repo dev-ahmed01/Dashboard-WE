@@ -4,7 +4,7 @@ This records the outcome of going through every item in the original
 Stage 4 brief that hadn't already landed in the first Stage 4 pass
 (`apps/api/app/main.py`'s router split, the React/Vite module split).
 Each item was checked against what already existed before building
-anything new, per `AGENTS.md`'s "inspect before changing" rule.
+anything new, per `CONTRIBUTING.md`'s "inspect before changing" rule.
 
 ## Master template library UI — done
 
@@ -85,7 +85,7 @@ consistently across the API, and the original Stage 4 brief never
 asked for anything more granular (per-page or per-template ACLs, for
 instance). Building a speculative multi-tenant permission system
 nobody asked for would be exactly the kind of unrequested expansion
-`AGENTS.md`'s "don't rebuild from scratch" guidance warns against, so
+`CONTRIBUTING.md`'s "don't rebuild from scratch" guidance warns against, so
 this was left as-is rather than expanded. If finer-grained permissions
 (e.g. restricting which categories an editor can touch) turn out to be
 needed, that's a new, explicit ask -- not something to infer here.

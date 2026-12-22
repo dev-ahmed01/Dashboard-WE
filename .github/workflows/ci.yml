@@ -23,7 +23,7 @@ jobs:
         run: python -m pytest -q
       - name: Validate Alembic migration chain against a fresh database
         # The app's own test fixtures bootstrap schema via
-        # Base.metadata.create_all (see AGENTS.md: "0001_initial.py used
+        # Base.metadata.create_all (see CONTRIBUTING.md: "0001_initial.py used
         # Base.metadata.create_all, so later migrations cannot assume a
         # clean historical baseline") -- that is deliberate and
         # documented, but it means the pytest run above never actually

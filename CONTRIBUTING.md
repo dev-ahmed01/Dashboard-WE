@@ -1,8 +1,8 @@
-# AGENTS.md — Workspace by Emlen admin CMS/dashboard (Dashboard-WE)
+# Contributor guide — Workspace by Emlen admin CMS/dashboard (Dashboard-WE)
 
-Read this before making any change in this repository. It is the entry
-point for any future development agent (human or AI) so the system does
-not need to be reverse-engineered again. See
+Read this before making any change in this repository. It's the entry
+point for any future developer working on this codebase, so the system
+doesn't need to be reverse-engineered again. See
 `docs/architecture/overview.md` for the full cross-repo architecture
 assessment and staged modularization roadmap, and `docs/approved-cms-library.md`
 / `qa/V11_REMEDIATION.md` for the existing template-library and
@@ -14,7 +14,7 @@ unfixed or unimplemented.
 A self-hostable **template CMS + SEO/publishing manager** for the public
 WE site, kept independent of it. See `README.md` for the full
 architecture table (React/Vite admin UI, FastAPI API, Postgres+Alembic,
-S3/MinIO media, Nginx). This file adds what an agent needs that isn't in
+S3/MinIO media, Nginx). This file adds what a developer needs that isn't in
 the README: where the known rough edges are, and the cross-repo contract.
 
 - `apps/api/app/main.py` — **currently a single 1,464-line file with 54
@@ -111,7 +111,7 @@ section/component design. Today they meet at:
   these in sync by hand until Stage 2 of the architecture roadmap lands.
 - **`data-we-field` / `data-we-section` / `data-we-shared`** attributes
   inside WE's master HTML are the stable identifiers this repo's
-  importer and live-patch mechanisms key off; see WE's `AGENTS.md` for
+  importer and live-patch mechanisms key off; see WE's `CONTRIBUTING.md` for
   the other side of this contract.
 
 Treat any change to `official_templates.OFFICIAL_PAGES`,

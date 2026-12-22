@@ -347,7 +347,7 @@ def test_footer_registry_sorts_by_category_self_excludes_and_falls_back(client):
 
 
 def test_footer_registry_matches_legacy_publications_by_heading_text():
-    """Publications are immutable (AGENTS.md): a page published before the
+    """Publications are immutable (CONTRIBUTING.md): a page published before the
     data-we-footer-group hook existed in WE's footer markup still carries
     whatever footer HTML was baked in on the day it was compiled, and is
     never re-rendered from a newer master. apply_footer_registry() must

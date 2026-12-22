@@ -81,7 +81,7 @@ locks in.
 
 ## Why no rate-limiting/spam infra here
 
-This sandbox has no Redis or other shared rate-limit store. The create
+There is no Redis or other shared rate-limit store wired up yet. The create
 endpoint validates and caps input server-side, but real abuse protection
 (rate limiting, CAPTCHA, honeypot fields) is ops-layer work that belongs
 with the Contabo deployment package (`ops/contabo/`), not the API layer
