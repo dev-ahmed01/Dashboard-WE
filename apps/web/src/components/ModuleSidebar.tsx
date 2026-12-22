@@ -1,10 +1,10 @@
-import {Archive, ChevronRight, Grid3X3, Layers, LayoutTemplate, LogOut, Scale, Blocks,
-  Library, Search, Image, Users, Inbox, Radio} from 'lucide-react'
+import {ChevronRight, Grid3X3, Layers, LayoutTemplate, LogOut, Scale, Blocks,
+  Library, Search, Image, Users, Inbox} from 'lucide-react'
 import {MODULE_NAV} from '../modules'
 import type {ModuleNav} from '../modules'
 import BrandLogo from './BrandLogo'
 
-type OtherNav='Shared Content'|'Archived'|'Templates'|'SEO'|'Media Library'|'Team Access'|'Leads'|'Publishing'
+type OtherNav='Shared Content'|'Templates'|'SEO'|'Media Library'|'Team Access'|'Leads'
 type Props={active:string;isAdmin:boolean;onNavigate:(module:ModuleNav|OtherNav)=>void;onSignOut:()=>void}
 
 export default function ModuleSidebar({active,isAdmin,onNavigate,onSignOut}:Props){
@@ -24,20 +24,11 @@ export default function ModuleSidebar({active,isAdmin,onNavigate,onSignOut}:Prop
         aria-current={active==='Shared Content'?'page':undefined}>
         <Blocks size={18}/><span>Shared Components</span><ChevronRight className="right-chevron" size={15}/>
       </button>
-      {isAdmin&&<button className={'nav-item we-archived-nav'+(active==='Archived'?' active':'')}
-        type="button" onClick={()=>onNavigate('Archived')}
-        aria-current={active==='Archived'?'page':undefined}>
-        <Archive size={18}/><span>Archived</span><ChevronRight className="right-chevron" size={15}/>
-      </button>}
     </nav>
     <nav className="navigation we-admin-nav" aria-label="Site tools">
       <button className={'nav-item'+(active==='Leads'?' active':'')}
         type="button" onClick={()=>onNavigate('Leads')} aria-current={active==='Leads'?'page':undefined}>
         <Inbox size={18}/><span>Leads</span><ChevronRight className="right-chevron" size={15}/>
-      </button>
-      <button className={'nav-item'+(active==='Publishing'?' active':'')}
-        type="button" onClick={()=>onNavigate('Publishing')} aria-current={active==='Publishing'?'page':undefined}>
-        <Radio size={18}/><span>Publishing</span><ChevronRight className="right-chevron" size={15}/>
       </button>
       <button className={'nav-item'+(active==='Templates'?' active':'')}
         type="button" onClick={()=>onNavigate('Templates')} aria-current={active==='Templates'?'page':undefined}>

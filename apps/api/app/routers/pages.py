@@ -190,24 +190,26 @@ def restore_page(page_id:int,db:Session=Depends(get_db),user:User=Depends(admin)
 
 @router.delete('/api/pages/{page_id}')
 def delete_page(page_id:int,payload:ConfirmRequest,db:Session=Depends(get_db),user:User=Depends(admin)):
-    """Remove a page from every page list (Saved Drafts/Published/Archived).
+    """Permanently remove a non-live CMS page and its publication snapshots.
 
-    Soft-delete only, matching this repo's non-negotiable "archive, don't
-    delete" rule: every Publication snapshot for this page is immutable
-    history (rule 1) and would otherwise be orphaned by a hard delete, so
-    the row and its publications are kept and simply hidden (deleted_at
-    set) rather than removed. Usable both from the main list (for a draft
-    or a published-but-not-live page) and from the Archived list (for an
-    archived page) -- the only requirement either way is that the page is
-    not currently live, exactly like /archive.
+    Requires an explicit confirmation. Active public routes are protected:
+    unpublish the page first. Immutable publication snapshots belong to the
+    page and must be deleted before the parent row to satisfy foreign keys.
+    Site media, templates, leads and shared content are never deleted here.
     """
-    if not payload.confirm:fail(422,'Please confirm page deletion')
-    p=get_page(db,page_id)
+    if not payload.confirm:fail(422,'Please confirm permanent page deletion')
+    p=db.scalar(select(Page).where(Page.id==page_id).with_for_update())
+    if not p or p.deleted_at is not None:fail(404,'Page not found')
     if page_is_live(db,p):fail(409,'This page is live on the public website; unpublish it before deleting')
-    p.deleted_at=utcnow()
-    audit(db,user,'page_delete',str(p.id),{'was_archived':p.archived,'had_publications':bool(p.published_version)})
+    publication_count=len(db.scalars(select(Publication).where(Publication.page_id==p.id)).all())
+    was_archived=p.archived
+    for publication in db.scalars(select(Publication).where(Publication.page_id==p.id)).all():
+        db.delete(publication)
+    db.flush()
+    db.delete(p)
+    audit(db,user,'page_permanent_delete',str(page_id),{'was_archived':was_archived,'removed_publications':publication_count})
     db.commit()
-    return {'ok':True,'page_id':p.id}
+    return {'ok':True,'page_id':page_id,'permanently_deleted':True,'removed_publications':publication_count}
 
 
 def validate_repeater_value(key,value,t):

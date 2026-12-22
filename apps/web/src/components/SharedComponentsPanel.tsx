@@ -8,7 +8,6 @@ type Props={
   onAdd:(key:string)=>void;
 }
 const groups=[
-  {id:'form',title:'Form',description:'Shared enquiry headings, field labels and call-to-action text.',prefix:'module_form_'},
   {id:'experience',title:'Experience',description:'Shared value cards, credibility figures and their captions.',prefix:'module_experience_'},
   {id:'reviews',title:'Reviews',description:'Shared visitor quotes, authors and review attributions.',prefix:'module_reviews_'},
   {id:'other',title:'Other shared fields',description:'Custom shared values used by individual page templates.',prefix:''}
@@ -21,7 +20,7 @@ function nameFor(key:string,prefix:string){
     .replace(/\b\w/g,letter=>letter.toUpperCase())
 }
 export default function SharedComponentsPanel({values,usage,busy,isAdmin,onChange,onSave,onAdd}:Props){
-  const [selected,setSelected]=useState<(typeof groups)[number]['id']>('form')
+  const [selected,setSelected]=useState<(typeof groups)[number]['id']>('experience')
   const [newField,setNewField]=useState('')
   const active=groups.find(g=>g.id===selected)||groups[0]
   const keys=Object.keys(values).filter(key=>active.id==='other'?!key.startsWith('module_'):key.startsWith(active.prefix)).sort()

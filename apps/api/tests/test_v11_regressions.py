@@ -144,10 +144,7 @@ def test_archive_and_restore_only_unpublished_drafts(client):
 
 
 def test_delete_page_requires_confirm_and_hides_it_from_every_list(client):
-    """Delete is a soft-delete (Page.deleted_at), consistent with this
-    repo's 'archive, don't delete' rule: the Publication history behind a
-    page is immutable, so the row is kept and simply hidden everywhere
-    rather than removed, and it is never reachable again via the API."""
+    """Confirmed permanent deletion removes the page row, not just its visibility."""
     auth=login(client);t=approve(client,auth,imported(client,auth));p=page(client,auth,t)
     missing_confirm=client.request('DELETE',f'/api/pages/{p["id"]}',headers=auth,json={'confirm':False})
     assert missing_confirm.status_code==422
@@ -155,7 +152,7 @@ def test_delete_page_requires_confirm_and_hides_it_from_every_list(client):
 
     deleted=client.request('DELETE',f'/api/pages/{p["id"]}',headers=auth,json={'confirm':True})
     assert deleted.status_code==200,deleted.text
-    assert deleted.json()=={'ok':True,'page_id':p['id']}
+    assert deleted.json()=={'ok':True,'page_id':p['id'],'permanently_deleted':True,'removed_publications':0}
 
     assert client.get('/api/pages',headers=auth).json()==[]
     assert client.get('/api/pages?include_archived=true',headers=auth).json()==[]
@@ -163,7 +160,8 @@ def test_delete_page_requires_confirm_and_hides_it_from_every_list(client):
     # Not resurrectable through the normal page-lifecycle endpoints either.
     assert client.post(f'/api/pages/{p["id"]}/restore',headers=auth).status_code==404
     assert client.post(f'/api/pages/{p["id"]}/archive',headers=auth).status_code==404
-    assert client.request('DELETE',f'/api/pages/{p["id"]}',headers=auth,json={'confirm':True}).status_code==404
+    # SQLite can reuse integer row IDs after a real DELETE; the new page must be creatable.
+    assert page(client,auth,t,'A New Page After Deletion')['title'] == 'A New Page After Deletion'
 
 
 def test_delete_page_works_on_an_archived_page_and_is_blocked_while_live(client):
