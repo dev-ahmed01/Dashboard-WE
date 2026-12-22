@@ -53,7 +53,11 @@ def run():
         page.screenshot(path=str(OUT/"01_admin_dashboard.png"))
 
         # First-time administrator: upload a real HTML fragment and map one variable field.
-        assert page.locator(".navigation .nav-item").count() == 5, "Category, Solution, Property, Legal and Shared Components must be visible"
+        # Scoped to the content-type nav only: a separate "Site tools" nav
+        # (Leads/Publishing/Templates/SEO/Media Library/Team Access) shares
+        # the same .navigation class and would otherwise inflate this count.
+        assert page.locator(".navigation:not(.we-admin-nav) .nav-item").count() == 6, \
+            "Category, Solution, Property, Legal, Shared Components and (admin-only) Archived must be visible"
         for label in ("Category", "Solution", "Property", "Legal", "Shared Components"):
             assert page.locator(".navigation").get_by_role("button", name=label).count() == 1
         page.locator(".navigation").get_by_role("button", name="Shared Components").click()
