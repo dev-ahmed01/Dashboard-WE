@@ -282,3 +282,65 @@ def test_official_sync_never_archives_existing_drafts_or_templates(client, monke
     assert page['title']=='Keep this editor draft'
     remaining=client.get('/api/templates',headers=auth).json()
     assert any(t['id']==template['id'] for t in remaining)
+
+
+def test_footer_registry_sorts_by_category_self_excludes_and_falls_back(client):
+    """Regression coverage for the footer category-registration fix.
+
+    The footer must be populated from the exact same registry as the nav
+    feed (/api/public-pages), not a hand-maintained duplicate: a Solution
+    page tagged 'managed-office' lands under the real 'Offices' column
+    (found via data-we-footer-group, the same hook directory.js uses), one
+    tagged with a group that has no footer column of its own falls back to
+    the generic #we-footer-cms-solutions list instead of being dropped, a
+    Property page lands under Workspaces, a page never links to itself in
+    its own footer, and unpublishing removes the link everywhere."""
+    auth=login(client)
+    one_person=master_template(client,auth,'One Person Office — Approved 2026')
+    managed=master_template(client,auth,'Managed Offices — Approved 2026')
+    jayanagar=master_template(client,auth,'WE 1001 Jayanagar — Approved 2026')
+
+    offices_page=new_page(client,auth,one_person,'Two Desk Office',
+                          'managed-office/two-desk-office-test','managed-office')
+    assert activate(client,auth,offices_page).status_code==200
+    enterprise_page=new_page(client,auth,managed,'GCC Hub',
+                             'enterprise/gcc-hub-test','enterprise')
+    assert activate(client,auth,enterprise_page).status_code==200
+    property_page=new_page(client,auth,jayanagar,'Koramangala Hub',
+                           'spaces/koramangala-hub-test','locations')
+    assert activate(client,auth,property_page).status_code==200
+
+    # A sibling page's footer carries the Offices-group page under the real
+    # "Offices" column, the ungrouped "enterprise" page under the generic
+    # fallback (now unhidden), and the Property page under Workspaces.
+    sibling=client.get('/api/public-page/enterprise/gcc-hub-test/')
+    assert sibling.status_code==200,sibling.text
+    soup_text=sibling.text
+    assert ('data-we-footer-group="managed-office">' in soup_text)
+    offices_section=soup_text.split('data-we-footer-group="managed-office">',1)[1].split('</ul>',1)[0]
+    assert '/managed-office/two-desk-office-test/' in offices_section
+    assert 'Two Desk Office' in offices_section
+    assert 'id="we-footer-cms-solutions"' in soup_text
+    assert 'hidden' not in soup_text.split('id="we-footer-cms-solutions"',1)[1].split('>',1)[0]
+    more_section=soup_text.split('id="we-footer-cms-solutions"',1)[1].split('</ul>',1)[0]
+    assert '/enterprise/gcc-hub-test/' not in more_section  # never links to itself
+    assert 'id="we-footer-properties-list"' in soup_text
+    properties_section=soup_text.split('id="we-footer-properties-list"',1)[1].split('</ul>',1)[0]
+    assert '/spaces/koramangala-hub-test/' in properties_section
+    assert 'Koramangala Hub' in properties_section
+
+    # The Offices-group page's own footer never links to itself either.
+    own=client.get('/api/public-page/managed-office/two-desk-office-test/')
+    own_offices=own.text.split('data-we-footer-group="managed-office">',1)[1].split('</ul>',1)[0]
+    assert '/managed-office/two-desk-office-test/' not in own_offices
+
+    # Unpublish removes the link from both the nav feed and this footer.
+    client.post(f"/api/pages/{offices_page['id']}/unpublish",headers=auth,
+               json={'target':f"page:{offices_page['id']}"})
+    assert all(x['path']!='/managed-office/two-desk-office-test/'
+              for x in client.get('/api/public-pages').json())
+    after=client.get('/api/public-page/enterprise/gcc-hub-test/')
+    after_offices=after.text.split('data-we-footer-group="managed-office">',1)[1].split('</ul>',1)[0]
+    assert '/managed-office/two-desk-office-test/' not in after_offices
+    # The page content itself is untouched, not deleted.
+    assert client.get(f"/api/pages/{offices_page['id']}",headers=auth).status_code==200
