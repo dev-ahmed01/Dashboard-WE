@@ -110,6 +110,29 @@ def test_new_category_page_uses_managed_master(client):
             'path':'/coworking-solutions-test/'} in client.get('/api/public-pages').json()
 
 
+def test_new_property_page_uses_jayanagar_master_at_a_non_colliding_root(client):
+    auth=login(client)
+    master=master_template(client,auth,'WE 1001 Jayanagar — Approved 2026')
+    page=new_page(client,auth,master,'Koramangala',
+                  'spaces/koramangala-test','locations')
+    assert page['status']=='draft'
+    assert page['navigation_group']=='locations'
+    result=activate(client,auth,page)
+    assert result.status_code==200,result.text
+    html=client.get('/api/public-page/spaces/koramangala-test/')
+    assert html.status_code==200
+    assert {'group':'locations','name':'Koramangala','kind':'Property',
+            'path':'/spaces/koramangala-test/'} in client.get('/api/public-pages').json()
+    # The static-pipeline-owned location roots stay rejected for this flow --
+    # a new location is added via templates/MT-P/content/locations.json on
+    # the WE side, not through this dashboard route.
+    for slug in ['properties/koramangala','locations/koramangala']:
+        response=client.post('/api/pages',headers=auth,json={
+            'name':'Colliding location','template_id':master['id'],
+            'slug':slug,'navigation_group':'locations'})
+        assert response.status_code==422,(slug,response.text)
+
+
 def test_new_routes_reject_reserved_paths_and_unapproved_templates(client):
     auth=login(client)
     master=master_template(client,auth,'One Person Office — Approved 2026')

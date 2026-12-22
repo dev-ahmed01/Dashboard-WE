@@ -411,7 +411,7 @@ export default function App(){
   async function createPage(){await action(async()=>{
     if(!newName.trim()||!selectedTemplate)throw new Error('Enter a page name and select a template')
     const selected=templates.find(t=>t.id===selectedTemplate)
-    const isWorkspace=selected?.category==='Solution'||selected?.category==='Solution Category'
+    const isWorkspace=selected?.category==='Solution'||selected?.category==='Solution Category'||selected?.category==='Property'
     if(!newPageSlug.trim())throw new Error('Enter a valid website URL')
     const p=await api<Page>('/api/pages',{method:'POST',body:json({
       name:newName.trim(),template_id:selectedTemplate,
@@ -1403,7 +1403,9 @@ export default function App(){
   const masterLabels=activeModule==='Category'
     ?['Category Page','Managed Offices — Approved 2026']
     :activeModule==='Solution'
-      ?['Solution Page','One Person Office — Approved 2026']:[]
+      ?['Solution Page','One Person Office — Approved 2026']
+      :activeModule==='Property'
+        ?['WE 1001 Jayanagar — Approved 2026']:[]
   // New Category/Solution pages must start from the one reviewed design
   // master so every new page matches One Person Office's approved layout -
   // the older per-solution "Approved 2026" templates are thinner, legacy
@@ -1415,11 +1417,13 @@ export default function App(){
   const groupPrefixes:Record<string,string>={
     'managed-office':'managed-office','coworking':'coworking',
     'meeting-events':'meeting-rooms','virtual-office':'virtual-office',
-    'on-demand':'on-demand','enterprise':'enterprise'
+    'on-demand':'on-demand','enterprise':'enterprise','locations':'spaces'
   }
   const baseSlug=newName.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'new-page'
   const suggestedSlug=(selectedApprovedTemplate?.category==='Solution'
-    ?(groupPrefixes[newGroup]||'managed-office')+'/':'')+baseSlug
+    ?(groupPrefixes[newGroup]||'managed-office')+'/'
+    :selectedApprovedTemplate?.category==='Property'
+      ?(groupPrefixes[newGroup]||'spaces')+'/':'')+baseSlug
   const newPageSlug=newCustomSlug||suggestedSlug
   const allVisibleSelected=categoryPages.length>0&&categoryPages.every(p=>selectedPageIds.includes(p.id))
   const selectedHasPublished=modulePages.some(p=>selectedPageIds.includes(p.id)&&!!p.published_version)
