@@ -17,6 +17,14 @@ os.environ['APP_ENVIRONMENT']='development'
 from fastapi.testclient import TestClient
 from app.db import Base,engine
 from app import main
+from app.routers import health, official, media, pages, templates as templates_router
+
+# ObjectStore is used by several routers independently (Stage 4 split each
+# imported it into its own module namespace), so a fixture that wants to
+# fake it everywhere must patch every one of those namespaces, not just
+# app.main's own (which main.py still uses directly, for its lifespan's
+# bucket-ensure call).
+OBJECT_STORE_MODULES = (main, health, official, media, pages, templates_router)
 
 ASSETS=Path(os.getenv('WE_QA_ASSET_ROOT',str(Path(__file__).resolve().parents[3])))
 REAL_TEMPLATES={
@@ -38,7 +46,8 @@ class FakeStore:
 @pytest.fixture
 def client(monkeypatch):
     FakeStore.files={}
-    monkeypatch.setattr(main,'ObjectStore',FakeStore)
+    for mod in OBJECT_STORE_MODULES:
+        monkeypatch.setattr(mod,'ObjectStore',FakeStore)
     Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)
     with TestClient(main.app) as c: yield c

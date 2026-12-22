@@ -17,8 +17,8 @@ from sqlalchemy import select
 
 from .db import SessionLocal
 from .models import Page, Template, Publication, Redirect, AuditLog, utcnow
-from .main import (PageUpdate, validated_page_changes, page_template_with_repeaters,
-                   template_json, compiled)
+from .deps import PageUpdate, template_json
+from .routers.pages import validated_page_changes, page_template_with_repeaters, compiled
 from .seo import safe_slug
 from .solution_mapping import solution_mapping
 from .storage import ObjectStore

@@ -11,6 +11,9 @@ os.environ['APP_ENVIRONMENT']='development'
 from fastapi.testclient import TestClient
 from app.db import Base, engine
 from app import main
+from app.routers import health, official, media, pages, templates as templates_router
+
+OBJECT_STORE_MODULES = (main, health, official, media, pages, templates_router)
 
 
 def put_page(c,page_id,headers,body):
@@ -27,7 +30,8 @@ class FakeStore:
 
 
 def test_template_mapping_page_edit_and_published_snapshot(monkeypatch):
-    monkeypatch.setattr(main,'ObjectStore',FakeStore)
+    for _mod in OBJECT_STORE_MODULES:
+        monkeypatch.setattr(_mod,'ObjectStore',FakeStore)
     Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)
     html=b'''<!doctype html><html><head><title>Original</title><style>.hero{color:red}</style></head><body><main><section id="hero"><h1>Fixed office headline</h1><p>Changing subcopy</p></section><section id="benefits"><h2>Benefits</h2><p>Shared footer benefit</p></section></main></body></html>'''
@@ -101,7 +105,8 @@ def test_importer_does_not_execute_scripts():
 
 
 def test_team_account_permissions_and_password_change(monkeypatch):
-    monkeypatch.setattr(main,'ObjectStore',FakeStore)
+    for _mod in OBJECT_STORE_MODULES:
+        monkeypatch.setattr(_mod,'ObjectStore',FakeStore)
     Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)
     with TestClient(main.app) as client:
