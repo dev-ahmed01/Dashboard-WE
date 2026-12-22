@@ -8,6 +8,8 @@ docs/architecture/LEAD_FORMS_DATABASE.md for the submission contract and
 docs/architecture/CONTENT_ONLY_SCALING_PATTERNS.md for how this plugs
 into the rest of the restructuring.
 """
+import re
+
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy import select, func
 from sqlalchemy.orm import Session
@@ -27,19 +29,43 @@ def _clean(value: str) -> str:
     return value.strip()
 
 
+_FORM_KEY_SLUG = re.compile(r'[^a-z0-9]+')
+
+
+def _slug_from_path(path: str) -> str:
+    """Best-effort form_key when neither form_key nor source identifies the
+    form (older/edge-case callers): turn a page path into a short slug
+    rather than leaving every such lead lumped under one generic key."""
+    slug = _FORM_KEY_SLUG.sub('-', path.strip('/').lower()).strip('-')
+    return slug[:80] or 'enquiry'
+
+
 @router.post('/api/leads', status_code=201)
 def submit_lead(payload: LeadSubmissionInput, db: Session = Depends(get_db)):
     """Public, unauthenticated: a visitor submitting the enquiry or a
-    lead-magnet form. No admin session exists at this point."""
+    lead-magnet form. No admin session exists at this point.
+
+    WE's EmlenLead.deliver() always sends `page` (the path the form was
+    on) and `message` (the already-formatted summary used for the
+    WhatsApp fallback), plus a form-specific mix of other fields at the
+    top level - not nested under `fields`, and only sometimes including
+    a `source` key naming the form. See LeadSubmissionInput's docstring.
+    """
+    extra = dict(payload.model_extra or {})
     name, email, phone, message = (_clean(payload.name), _clean(payload.email),
                                     _clean(payload.phone), _clean(payload.message))
     if not email and not phone:
         fail(422, 'Provide at least an email or a phone number')
+    source_path = _clean(payload.source_path) or _clean(str(extra.pop('page', '') or ''))
+    form_key = (_clean(payload.form_key) or _clean(str(extra.pop('source', '') or ''))
+                or (_slug_from_path(source_path) if source_path else 'enquiry'))
+    merged_fields = {**extra, **(payload.fields or {})}
+    merged_fields.pop('submittedAt', None)  # already captured as created_at
     lead = LeadSubmission(
-        form_key=_clean(payload.form_key) or 'enquiry',
-        source_path=_clean(payload.source_path),
+        form_key=form_key[:80],
+        source_path=source_path[:255],
         name=name, email=email, phone=phone, message=message,
-        fields=payload.fields or {},
+        fields=merged_fields,
     )
     db.add(lead)
     db.flush()

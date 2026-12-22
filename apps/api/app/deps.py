@@ -10,7 +10,7 @@ import logging
 
 from fastapi import HTTPException
 from sqlalchemy import select
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from .models import Template, Page, Publication, SharedContent, AuditLog, LeadSubmission
 
@@ -135,8 +135,19 @@ class LeadSubmissionInput(BaseModel):
     """Contract the public WE site's forms submit against. See
     docs/architecture/LEAD_FORMS_DATABASE.md for the WE-side forms this
     corresponds to (the shared enquiry form and the per-page lead-magnet
-    banners)."""
-    form_key:str=Field(min_length=1,max_length=80)
+    banners).
+
+    WE's client-side delivery helper (source/runtime/site.js::EmlenLead)
+    always sends `page`, `message` and `submittedAt`, plus whichever raw
+    form fields that particular form collected (name, phone, email, and
+    a per-form mix of teamSize/workspaceType/requirements/interest/etc.,
+    sometimes including a `source` key identifying the form). It does
+    NOT send `form_key`/`source_path`/`fields` by those names, and never
+    will for every form in one pass — so this model accepts any extra
+    keys instead of rejecting the request, and submit_lead() below maps
+    them onto the stored columns."""
+    model_config=ConfigDict(extra='allow')
+    form_key:str=Field(default='',max_length=80)
     source_path:str=Field(default='',max_length=255)
     name:str=Field(default='',max_length=200)
     email:str=Field(default='',max_length=255)

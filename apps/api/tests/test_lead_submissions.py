@@ -82,6 +82,63 @@ def test_public_submission_then_staff_list_and_status_update(monkeypatch):
         assert client.patch('/api/leads/999999', json={'status': 'closed'}, headers=H).status_code == 404
 
 
+def test_we_site_shaped_payload_is_accepted_and_mapped(monkeypatch):
+    """WE's client-side EmlenLead.deliver() (source/runtime/site.js) does not
+    send form_key/source_path/fields by those names: it sends `page`,
+    `message` and `submittedAt` plus whatever raw fields that particular
+    form collected, sometimes including a `source` key. The API must
+    accept that shape as-is (it's already shipped across the public site)
+    rather than requiring WE's JS to change, so this locks in the mapping
+    submit_lead() does onto form_key/source_path/fields."""
+    for _mod in OBJECT_STORE_MODULES:
+        monkeypatch.setattr(_mod, 'ObjectStore', FakeStore)
+    Base.metadata.drop_all(engine)
+    Base.metadata.create_all(engine)
+    with TestClient(main.app) as client:
+        # Shape sent by the dedicated enquiry page (has a `source` key).
+        with_source = client.post('/api/leads', json={
+            'source': 'dedicated-enquiry', 'page': '/enquiry/',
+            'message': 'Hello Workspace by Emlen, I would like a callback.\nName: Priya Shah',
+            'submittedAt': '2026-12-22T10:00:00.000Z',
+            'name': 'Priya Shah', 'phone': '+919876543210', 'email': '',
+            'teamSize': '6\u201320 people', 'location': 'Bangalore',
+            'workspaceType': 'Managed office', 'requirements': 'Need 10 desks',
+        })
+        assert with_source.status_code == 201, with_source.text
+
+        # Shape sent by a form with no `source` key at all (e.g. the home
+        # page quick-enquiry widget) -- form_key must fall back to a slug
+        # of the page path rather than failing.
+        no_source = client.post('/api/leads', json={
+            'page': '/workspaces/', 'message': 'Hello, I would like help finding a workspace.',
+            'submittedAt': '2026-12-22T10:05:00.000Z', 'name': 'Jordan Lee', 'email': 'jordan@example.test',
+        })
+        assert no_source.status_code == 201, no_source.text
+
+        H = _login(client)
+        listed = client.get('/api/leads', headers=H).json()
+        assert listed['total'] == 2
+        by_email = {item['email']: item for item in listed['items'] if item['email']}
+        by_name = {item['name']: item for item in listed['items']}
+
+        enquiry_lead = by_name['Priya Shah']
+        assert enquiry_lead['form_key'] == 'dedicated-enquiry'
+        assert enquiry_lead['phone'] == '+919876543210'
+        assert enquiry_lead['fields']['teamSize'] == '6\u201320 people'
+        assert enquiry_lead['fields']['workspaceType'] == 'Managed office'
+        assert 'page' not in enquiry_lead['fields']  # consumed into source_path
+        assert 'submittedAt' not in enquiry_lead['fields']  # consumed into created_at
+
+        workspaces_lead = by_email['jordan@example.test']
+        assert workspaces_lead['form_key'] == 'workspaces'  # slugged from the page path
+        assert workspaces_lead['name'] == 'Jordan Lee'
+        assert workspaces_lead['source_path'] == '/workspaces/'
+        assert enquiry_lead['source_path'] == '/enquiry/'
+
+        detail = client.get('/api/leads', params={'form_key': 'dedicated-enquiry'}, headers=H).json()
+        assert detail['total'] == 1
+
+
 def test_multiple_submissions_paginate_and_order_newest_first(monkeypatch):
     for _mod in OBJECT_STORE_MODULES:
         monkeypatch.setattr(_mod, 'ObjectStore', FakeStore)

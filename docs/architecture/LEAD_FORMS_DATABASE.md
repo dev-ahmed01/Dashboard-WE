@@ -34,19 +34,50 @@ Returns `{"id": 42, "status": "received"}` on success, `422` if neither
 - `PATCH /api/leads/{id}` with `{"status": "contacted"}` -- one of
   `new`, `contacted`, `qualified`, `closed`, `spam`.
 
-## What WE's side still needs to do (not done in this pass)
+## WE-side wiring: already built, just needs the real endpoint URL
 
-The WE repo's `packages/static/forms/enquiry.html` and the lead-magnet
-banner markup (`solution_consultation()` and its property/category
-equivalents) do not yet `fetch()` this endpoint -- they are currently
-markup only, with no submit handler wired to a backend. Wiring that
-submit handler, and setting `cors_origin` in Dashboard-WE's deployed
-config to the live WE domain, is WE-side follow-up work, flagged here
-rather than done blind: it needs the real production API origin, which
-isn't available in this sandbox, and changing a shared, already-live
-form's behaviour without being able to test it end-to-end against a
-real deployment would be exactly the kind of unverified runtime change
-`AGENTS.md` asks to avoid.
+Correction to an earlier assumption in this doc: WE's forms are **not**
+markup-only. Every form on the public site (the dedicated enquiry page,
+the home-page quick-enquiry widgets, the per-family lead-magnet
+banners, the brochure dialog) already calls a shared client-side
+delivery helper, `window.EmlenLead` (authored at
+`source/runtime/site.js`, built into every page's JS bundle). It
+already does exactly what this endpoint needs:
+
+- `EmlenLead.deliver(message, payload, statusEl)` POSTs
+  `{page, message, submittedAt, ...payload}` as JSON to
+  `window.EMLEN_CONFIG.leadEndpoint`, shows a "Sending..."/success/retry
+  status message, and **only** falls back to opening a WhatsApp deep
+  link when `leadEndpoint` is empty -- so no lead is ever silently lost
+  either way.
+- `EMLEN_CONFIG.leadEndpoint` lives in `source/runtime/config.js`,
+  which is deliberately uncached/unfingerprinted and documented in that
+  file as something to be "edited on the server after deploy."
+
+So wiring WE's forms to this API is **one line once both apps are
+deployed**: set `leadEndpoint` in the deployed `config.js` to this API's
+public `/api/leads` URL (e.g. `https://<dashboard-host>/api/leads`),
+and set Dashboard-WE's `CORS_ORIGIN` to the live WE domain
+(`ops/contabo/prepare-production.sh` already does the latter from the
+`HOST` argument). This repo has no record of a real production
+hostname for either app yet (`ops/contabo/DEPLOY.md` uses the literal
+placeholder `WE-admin.your-owned-domain.tld`), so that one line is left
+for whoever runs the actual deploy rather than guessed here.
+
+What **was** a genuine gap, now fixed in this pass: `EmlenLead`'s
+payload shape (`page`/`message`/`submittedAt` plus raw per-form fields,
+sometimes with a `source` key, never `form_key`/`source_path`/`fields`
+by those names) did not match `LeadSubmissionInput`'s original strict
+contract (`form_key` required, `fields` expected as a nested dict) --
+every real submission would have failed validation with a 422 the
+moment `leadEndpoint` was set. `LeadSubmissionInput` now accepts extra
+keys, and `submit_lead()` maps WE's shape onto the stored columns:
+`source` (if present) or else a slug of `page` becomes `form_key`,
+`page` becomes `source_path`, and every other extra field is kept in
+`fields` for full fidelity. See
+`test_we_site_shaped_payload_is_accepted_and_mapped` in
+`apps/api/tests/test_lead_submissions.py` for the exact mapping this
+locks in.
 
 ## Why no rate-limiting/spam infra here
 
