@@ -257,7 +257,9 @@ def public_dynamic_page(slug:str,db:Session=Depends(get_db)):
     publication=resolve_dynamic_publication(db,slug)
     if not publication:fail(404,'Live CMS page not found')
     page=db.get(Page,publication.page_id)
-    return HTMLResponse(public_ready_html(publication.html,(page.template_snapshot or {}).get('category') if page else None),headers={
+    rendered=public_ready_html(publication.html,(page.template_snapshot or {}).get('category') if page else None,
+                                db=db,exclude_path='/'+publication.slug+'/')
+    return HTMLResponse(rendered,headers={
         'X-Content-Type-Options':'nosniff',
         'X-Robots-Tag':'noindex, nofollow',
         'Cache-Control':'no-store',

@@ -252,7 +252,56 @@ def _stable_current_alias(path: str, kind: str) -> str | None:
     return f"/assets/{kind}/current/{match.group(1)}.{kind}" if match else None
 
 
-def public_ready_html(html: str, kind: str | None = None) -> str:
+def apply_footer_registry(soup, db, exclude_path: str | None = None) -> None:
+    """Fill in the footer's category lists from the same registry nav uses.
+
+    WE's static pages pick up newly published pages via directory.js, a
+    client-side fetch of this exact data (see dynamic_navigation below,
+    served at GET /api/public-pages / /_we_live/pages). That script only
+    reaches CMS-published pages if whichever external JS bundle it happens
+    to be merged into is both present in Dashboard-WE's bundled official
+    master snapshot for this page's kind (trusted_master_scripts) *and*
+    actually executes in the visitor's browser -- two extra links in a
+    chain that has nothing to do with whether the page itself is correct.
+    Rendering the same registry data straight into the HTML here removes
+    that chain entirely for CMS pages: correctness no longer depends on
+    which JS bundle a script landed in on a given WE build.
+    """
+    try:
+        links = dynamic_navigation(db)
+    except Exception:
+        return  # Footer still works without CMS links; never fail the page over this.
+    solutions_more = soup.find(id="we-footer-cms-solutions")
+    solutions_more_ul = solutions_more.find("ul") if solutions_more else None
+    properties_ul = soup.find(id="we-footer-properties-list")
+    added_more = False
+    for item in links:
+        path = item.get("path")
+        if not path or path == exclude_path:
+            continue  # never link a page to itself in its own footer
+        is_solution = item.get("kind") in ("Solution", "Solution Category")
+        if is_solution:
+            target = soup.select_one(f'ul[data-we-footer-group="{item.get("group")}"]') or solutions_more_ul
+        elif item.get("kind") == "Property":
+            target = properties_ul
+        else:
+            target = None
+        if target is None:
+            continue
+        if any(a.get("href") == path for a in target.find_all("a", href=True)):
+            continue  # already linked (hand-authored or a previous entry)
+        li = soup.new_tag("li")
+        a = soup.new_tag("a", href=path)
+        a.string = item.get("name", "")[:200]
+        li.append(a)
+        target.append(li)
+        if target is solutions_more_ul:
+            added_more = True
+    if added_more and solutions_more and solutions_more.has_attr("hidden"):
+        del solutions_more["hidden"]
+
+
+def public_ready_html(html: str, kind: str | None = None, db=None, exclude_path: str | None = None) -> str:
     """Render safe public HTML with only reviewed master JS and public media.
 
     No draft/user-provided <script> survives importer sanitisation. Script
@@ -281,4 +330,6 @@ def public_ready_html(html: str, kind: str | None = None) -> str:
         # Do not insert duplicate scripts into updated snapshots.
         if not soup.find("script", src=src):
             (soup.head or soup.body).append(script)
+    if db is not None:
+        apply_footer_registry(soup, db, exclude_path)
     return str(soup)
