@@ -86,6 +86,48 @@ class Media(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
+class LeadSubmission(Base):
+    """A lead-magnet / enquiry form submission from the public WE site.
+
+    Public-facing (unauthenticated) create path; staff-only read/update.
+    See docs/architecture/LEAD_FORMS_DATABASE.md for the contract the WE
+    site's forms submit against.
+    """
+    __tablename__ = 'lead_submissions'
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    form_key: Mapped[str] = mapped_column(String(80), index=True)
+    source_path: Mapped[str] = mapped_column(String(255), default='')
+    name: Mapped[str] = mapped_column(String(200), default='')
+    email: Mapped[str] = mapped_column(String(255), default='')
+    phone: Mapped[str] = mapped_column(String(50), default='')
+    message: Mapped[str] = mapped_column(Text, default='')
+    fields: Mapped[dict] = mapped_column(JSON, default=dict)
+    status: Mapped[str] = mapped_column(String(20), default='new', index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+
+
+class TemplateRevision(Base):
+    """Immutable snapshot of a Template at one version (Stage 4: 'versioned
+    template release mechanism'). Template.version is only an optimistic-
+    concurrency counter -- it tells you a template changed, not what it
+    looked like before. This is the read-only history that was missing:
+    one row per version, written right after Template.version is bumped,
+    mirroring how Publication already snapshots Page versions on publish.
+    No rollback action reads this table yet -- see
+    docs/architecture/STAGE4_REMAINING.md."""
+    __tablename__ = 'template_revisions'
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    template_id: Mapped[int] = mapped_column(ForeignKey('templates.id'), index=True)
+    version: Mapped[int] = mapped_column(Integer)
+    action: Mapped[str] = mapped_column(String(80))
+    object_key: Mapped[str] = mapped_column(String(400))
+    sections: Mapped[list] = mapped_column(JSON, default=list)
+    fields: Mapped[list] = mapped_column(JSON, default=list)
+    approved: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    __table_args__ = (UniqueConstraint('template_id', 'version'),)
+
+
 class AuditLog(Base):
     __tablename__ = 'audit_log'
     id: Mapped[int] = mapped_column(Integer, primary_key=True)

@@ -17,8 +17,8 @@ from sqlalchemy import select
 
 from .db import SessionLocal
 from .models import Page, Template, Publication, Redirect, AuditLog, utcnow
-from .main import (PageUpdate, validated_page_changes, page_template_with_repeaters,
-                   template_json, compiled)
+from .deps import PageUpdate, template_json
+from .routers.pages import validated_page_changes, page_template_with_repeaters, compiled
 from .seo import safe_slug
 from .solution_mapping import solution_mapping
 from .storage import ObjectStore
@@ -85,7 +85,7 @@ def image_allowed(value):
     if re.fullmatch(r"/api/media/[1-9][0-9]*/content", value):
         return True
     url = urlsplit(value)
-    return (url.scheme == "https" and url.netloc in {"workspacebyemlen.co.uk", "workspacebyemlen.co.in"}
+    return (url.scheme == "https" and url.netloc == "workspacebyemlen.co.uk"
             and url.path.startswith("/assets/") and not url.query and not url.fragment)
 
 

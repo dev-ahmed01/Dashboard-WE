@@ -9,6 +9,7 @@ from app.template_engine import extract, render
 from app.models import Page, Template
 from app.db import SessionLocal
 from app import main
+from app import deps
 from tests.test_persona_qa import client, login, FakeStore, put_page
 
 
@@ -134,7 +135,7 @@ def test_legacy_page_upgrade_preserves_user_edits_and_is_idempotent(client):
         old=legacy_official_key('one-person')
         FakeStore.files[old]=FakeStore.files[key]
         demo=Page(template_id=template.id,title='Demo_1',slug='demo-one-person',
-                  template_snapshot={**main.template_json(template),'object_key':old},
+                  template_snapshot={**deps.template_json(template),'object_key':old},
                   values={},seo={'noindex':True,'nofollow':True},status='draft')
         db.add(demo);db.flush()
         f=next(f for f in template.fields if f['mode']=='page' and f['kind']=='text')

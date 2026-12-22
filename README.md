@@ -41,7 +41,7 @@ The first admin is bootstrapped from environment variables. For local testing on
 
 ## What is intentionally not yet connected
 
-- **WordPress production deployment**: Publishing here creates a local `/site/...` snapshot only. It does not update `workspacebyemlen.co.in`.
+- **WordPress production deployment**: Publishing here creates a local `/site/...` snapshot only. It does not update `workspacebyemlen.co.uk`.
 - **Google Search Console/GA4**: The application provides SEO fields and basic indexing/sitemap output, not verified Google indexing or real traffic reports.
 - **Untrusted JavaScript**: Uploaded HTML scripts are stripped before rendering. Approved animations require an isolated and explicitly reviewed mechanism.
 - **Cross-instance synchronization on imported CSS assets**: Single-file HTML with embedded CSS/images is supported best. For multi-file theme ZIP imports, add an asset manifest and safe resource processing.

@@ -7,7 +7,7 @@
 - Docker Compose `compose.production.yaml` runs isolated FastAPI, React/Nginx, PostgreSQL and S3-compatible MinIO services with **zero host-published ports**. Only the web container joins the shared `emlen_ingress` network using alias `we-prod-web`.
 - PostgreSQL and S3 have different persistent named volumes; **both** must be backed up and restored together. Run read-only source inventory before selecting a migration procedure.
 - Release requires protected admin access (Cloudflare Access/SSO or an approved identity-aware reverse proxy), an independently approved domain and HTTPS, restricted SSH, an encrypted offsite backup target, tested restoration, monitoring, a named rollback operator and review/signoff. A hard-to-guess link, noindex or JWT storage in browser sessionStorage is **not** sufficient perimeter security.
-- The CMS controls its own page data and local published snapshots. **It does not automatically publish to the existing Workspace website or WordPress.** `PUBLIC_SITE_URL=https://workspacebyemlen.co.in` is a canonical URL setting; it is not an integration or permission to change the public site.
+- The CMS controls its own page data and local published snapshots. **It does not automatically publish to the existing Workspace website or WordPress.** `PUBLIC_SITE_URL=https://workspacebyemlen.co.uk` is a canonical URL setting; it is not an integration or permission to change the public site.
 
 ## 1. Checkout reviewed CI-green main on the VPS
 

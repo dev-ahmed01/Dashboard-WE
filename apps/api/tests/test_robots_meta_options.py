@@ -13,7 +13,7 @@ def test_robots_meta_generates_all_enabled_directives_and_replaces_old_tag():
         {'seo_title':'Private Offices','description':'Modern flexible offices.',
          'noindex':False,'nofollow':True,'noarchive':True,
          'noimageindex':True,'nosnippet':True},
-        'https://workspacebyemlen.co.in',
+        'https://workspacebyemlen.co.uk',
     )
     tags = BeautifulSoup(html,'html.parser').find_all('meta',attrs={'name':'robots'})
     assert len(tags) == 1

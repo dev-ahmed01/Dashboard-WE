@@ -110,6 +110,29 @@ def test_new_category_page_uses_managed_master(client):
             'path':'/coworking-solutions-test/'} in client.get('/api/public-pages').json()
 
 
+def test_new_property_page_uses_jayanagar_master_at_a_non_colliding_root(client):
+    auth=login(client)
+    master=master_template(client,auth,'WE 1001 Jayanagar — Approved 2026')
+    page=new_page(client,auth,master,'Koramangala',
+                  'spaces/koramangala-test','locations')
+    assert page['status']=='draft'
+    assert page['navigation_group']=='locations'
+    result=activate(client,auth,page)
+    assert result.status_code==200,result.text
+    html=client.get('/api/public-page/spaces/koramangala-test/')
+    assert html.status_code==200
+    assert {'group':'locations','name':'Koramangala','kind':'Property',
+            'path':'/spaces/koramangala-test/'} in client.get('/api/public-pages').json()
+    # The static-pipeline-owned location roots stay rejected for this flow --
+    # a new location is added via templates/MT-P/content/locations.json on
+    # the WE side, not through this dashboard route.
+    for slug in ['properties/koramangala','locations/koramangala']:
+        response=client.post('/api/pages',headers=auth,json={
+            'name':'Colliding location','template_id':master['id'],
+            'slug':slug,'navigation_group':'locations'})
+        assert response.status_code==422,(slug,response.text)
+
+
 def test_new_routes_reject_reserved_paths_and_unapproved_templates(client):
     auth=login(client)
     master=master_template(client,auth,'One Person Office — Approved 2026')
@@ -149,9 +172,26 @@ def test_official_sync_never_archives_existing_drafts_or_templates(client, monke
         'name':'Keep this editor draft','template_id':template['id']})
     assert before.status_code==201,before.text
     original=before.json()
+
+    # Dry run first: reports what would be created, writes nothing.
+    templates_before=client.get('/api/templates',headers=auth).json()
+    preview=client.post('/api/official/sync-current',params={'dry_run':'true'},headers=auth)
+    assert preview.status_code==200,preview.text
+    preview_body=preview.json()
+    assert preview_body['dry_run'] is True
+    assert preview_body['templates_to_create']==3
+    assert {p['code'] for p in preview_body['pages_to_create']}=={'managed','one-person','property'}
+    assert client.get('/api/templates',headers=auth).json()==templates_before
+
     synced=client.post('/api/official/sync-current',headers=auth)
     assert synced.status_code==200,synced.text
     assert synced.json()['drafts_archived']==0
+
+    # A second dry run after the real sync reports nothing left to do.
+    already_current=client.post('/api/official/sync-current',params={'dry_run':'true'},headers=auth)
+    assert already_current.status_code==200,already_current.text
+    assert already_current.json()=={'already_current':True,'templates_created':0,
+                                     'drafts_created':0,'drafts_archived':0,'published_preserved':0}
     page=client.get(f"/api/pages/{original['id']}",headers=auth).json()['page']
     assert page['archived'] is False
     assert page['title']=='Keep this editor draft'

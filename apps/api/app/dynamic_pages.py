@@ -26,6 +26,15 @@ NAV_GROUPS = {
     "virtual-office": ("Virtual Office Solutions", "virtual-office"),
     "on-demand": ("On Demand Workspace Access", "on-demand"),
     "enterprise": ("Enterprises & GCC Solutions", "enterprise"),
+    # Deliberately NOT "properties" or "locations": those roots are owned by
+    # WE's static site generator (packages/site_builder/pipeline.py reads
+    # templates/MT-P/content/locations.json and derives each location's
+    # address/photo live from its homepage card -- see
+    # docs/architecture/CONTENT_ONLY_SCALING_PATTERNS.md on the WE side).
+    # A Dashboard-WE-published page here is a different, CMS-authored page
+    # type served via live_publication's /site/{slug}, not a replacement
+    # for that pipeline, so it gets its own, non-colliding root.
+    "locations": ("Other Locations", "spaces"),
 }
 # Protect the public site's existing top-level sections and service endpoints.
 RESERVED_ROOTS = {
@@ -38,10 +47,10 @@ MAX_DYNAMIC_PAGES = 500
 
 
 def approved_master(page: Page, template: Template) -> bool:
-    """Only the two reviewed page families may generate new public routes."""
+    """Only the reviewed page families may generate new public routes."""
     snapshot = page.template_snapshot or {}
     kind = snapshot.get("category", template.category)
-    code = {"Solution Category": "managed", "Solution": "one-person"}.get(kind)
+    code = {"Solution Category": "managed", "Solution": "one-person", "Property": "property"}.get(kind)
     if not code or not snapshot.get("approved") or not template.approved or template.is_deleted:
         return False
     key = snapshot.get("object_key") or template.object_key
@@ -131,7 +140,7 @@ def dynamic_navigation(db) -> list[dict]:
         if not pub:
             continue
         page = db.get(Page, entry["page_id"])
-        if not page or (page.template_snapshot or {}).get("category") not in ("Solution", "Solution Category"):
+        if not page or (page.template_snapshot or {}).get("category") not in ("Solution", "Solution Category", "Property"):
             continue
         links.append({"group": entry["group"], "name": page.title[:200],
                       "kind": (page.template_snapshot or {}).get("category"),
@@ -148,7 +157,8 @@ def trusted_master_scripts(kind: str) -> tuple[tuple[str, bool], ...]:
     public website's approved master pages.
     """
     filename = {"Solution Category": "managed.html",
-                "Solution": "one-person.html"}.get(kind)
+                "Solution": "one-person.html",
+                "Property": "property.html"}.get(kind)
     if filename is None:
         return ()
     source = (Path(__file__).with_name("official_pages") / filename).read_text(encoding="utf-8")

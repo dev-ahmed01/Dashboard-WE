@@ -9,6 +9,7 @@
 *.sqlite3
 *.log
 .DS_Store
+**/tsconfig.tsbuildinfo
 
 # Private Contabo release material; never commit or send in Docker builds.
 .env.production

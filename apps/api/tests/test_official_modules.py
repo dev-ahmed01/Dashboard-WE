@@ -1,5 +1,6 @@
 """Three native CMS modules and their idempotent official template bootstrap."""
 from app import main
+from app.routers import official
 from app.official_templates import (
     OFFICIAL_PAGES, SOLUTION_PAGE_CODES, make_template, prepare_html, official_key,
     read_only_section, fetch_official,
@@ -173,7 +174,7 @@ def test_property_source_hydrates_script_only_sections():
 
 def test_idempotent_bootstrap_preserves_other_templates(client,monkeypatch):
     auth=login(client)
-    monkeypatch.setattr(main,'fetch_official',lambda item:prepare_html(HTML))
+    monkeypatch.setattr(official,'fetch_official',lambda item:prepare_html(HTML))
     original=client.post('/api/templates/import?name=Existing',headers=auth,
         files={'file':('original.html',HTML.encode(),'text/html')})
     assert original.status_code==201

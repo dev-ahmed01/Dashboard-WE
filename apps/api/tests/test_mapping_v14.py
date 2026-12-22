@@ -117,14 +117,14 @@ def test_redetect_saved_six_to_seven_and_configure_controls(client):
     assert page.status_code == 201, page.text
     pid=page.json()['id']
     current=client.get(f'/api/pages/{pid}',headers=a).json()['page']
-    values={button_link['key']:'https://workspacebyemlen.co.in/enquire/',
+    values={button_link['key']:'https://workspacebyemlen.co.uk/enquire/',
             icon['key']:'https://example.com/changed.png'}
     saved=client.put(f'/api/pages/{pid}',headers=a,
                      json={'edit_version':current['edit_version'],'values':values})
     assert saved.status_code == 200,saved.text
     preview=client.get(f'/api/pages/{pid}/preview',headers=a)
     assert preview.status_code==200
-    assert 'https://workspacebyemlen.co.in/enquire/' in preview.text
+    assert 'https://workspacebyemlen.co.uk/enquire/' in preview.text
     assert 'https://example.com/changed.png' in preview.text
     assert any('Private Offices' in tag.get_text(' ', strip=True) for tag in BeautifulSoup(preview.text,'html.parser').find_all('h2'))
 
@@ -135,6 +135,45 @@ def test_redetect_saved_six_to_seven_and_configure_controls(client):
     bad_icon=client.put(f'/api/pages/{pid}',headers=a,
         json={'edit_version':current['edit_version'],'values':{icon['key']:'javascript:alert(1)'}})
     assert bad_icon.status_code==422
+
+
+def test_template_version_history_records_import_redetect_and_mapping(client):
+    """Stage 4's 'versioned template release mechanism': every version a
+    template moves through (import -> redetect -> mapping) should leave a
+    readable, immutable history row, not just a bumped version counter."""
+    a = login(client)
+    t = imported(client, a, SEVEN_HTML.encode(), name='History Template')
+    assert t['version'] == 1
+    with SessionLocal() as db:
+        record = db.get(Template, t['id'])
+        last_id = record.sections[-1]['id']
+        record.sections = record.sections[:-1]
+        record.fields = [f for f in record.fields if f['section_id'] != last_id]
+        db.commit()
+    redetected = client.post(f"/api/templates/{t['id']}/redetect", headers=a).json()
+    assert redetected['version'] == 2
+    configured = [{'key': f['key'], 'label': f['label'], 'mode': 'static'} for f in redetected['fields']]
+    mapped_resp = client.put(f"/api/templates/{t['id']}/mapping", headers=a,
+                        json={'fields': configured, 'sections': redetected['sections'], 'approved': True})
+    assert mapped_resp.status_code == 200, mapped_resp.text
+    mapped = mapped_resp.json()
+    assert mapped['version'] == 3
+
+    history = client.get(f"/api/templates/{t['id']}/revisions", headers=a)
+    assert history.status_code == 200, history.text
+    body = history.json()
+    assert body['current_version'] == 3
+    versions = [(r['version'], r['action']) for r in body['revisions']]
+    assert versions == [(3, 'mapping_update'), (2, 'template_redetect'), (1, 'template_import')]
+    assert body['revisions'][0]['approved'] is True  # v3 was approved by the mapping call
+    assert body['revisions'][1]['approved'] is False  # redetect resets approval
+
+    one = client.get(f"/api/templates/{t['id']}/revisions/1", headers=a)
+    assert one.status_code == 200, one.text
+    assert one.json()['action'] == 'template_import'
+    assert '<html' in one.json()['html'].lower()
+    assert client.get(f"/api/templates/{t['id']}/revisions/999", headers=a).status_code == 404
+    assert client.get(f"/api/templates/{t['id']}/revisions").status_code == 401  # staff-only
 
 
 def test_export_with_hero_before_main_is_seven_sections():

@@ -6,6 +6,7 @@ official bootstrap catalogue.
 """
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from .deps import snapshot_template_revision
 from .models import AuditLog, Page, Publication, Redirect, Template
 from .official_templates import OFFICIAL_PAGES, fetch_official, make_template
 from .storage import ObjectStore
@@ -29,18 +30,28 @@ def _slug(db: Session, base: str) -> str:
     return slug
 
 
-def sync_current_officials(db: Session, actor) -> dict:
+def sync_current_officials(db: Session, actor, dry_run: bool = False) -> dict:
     """Seed only the three master references and preserve every other draft.
 
     Never retire or hide user-created pages and templates during admin login.
+
+    dry_run=True runs every validation and read-only lookup (fetching and
+    checking each approved source, and resolving the slug each new page
+    would get) without writing to object storage or the database -- no
+    store.put, no Template/Page rows, no commit. It exists so an operator
+    can see exactly what a real run would create before it runs for real,
+    the same "call with no body, then ?apply=true" shape already used by
+    consolidate_solution_templates below it in this module's call site
+    (routers/official.py). See docs/architecture/STAGE4_REMAINING.md.
     """
     definitions = [
         (item, f"templates/official-workspace-{item.code}-refresh-{REVISION}.html")
         for item in OFFICIAL_PAGES if item.code in DISPLAY
     ]
-    templates = db.scalars(
-        select(Template).where(Template.is_deleted.is_(False)).with_for_update()
-    ).all()
+    templates_query = select(Template).where(Template.is_deleted.is_(False))
+    if not dry_run:
+        templates_query = templates_query.with_for_update()
+    templates = db.scalars(templates_query).all()
     by_key = {t.object_key: t for t in templates}
     if all(key in by_key for _, key in definitions):
         return {"already_current": True, "templates_created": 0,
@@ -63,6 +74,18 @@ def sync_current_officials(db: Session, actor) -> dict:
             raise ValueError("Property source is not the Jayanagar reference")
         prepared.append((item, key, source, sections, fields))
 
+    if dry_run:
+        preview = []
+        for item, key, source, sections, fields in prepared:
+            name, title, slug_base = DISPLAY[item.code]
+            preview.append({
+                "code": item.code, "template_name": name, "page_title": title,
+                "slug": _slug(db, slug_base), "section_count": len(sections),
+                "field_count": len(fields), "object_key": key,
+            })
+        return {"already_current": False, "dry_run": True,
+                "templates_to_create": len(prepared), "pages_to_create": preview}
+
     store = ObjectStore()
     for _, key, source, _, _ in prepared:
         payload = source.encode("utf-8")
@@ -81,6 +104,7 @@ def sync_current_officials(db: Session, actor) -> dict:
         )
         db.add(template)
         db.flush()
+        snapshot_template_revision(db, template, 'official_library_current_sync')
         snapshot = {
             "id": template.id, "name": template.name,
             "category": template.category, "approved": True,

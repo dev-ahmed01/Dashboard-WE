@@ -1,5 +1,5 @@
 import {useEffect, useRef, useState} from 'react'
-import {GripVertical, ArrowUpRight, Check, ChevronRight, CircleHelp, Copy, LockKeyhole, EyeOff, Plus, Search, ShieldCheck, UploadCloud, X, Eye, Save, AlertTriangle, MoreHorizontal, Trash2, Undo2, Redo2, Type, Image, Square, Link2, Layers, MousePointer2, Move, RotateCw, ArrowUp, ArrowDown, Grid3X3, Download} from 'lucide-react'
+import {GripVertical, ArrowUpRight, Check, ChevronRight, CircleHelp, Copy, LockKeyhole, EyeOff, Plus, Search, UploadCloud, X, Eye, Save, AlertTriangle, MoreHorizontal, Trash2, Undo2, Redo2, Type, Image, Square, Link2, Layers, MousePointer2, Move, RotateCw, ArrowUp, ArrowDown, Grid3X3, Download} from 'lucide-react'
 import SeoSettings from './SeoSettings'
 import AddPageWorkspace from './AddPageWorkspace'
 import BrandLogo from './components/BrandLogo'
@@ -7,6 +7,11 @@ import ModuleSidebar from './components/ModuleSidebar'
 import SharedComponentsPanel from './components/SharedComponentsPanel'
 import LivePushCell from './components/LivePushCell'
 import type {LiveTarget} from './components/LivePushCell'
+import TeamAccessPanel from './components/TeamAccessPanel'
+import MediaLibraryPanel from './components/MediaLibraryPanel'
+import SeoRedirectsPanel from './components/SeoRedirectsPanel'
+import LeadsPanel from './components/LeadsPanel'
+import PublishingPanel from './components/PublishingPanel'
 import {MODULE_INFO, isModuleNav, moduleOfCategory} from './modules'
 
 type Mode='static'|'global'|'page'
@@ -35,7 +40,7 @@ type Section={id:string;name:string;order:number;repeaters?:Repeater[]}
 type Template={id:number;name:string;category:string;approved:boolean;version:number;sections:Section[];fields:Field[]}
 type SEO={seo_title:string;description:string;noindex:boolean;nofollow:boolean;noarchive?:boolean;noimageindex?:boolean;nosnippet?:boolean;canonical_override:string;og_title?:string;og_description?:string}
 type Page={id:number;template_id:number;template_name?:string;template_category?:string;title:string;slug:string;navigation_group?:string|null;source_url?:string|null;values:Record<string,string>;seo:SEO;status:'draft'|'published';published_version:number;edit_version:number;updated_at:string;has_unpublished_changes:boolean;archived:boolean}
-type Nav='Category'|'Solution'|'Property'|'Legal'|'Templates'|'Saved Drafts'|'Published'|'Archived'|'Shared Content'|'SEO'|'Team Access'|'Media Library'
+type Nav='Category'|'Solution'|'Property'|'Legal'|'Templates'|'Saved Drafts'|'Published'|'Archived'|'Shared Content'|'SEO'|'Team Access'|'Media Library'|'Leads'|'Publishing'
 type Tab='All Pages'|'Add Page'|'Edit Template'
 let accessToken=sessionStorage.getItem('emlen_access_token')||''
 async function api<T>(path:string, options:RequestInit={}):Promise<T>{
@@ -274,6 +279,10 @@ export default function App(){
   const [shared,setShared]=useState<Record<string,string>>({})
   const [sharedUsage,setSharedUsage]=useState<{key:string;pages:number;published_pages:number}[]>([])
   const [publicationInfo,setPublicationInfo]=useState<{published:{slug:string;seo:SEO;version:number}|null}|null>(null)
+  const [revisions,setRevisions]=useState<{current_version:number;revisions:{version:number;slug:string;published_at:string;is_live:boolean}[]}|null>(null)
+  const [showRevisions,setShowRevisions]=useState(false)
+  const [templateRevisions,setTemplateRevisions]=useState<{templateId:number;current_version:number;revisions:{version:number;action:string;approved:boolean;created_at:string;is_current:boolean}[]}|null>(null)
+  const [showTemplateRevisions,setShowTemplateRevisions]=useState(false)
   const [redirects,setRedirects]=useState<{id:number;from_path:string;to_path:string}[]>([])
   const [redirectFrom,setRedirectFrom]=useState('')
   const [redirectTo,setRedirectTo]=useState('')
@@ -404,11 +413,11 @@ export default function App(){
     const result=await api<{access_token:string;user:{email:string;role:string}}>('/api/auth/login',{method:'POST',body:json({identifier:loginIdentifier,password:loginPassword})})
     accessToken=result.access_token;sessionStorage.setItem('emlen_access_token',accessToken);setUser(result.user);await refresh()
   })}
-  async function openPage(p:Page){if(!mayLeave())return;await action(async()=>{const data=await api<{page:Page;template:Template}>(`/api/pages/${p.id}`);setEditor(data);setSavedPage(structuredClone(data.page));api<typeof publicationInfo>(`/api/pages/${p.id}/publication-status`).then(setPublicationInfo).catch(showError);setActiveEditorSection(null);setFocusedPreviewField('');setCanvasMode(false);setCanvasSelection(null);setCanvasGroupId('')})}
+  async function openPage(p:Page){if(!mayLeave())return;await action(async()=>{const data=await api<{page:Page;template:Template}>(`/api/pages/${p.id}`);setEditor(data);setSavedPage(structuredClone(data.page));api<typeof publicationInfo>(`/api/pages/${p.id}/publication-status`).then(setPublicationInfo).catch(showError);setActiveEditorSection(null);setFocusedPreviewField('');setCanvasMode(false);setCanvasSelection(null);setCanvasGroupId('');setRevisions(null);setShowRevisions(false)})}
   async function createPage(){await action(async()=>{
     if(!newName.trim()||!selectedTemplate)throw new Error('Enter a page name and select a template')
     const selected=templates.find(t=>t.id===selectedTemplate)
-    const isWorkspace=selected?.category==='Solution'||selected?.category==='Solution Category'
+    const isWorkspace=selected?.category==='Solution'||selected?.category==='Solution Category'||selected?.category==='Property'
     if(!newPageSlug.trim())throw new Error('Enter a valid website URL')
     const p=await api<Page>('/api/pages',{method:'POST',body:json({
       name:newName.trim(),template_id:selectedTemplate,
@@ -523,7 +532,36 @@ export default function App(){
       if(dirty){const saved=await api<Page>(`/api/pages/${p.id}`,{method:'PUT',body:json({title:p.title,slug:p.slug,values:p.values,seo:p.seo,edit_version:p.edit_version})});setEditor(prev=>prev?{...prev,page:saved}:prev);setSavedPage(structuredClone(saved))}
       await api(`/api/pages/${p.id}/publish`,{method:'POST'})
       const latest=await api<{page:Page;template:Template}>(`/api/pages/${p.id}`)
-      setEditor(latest);setSavedPage(structuredClone(latest.page));api<typeof publicationInfo>(`/api/pages/${p.id}/publication-status`).then(setPublicationInfo).catch(showError);await refresh();notify('Published to the local CMS only. The live WordPress website is unchanged.')
+      setEditor(latest);setSavedPage(structuredClone(latest.page));api<typeof publicationInfo>(`/api/pages/${p.id}/publication-status`).then(setPublicationInfo).catch(showError);setRevisions(null);setShowRevisions(false);await refresh();notify('Published to the local CMS only. The live WordPress website is unchanged.')
+    })
+  }
+  async function toggleRevisions(){
+    if(!editor)return
+    if(showRevisions){setShowRevisions(false);return}
+    await action(async()=>{setRevisions(await api(`/api/pages/${editor.page.id}/revisions`));setShowRevisions(true)})
+  }
+  async function viewRevision(version:number){
+    if(!editor)return
+    await action(async()=>{
+      const rev=await api<{html:string}>(`/api/pages/${editor.page.id}/revisions/${version}`)
+      const url=URL.createObjectURL(new Blob([rev.html],{type:'text/html'}))
+      window.open(url,'_blank','noopener')
+      setTimeout(()=>URL.revokeObjectURL(url),60000)
+    })
+  }
+  async function toggleTemplateRevisions(templateId:number){
+    if(showTemplateRevisions&&templateRevisions?.templateId===templateId){setShowTemplateRevisions(false);return}
+    await action(async()=>{
+      const data=await api<{current_version:number;revisions:{version:number;action:string;approved:boolean;created_at:string;is_current:boolean}[]}>(`/api/templates/${templateId}/revisions`)
+      setTemplateRevisions({...data,templateId});setShowTemplateRevisions(true)
+    })
+  }
+  async function viewTemplateRevision(templateId:number,version:number){
+    await action(async()=>{
+      const rev=await api<{html:string}>(`/api/templates/${templateId}/revisions/${version}`)
+      const url=URL.createObjectURL(new Blob([rev.html],{type:'text/html'}))
+      window.open(url,'_blank','noopener')
+      setTimeout(()=>URL.revokeObjectURL(url),60000)
     })
   }
   async function fullPreview(section?:string){if(!editor)return;await action(async()=>{
@@ -1400,7 +1438,9 @@ export default function App(){
   const masterLabels=activeModule==='Category'
     ?['Category Page','Managed Offices — Approved 2026']
     :activeModule==='Solution'
-      ?['Solution Page','One Person Office — Approved 2026']:[]
+      ?['Solution Page','One Person Office — Approved 2026']
+      :activeModule==='Property'
+        ?['WE 1001 Jayanagar — Approved 2026']:[]
   // New Category/Solution pages must start from the one reviewed design
   // master so every new page matches One Person Office's approved layout -
   // the older per-solution "Approved 2026" templates are thinner, legacy
@@ -1412,11 +1452,13 @@ export default function App(){
   const groupPrefixes:Record<string,string>={
     'managed-office':'managed-office','coworking':'coworking',
     'meeting-events':'meeting-rooms','virtual-office':'virtual-office',
-    'on-demand':'on-demand','enterprise':'enterprise'
+    'on-demand':'on-demand','enterprise':'enterprise','locations':'spaces'
   }
   const baseSlug=newName.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'new-page'
   const suggestedSlug=(selectedApprovedTemplate?.category==='Solution'
-    ?(groupPrefixes[newGroup]||'managed-office')+'/':'')+baseSlug
+    ?(groupPrefixes[newGroup]||'managed-office')+'/'
+    :selectedApprovedTemplate?.category==='Property'
+      ?(groupPrefixes[newGroup]||'spaces')+'/':'')+baseSlug
   const newPageSlug=newCustomSlug||suggestedSlug
   const allVisibleSelected=categoryPages.length>0&&categoryPages.every(p=>selectedPageIds.includes(p.id))
   const selectedHasPublished=modulePages.some(p=>selectedPageIds.includes(p.id)&&!!p.published_version)
@@ -1556,6 +1598,18 @@ export default function App(){
       <div className="we-editor-secondary-actions">
         <button className="outline" onClick={()=>fullPreview()} disabled={busy}>Full-page preview <ArrowUpRight size={16}/></button>
         <button type="button" className="outline" onClick={downloadDraftHtml} disabled={busy}><Download size={15}/> Download HTML</button>
+        {!!editor.page.published_version&&<div className="we-revisions-wrap">
+          <button type="button" className="outline" onClick={toggleRevisions} disabled={busy} aria-expanded={showRevisions}>History</button>
+          {showRevisions&&revisions&&<div className="we-revisions-panel" role="menu">
+            <div className="we-revisions-heading">Published versions</div>
+            {revisions.revisions.map(r=><div className="we-revision-row" key={r.version}>
+              <span>v{r.version}{r.is_live&&<em className="we-revision-live">Live</em>}</span>
+              <span className="we-revision-date">{new Date(r.published_at).toLocaleString()}</span>
+              <button type="button" className="quiet-action" onClick={()=>viewRevision(r.version)}>View <ArrowUpRight size={13}/></button>
+            </div>)}
+            {!revisions.revisions.length&&<div className="we-revision-row empty">No published versions yet.</div>}
+          </div>}
+        </div>}
         <button className="outline" onClick={enableRepeatersOnThisPage} disabled={busy||dirty}><Plus size={15}/> Enable / refresh repeaters</button>
         {hasFixedLinkOrIcon&&user.role==='admin'&&<button className="outline" onClick={enableLinksAndIconsOnThisPage} disabled={busy||dirty}><LockKeyhole size={15}/> Enable links & icons</button>}
       </div>
@@ -1702,6 +1756,19 @@ export default function App(){
         </select></label>
         {mapping&&<div className="we-template-toolbar-actions">
           <button className="outline compact" type="button" onClick={()=>setTemplatePreviewOpen(v=>!v)}><Eye size={16}/> {templatePreviewOpen?'Hide preview':'Preview'}</button>
+          <div className="we-revisions-wrap">
+            <button className="outline compact" type="button" onClick={()=>toggleTemplateRevisions(mapping.id)} disabled={busy}
+              aria-expanded={showTemplateRevisions&&templateRevisions?.templateId===mapping.id}>History</button>
+            {showTemplateRevisions&&templateRevisions?.templateId===mapping.id&&<div className="we-revisions-panel" role="menu">
+              <div className="we-revisions-heading">Template versions</div>
+              {templateRevisions.revisions.map(r=><div className="we-revision-row" key={r.version}>
+                <span>v{r.version}{r.is_current&&<em className="we-revision-live">Current</em>}</span>
+                <span className="we-revision-date">{new Date(r.created_at).toLocaleString()}</span>
+                <button type="button" className="quiet-action" onClick={()=>viewTemplateRevision(mapping.id,r.version)}>View <ArrowUpRight size={13}/></button>
+              </div>)}
+              {!templateRevisions.revisions.length&&<div className="we-revision-row empty">No version history yet.</div>}
+            </div>}
+          </div>
           <button className="primary" type="button" disabled={busy} onClick={()=>saveMapping(mapping)}><Save size={16}/> Save changes</button>
         </div>}
       </div>
@@ -1847,11 +1914,17 @@ export default function App(){
       notify('Shared component saved. Public pages with this component will show the change after reload.')
     })}/>}
 
-  {nav==='SEO'&&<><div className="page-top"><div><div className="small-label">SEARCH MANAGEMENT</div><h1>SEO & Redirects</h1><p>Metadata and robots options are edited per page. Redirects are managed here.</p></div></div><div className="stat-grid"><div className="stat"><span>Indexable published pages</span><strong>{seoStatus?.indexable??'—'}</strong></div><div className="stat"><span>Published noindex pages</span><strong>{seoStatus?.noindex??'—'}</strong></div><div className="stat"><span>301 Redirects</span><strong>{redirects.length}</strong></div></div><div className="link-row"><a href="/sitemap.xml" target="_blank" rel="noreferrer">View XML sitemap <ArrowUpRight size={16}/></a><a href="/robots.txt" target="_blank" rel="noreferrer">View robots.txt <ArrowUpRight size={16}/></a></div><div className="redirect-panel"><h2>301 Redirects</h2>{redirects.map(r=><div className="redirect-item" key={r.id}><code>/{r.from_path}/</code><ChevronRight size={16}/><code>/{r.to_path}/</code></div>)}<div className="redirect-form"><input placeholder="Old path (without /)" value={redirectFrom} onChange={e=>setRedirectFrom(e.target.value)}/><input placeholder="New path (without /)" value={redirectTo} onChange={e=>setRedirectTo(e.target.value)}/><button className="primary" disabled={busy||user.role!=='admin'} onClick={()=>action(async()=>{await api('/api/redirects',{method:'POST',body:json({from_path:redirectFrom,to_path:redirectTo})});setRedirects(await api('/api/redirects'));setRedirectFrom('');setRedirectTo('');notify('301 redirect saved')})}>Add redirect</button></div></div></>}
+  {nav==='SEO'&&<SeoRedirectsPanel user={user} seoStatus={seoStatus} redirects={redirects} busy={busy}
+    redirectFrom={redirectFrom} setRedirectFrom={setRedirectFrom} redirectTo={redirectTo} setRedirectTo={setRedirectTo}
+    action={action} api={api} json={json} notify={notify} setRedirects={setRedirects}/>}
 
-  {nav==='Team Access'&&<><div className="page-top"><div><div className="small-label">ACCOUNT PERMISSIONS</div><h1>Team Access</h1><p>Administrators can invite editors without sharing the main login.</p></div></div>{user.role==='admin'?<><div className="list-table"><div className="list-header"><span>No.</span><span>Email</span><span>Role</span><span>Status</span><span>Access</span></div>{team.map((member,i)=><div className="list-row" key={member.id}><span className="number">{String(i+1).padStart(2,'0')}</span><strong>{member.email}</strong><span>{member.role}</span><span className={`status ${member.active?'published':'draft'}`}>{member.active?'Active':'Disabled'}</span><div className="team-actions"><button className="quiet-action" disabled={busy||member.email===user.email} onClick={()=>action(async()=>{if(!window.confirm(`${member.active?'Disable':'Restore'} access for ${member.email}?`))return;await api(`/api/users/${member.id}/status`,{method:'PATCH',body:json({active:!member.active})});setTeam(await api('/api/users'));notify('Account status updated')})}>{member.active?'Disable':'Enable'}</button><button className="quiet-action" disabled={busy} onClick={()=>action(async()=>{const replacement=window.prompt(`Set a new temporary password (12+ chars) for ${member.email}`);if(!replacement)return;await api(`/api/users/${member.id}/reset-password`,{method:'POST',body:json({new_password:replacement})});notify('Password reset; user must sign in again')})}>Reset password</button></div></div>)}</div><form className="shared-list team-form" onSubmit={e=>{e.preventDefault();action(async()=>{await api('/api/users',{method:'POST',body:json({email:teamEmail,password:teamPassword,role:teamRole})});setTeam(await api('/api/users'));setTeamEmail('');setTeamPassword('');notify('Team account created. Share the initial password securely.')})}}><h2>Create team account</h2><label>Email<input type="email" value={teamEmail} onChange={e=>setTeamEmail(e.target.value)} required/></label><label>Initial password (at least 12 characters)<input type="password" value={teamPassword} onChange={e=>setTeamPassword(e.target.value)} required minLength={12}/></label><label>Role<select value={teamRole} onChange={e=>setTeamRole(e.target.value as 'admin'|'editor')}><option value="editor">Editor — drafts and content</option><option value="admin">Administrator — templates, users, publishing</option></select></label><button className="primary" disabled={busy}>Create account</button></form></>:<div className="locked-section"><ShieldCheck size={28}/><h3>Administrator access required.</h3></div>}</>}
+  {nav==='Team Access'&&<TeamAccessPanel user={user} team={team} busy={busy}
+    teamEmail={teamEmail} setTeamEmail={setTeamEmail} teamPassword={teamPassword} setTeamPassword={setTeamPassword}
+    teamRole={teamRole} setTeamRole={setTeamRole} action={action} api={api} json={json} notify={notify} setTeam={setTeam}/>}
 
-  {nav==='Media Library'&&<><div className="page-top"><div><div className="small-label">IMAGE STORAGE</div><h1>Media Library</h1><p>Images are stored outside the application container with their alternative text.</p></div></div><form className="media-upload" onSubmit={e=>{e.preventDefault();const form=new FormData(e.currentTarget);action(async()=>{await api('/api/media',{method:'POST',body:form});setMedia(await api('/api/media'));notify('Image uploaded')})}}><input type="file" name="file" accept="image/jpeg,image/png,image/webp" required/><input type="text" name="alt_text" placeholder="Alt text: what does this image convey?"/><button className="primary" disabled={busy}>Upload image</button></form><div className="media-grid">{media.map(m=><div className="media-card" key={m.id}><img src={m.url} alt={m.alt_text||''}/><strong>{m.filename}</strong><small>{m.alt_text||'Decorative / no alt text set'}</small><button className="quiet-action" onClick={()=>action(async()=>{const value=window.prompt('Edit image alt text (leave blank for decorative images)',m.alt_text);if(value===null)return;await api(`/api/media/${m.id}`,{method:'PATCH',body:json({alt_text:value})});setMedia(await api('/api/media'));notify('Alt text updated')})}>Edit alt text</button><button className="outline compact" onClick={()=>{navigator.clipboard.writeText(location.origin+m.url);notify('Image URL copied')}}>Copy URL <Copy size={14}/></button></div>)}</div></>}
+  {nav==='Media Library'&&<MediaLibraryPanel media={media} busy={busy} action={action} api={api} json={json} notify={notify} setMedia={setMedia}/>}
+  {nav==='Leads'&&<LeadsPanel busy={busy} action={action} api={api} json={json} notify={notify}/>}
+  {nav==='Publishing'&&<PublishingPanel api={api}/>}
   </>}
   </div></main>
   {deletingTemplate!==null&&<div className="dialog-backdrop template-delete-backdrop">

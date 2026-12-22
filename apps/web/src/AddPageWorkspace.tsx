@@ -33,6 +33,10 @@ function displayTemplateName(template: ApprovedTemplate) {
   return template.name
 }
 
+function isWorkspaceTemplate(template: ApprovedTemplate | null) {
+  return template?.category==='Solution' || template?.category==='Solution Category' || template?.category==='Property'
+}
+
 export default function AddPageWorkspace({
   name,slug,group,selectedId,templates,selected,previewHtml,busy,isAdmin,
   onNameChange,onSlugChange,onGroupChange,onSelect,onSubmit,onCancel,onUpload
@@ -53,23 +57,31 @@ export default function AddPageWorkspace({
         <small>This name identifies the page in your dashboard.</small>
       </div>
 
-      {(selected?.category==='Solution'||selected?.category==='Solution Category')&&<>
+      {isWorkspaceTemplate(selected)&&<>
         <div className="we-add-field">
           <label htmlFor="we-new-page-workspace-category">Workspace category</label>
           <select id="we-new-page-workspace-category" value={group} onChange={e=>onGroupChange(e.target.value)}>
-            <option value="managed-office">Managed Office Solutions</option>
-            <option value="coworking">Coworking Solutions</option>
-            <option value="meeting-events">Meeting &amp; Event Spaces</option>
-            <option value="virtual-office">Virtual Office Solutions</option>
-            <option value="on-demand">On Demand Workspace Access</option>
-            <option value="enterprise">Enterprises &amp; GCC Solutions</option>
+            {selected?.category==='Property'
+              ?<option value="locations">Other Locations</option>
+              :<>
+                <option value="managed-office">Managed Office Solutions</option>
+                <option value="coworking">Coworking Solutions</option>
+                <option value="meeting-events">Meeting &amp; Event Spaces</option>
+                <option value="virtual-office">Virtual Office Solutions</option>
+                <option value="on-demand">On Demand Workspace Access</option>
+                <option value="enterprise">Enterprises &amp; GCC Solutions</option>
+              </>}
           </select>
-          <small>This determines where new pages appear in the website's solutions menu.</small>
+          <small>
+            {selected?.category==='Property'
+              ?"This creates a separate location-style page, served from the dashboard rather than the website's own location family (WE 1001 Jayanagar, JP Nagar, Bannerghatta Road, Arekere, Birmingham, which are managed on the WE side)."
+              :"This determines where new pages appear in the website's solutions menu."}
+          </small>
         </div>
         <div className="we-add-field">
           <label htmlFor="we-new-page-route">Public website URL</label>
           <input id="we-new-page-route" value={slug} onChange={e=>onSlugChange(e.target.value)}
-            placeholder={selected?.category==='Solution'?'managed-office/your-solution':'your-category'}
+            placeholder={selected?.category==='Solution'?'managed-office/your-solution':selected?.category==='Property'?'spaces/your-location':'your-category'}
             spellCheck={false} maxLength={180}/>
           <small>Lowercase path, separated by hyphens. You can change it before publishing.</small>
         </div>
