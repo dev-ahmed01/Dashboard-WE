@@ -104,6 +104,14 @@ def run():
         assert tabs.count() == 3
         widths = [tabs.nth(i).bounding_box()["width"] for i in range(3)]
         assert max(widths) - min(widths) < 3, f"Unequal category tabs: {widths}"
+        # Run the upload/map/create-page exercise under Legal, not Category.
+        # Category (like Solution and Property) now restricts new pages to
+        # its one reviewed master template for consistency, so an ad-hoc
+        # uploaded template is correctly never offered there for a new page.
+        # Legal has no single-master requirement, so it still exercises the
+        # exact same generic upload/editor/publish mechanics end to end.
+        page.locator(".navigation").get_by_role("button", name="Legal").click()
+        expect(page.get_by_role("heading", name="Legal", exact=True)).to_be_visible()
         page.locator(".tabs").get_by_role("tab", name="Edit Template").click()
         page.locator(".we-template-advanced summary").click()
         assert px(".category-upload-dropzone", "minHeight") == 139, "Upload panel should be compact"
@@ -425,6 +433,9 @@ def run():
         expect(page.get_by_role("heading", name="Category", exact=True)).to_be_visible(timeout=15000)
         assert page.locator(".tabs").get_by_role("tab",name="Edit Template").count()==0
         assert page.locator(".navigation").get_by_role("button",name="Templates").count()==0
+        # The QA page lives under Legal (see above), not the default Category landing.
+        page.locator(".navigation").get_by_role("button", name="Legal").click()
+        expect(page.get_by_role("heading", name="Legal", exact=True)).to_be_visible()
         page.locator(".category-table-row").first.locator(".category-actions summary").click()
         page.locator(".category-table-row").first.get_by_role("button",name="Edit page").click()
         expect(page.locator(".editor-layout")).to_be_visible()
