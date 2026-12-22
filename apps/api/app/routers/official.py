@@ -29,13 +29,20 @@ def official_catalog(_:User=Depends(current_user)):
 
 
 @router.post('/api/official/sync-current')
-def sync_current_official_library(db: Session=Depends(get_db), user: User=Depends(admin)):
+def sync_current_official_library(dry_run:bool=False, db: Session=Depends(get_db), user: User=Depends(admin)):
     """Apply the explicitly requested three-page CMS library replacement.
 
     Only unpublished drafts are archived; historical content remains recoverable.
     This is version-gated and therefore never repeats on subsequent logins.
+
+    Defaults to applying immediately, exactly as before (docs/approved-
+    cms-library.md documents this as firing on an admin's next sign-in).
+    Pass ?dry_run=true to preview what it would create first -- which
+    templates/pages are missing and the slugs they'd get -- without
+    writing anything, mirroring consolidate_solution_templates's
+    preview-before-apply shape below.
     """
-    return sync_current_officials(db, user)
+    return sync_current_officials(db, user, dry_run=dry_run)
 
 
 @router.post('/api/official/bootstrap')

@@ -172,9 +172,26 @@ def test_official_sync_never_archives_existing_drafts_or_templates(client, monke
         'name':'Keep this editor draft','template_id':template['id']})
     assert before.status_code==201,before.text
     original=before.json()
+
+    # Dry run first: reports what would be created, writes nothing.
+    templates_before=client.get('/api/templates',headers=auth).json()
+    preview=client.post('/api/official/sync-current',params={'dry_run':'true'},headers=auth)
+    assert preview.status_code==200,preview.text
+    preview_body=preview.json()
+    assert preview_body['dry_run'] is True
+    assert preview_body['templates_to_create']==3
+    assert {p['code'] for p in preview_body['pages_to_create']}=={'managed','one-person','property'}
+    assert client.get('/api/templates',headers=auth).json()==templates_before
+
     synced=client.post('/api/official/sync-current',headers=auth)
     assert synced.status_code==200,synced.text
     assert synced.json()['drafts_archived']==0
+
+    # A second dry run after the real sync reports nothing left to do.
+    already_current=client.post('/api/official/sync-current',params={'dry_run':'true'},headers=auth)
+    assert already_current.status_code==200,already_current.text
+    assert already_current.json()=={'already_current':True,'templates_created':0,
+                                     'drafts_created':0,'drafts_archived':0,'published_preserved':0}
     page=client.get(f"/api/pages/{original['id']}",headers=auth).json()['page']
     assert page['archived'] is False
     assert page['title']=='Keep this editor draft'
