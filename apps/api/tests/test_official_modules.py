@@ -35,13 +35,13 @@ def test_all_approved_pages_are_bundled_offline_and_editable():
         'managed': ('#benefits', 'Managed Offices'),
         'one-person': ('#how-it-works', 'One Person Office'),
         'property': ('#testimonials', 'Jayanagar'),
-        # The four actual public property pages are lightweight enquiry-led
-        # pages, with only hero and enquiry sections. Jayanagar remains the
-        # separate, full property-detail master.
-        'property-jp-nagar': ('.we-property-detail', 'JP Nagar'),
-        'property-bannerghatta-road': ('.we-property-detail', 'Bannerghatta Road'),
-        'property-arekere': ('.we-property-detail', 'Arekere'),
-        'property-birmingham': ('.we-property-detail', 'Birmingham'),
+        # The four other property pages now use the full Jayanagar property
+        # template (cloned from it, with each location's own identity swapped
+        # in), rather than the earlier lightweight enquiry-led layout.
+        'property-jp-nagar': ('#property-about', 'JP Nagar'),
+        'property-bannerghatta-road': ('#property-about', 'Bannerghatta Road'),
+        'property-arekere': ('#property-about', 'Arekere'),
+        'property-birmingham': ('#property-about', 'Birmingham'),
         # The 2026 dedicated solution pages all share the same lightweight,
         # already-approved section layout -- see packages/site_builder/pages/
         # solution.py in the WE site repo.
