@@ -45,6 +45,7 @@ def test_all_approved_pages_are_bundled_offline_and_editable():
         # The 2026 dedicated solution pages all share the same lightweight,
         # already-approved section layout -- see packages/site_builder/pages/
         # solution.py in the WE site repo.
+        'coworking': ('#solution-faq', 'Coworking Spaces'),
         'private-office': ('#solution-faq', 'Private Offices'),
         'small-team-office': ('#solution-faq', 'Small Team Office'),
         'large-team-office': ('#solution-faq', 'Large Team Office'),

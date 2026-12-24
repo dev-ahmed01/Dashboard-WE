@@ -63,9 +63,11 @@ OFFICIAL_PAGES = (
                  '/managed-office/large-team-office/', 'Large Team Office', 'large-team-office-base'),
     OfficialPage('full-floor-office', 'Full Floor Office — Approved 2026', 'Solution',
                  '/managed-office/full-floor-office/', 'Full Floor Office', 'full-floor-office-base'),
-    OfficialPage('day-office', 'Day Office — Approved 2026', 'Solution',
+    OfficialPage('coworking', 'Coworking Solutions — Approved 2026', 'Solution Category',
+                 '/coworking/', 'Coworking Solutions', 'coworking-solutions-base'),
+    OfficialPage('day-office', 'Day Office — Approved 2026', 'Solution Category',
                  '/managed-office/day-office/', 'Day Office', 'day-office-base'),
-    OfficialPage('enterprise-gcc', 'Enterprise & GCC — Approved 2026', 'Solution',
+    OfficialPage('enterprise-gcc', 'Enterprise & GCC — Approved 2026', 'Solution Category',
                  '/managed-office/enterprise-gcc/', 'Enterprise & GCC', 'enterprise-gcc-base'),
     OfficialPage('dedicated-desk', 'Dedicated Desk — Approved 2026', 'Solution',
                  '/coworking/dedicated-desk/', 'Dedicated Desk', 'dedicated-desk-base'),
@@ -73,14 +75,14 @@ OFFICIAL_PAGES = (
                  '/coworking/access-plans/', 'Coworking Access Plans', 'coworking-access-plans-base'),
     OfficialPage('day-pass', 'Day Pass — Approved 2026', 'Solution',
                  '/coworking/day-pass/', 'Day Pass', 'day-pass-base'),
-    OfficialPage('meeting-rooms', 'Meeting Rooms — Approved 2026', 'Solution',
-                 '/meeting-rooms/', 'Meeting Rooms', 'meeting-rooms-base'),
+    OfficialPage('meeting-rooms', 'Meeting & Event Spaces — Approved 2026', 'Solution Category',
+                 '/meeting-rooms/', 'Meeting & Event Spaces', 'meeting-rooms-base'),
     OfficialPage('training-rooms', 'Training Rooms — Approved 2026', 'Solution',
                  '/meeting-rooms/training-rooms/', 'Training Rooms', 'training-rooms-base'),
     OfficialPage('event-space', 'Event Space — Approved 2026', 'Solution',
                  '/meeting-rooms/event-space/', 'Event Space', 'event-space-base'),
-    OfficialPage('virtual-office', 'Virtual Office — Approved 2026', 'Solution',
-                 '/virtual-office/', 'Virtual Office', 'virtual-office-base'),
+    OfficialPage('virtual-office', 'Virtual Office Solutions — Approved 2026', 'Solution Category',
+                 '/virtual-office/', 'Virtual Office Solutions', 'virtual-office-base'),
     # Legal policy pages (privacy, terms, house rules, etc.) are their own
     # module. Each of the 7 real policy routes gets its own approved
     # reference page, seeded from that policy's actual current content, so
@@ -114,8 +116,15 @@ LEGAL_PAGE_CODES = {
 
 SOLUTION_PAGE_CODES = {
     'private-office', 'small-team-office', 'large-team-office', 'full-floor-office',
-    'day-office', 'enterprise-gcc', 'dedicated-desk', 'coworking-access-plans',
-    'day-pass', 'meeting-rooms', 'training-rooms', 'event-space', 'virtual-office',
+    'dedicated-desk', 'coworking-access-plans',
+    'day-pass', 'training-rooms', 'event-space',
+}
+
+# Category landing pages that use solution-style HTML but are classified as
+# 'Solution Category' in the admin.  Each gets its own template (like the
+# managed-office master) rather than sharing the One-Person Office master.
+CATEGORY_PAGE_CODES = {
+    'coworking', 'day-office', 'enterprise-gcc', 'meeting-rooms', 'virtual-office',
 }
 
 LOCATION_PAGE_CODES = {'city', 'country'}
@@ -187,11 +196,13 @@ def embedded_styles(item: OfficialPage, html: str) -> str:
     css_dir=Path(__file__).with_name('official_pages')/'css'
     sources={
         'managed':'category.css',
+        'coworking':'category.css',
         'one-person':'one-person.css',
         'property':'property.css',
         **{code:'property.css' for code in ('property-jp-nagar','property-bannerghatta-road','property-arekere','property-birmingham')},
         'legal':'legal.css',
         **{code:'solution.css' for code in SOLUTION_PAGE_CODES},
+        **{code:'solution.css' for code in CATEGORY_PAGE_CODES if code != 'coworking'},
         **{code:'legal.css' for code in LEGAL_PAGE_CODES},
         **{code:'location.css' for code in LOCATION_PAGE_CODES},
     }
@@ -289,6 +300,7 @@ def fetch_official(item: OfficialPage) -> str:
         'property-birmingham':'property-birmingham.html',
         'legal': 'legal.html',
         **{code: code + '.html' for code in SOLUTION_PAGE_CODES},
+        **{code: code + '.html' for code in CATEGORY_PAGE_CODES},
         **{code: code + '.html' for code in LEGAL_PAGE_CODES},
         **{code: code + '.html' for code in LOCATION_PAGE_CODES},
     }
@@ -309,6 +321,7 @@ def fetch_official(item: OfficialPage) -> str:
 # descriptions that may change with each marketing copy revision.
 OFFICIAL_SECTION_IDS = {
     'Solution Category': {
+        # Managed-office master layout
         'top': '1 · Hero',
         'offices': '2 · Office Types',
         'other-wrap': '3 · Other Solutions',
@@ -316,6 +329,15 @@ OFFICIAL_SECTION_IDS = {
         'benefits': '5 · Benefits',
         'why-us': '6 · Why Us',
         'faq': '7 · FAQs',
+        # Solution-style pages reclassified as categories
+        'home': '1A · Hero',
+        'values': '1B · Values',
+        'options': '3 · Options',
+        'customise': '4 · Customisation',
+        'consultation': 'Office Consultation',
+        'how-it-works': '7 · How to Get Started',
+        'locations': '8 · Locations',
+        'faqs': '9 · FAQs',
     },
     'Solution': {
         'home': '1A · Hero',
@@ -375,7 +397,9 @@ def _rename_sections(category: str, sections: list[dict], html: str) -> list[dic
     presets = (SOLUTION_SECTIONS if category == 'Solution' else
                PROPERTY_SECTIONS if category == 'Property' else
                LEGAL_SECTIONS if category == 'Legal' else
-               LOCATION_SECTIONS if category == 'Location' else CATEGORY_SECTIONS)
+               LOCATION_SECTIONS if category == 'Location' else
+               CATEGORY_SECTIONS + SOLUTION_SECTIONS if category == 'Solution Category' else
+               CATEGORY_SECTIONS)
     used = set()
     result = []
     for index, original in enumerate(sections):
