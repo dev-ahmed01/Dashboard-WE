@@ -42,6 +42,14 @@ OFFICIAL_PAGES = (
                  '/properties/arekere/', 'Arekere', 'arekere-property-base'),
     OfficialPage('property-birmingham', 'Birmingham — Approved 2026', 'Property',
                  '/properties/birmingham/', 'Birmingham', 'birmingham-property-base'),
+    # City/country location landing pages. Both are built from the same
+    # shared composer in the WE site repo (packages/site_builder/pages/
+    # city.py -- country.py imports it directly), so one reference capture
+    # of each covers every live city/country page's section structure.
+    OfficialPage('city', 'Bangalore — Approved 2026', 'Location',
+                 '/locations/bangalore/', 'Bangalore', 'bangalore-location-base'),
+    OfficialPage('country', 'India — Approved 2026', 'Location',
+                 '/locations/india/', 'India', 'india-location-base'),
     # Dedicated solution landing pages (2026 rollout). Each reuses the same
     # lightweight, already-approved sections (property-detail hero, quadrant
     # highlights, enquiry value cards, the real location directory and the
@@ -110,6 +118,8 @@ SOLUTION_PAGE_CODES = {
     'day-pass', 'meeting-rooms', 'training-rooms', 'event-space', 'virtual-office',
 }
 
+LOCATION_PAGE_CODES = {'city', 'country'}
+
 SOLUTION_SECTIONS = (
     ('1A · Hero', ('hero',)),
     ('1B · Values', ('values', 'value', 'highlight')),
@@ -142,6 +152,19 @@ LEGAL_SECTIONS = (
     ('1 · Hero', ('hero', 'legal-hero')),
     ('2 · Policy Body', ('policy-body', 'legal-body', 'policy', 'article')),
 )
+LOCATION_SECTIONS = (
+    ('1 · Hero', ('hero',)),
+    ('2 · Highlights', ('highlights',)),
+    ('3 · Services', ('services', 'solutions', 'office types')),
+    ('4 · Locations', ('locations', 'location', 'presence')),
+    ('5 · Area Guide', ('guide',)),
+    ('6 · Property Brochure', ('brochure', 'find-fit', 'find your fit')),
+    ('7 · Benefits', ('benefits',)),
+    ('8 · Clientele', ('clientele',)),
+    ('9 · Enquiry', ('enquiry',)),
+    ('10 · Testimonials', ('stories', 'testimonials', 'reviews')),
+    ('11 · FAQs', ('faq', 'faqs')),
+)
 
 
 def official_key(code: str) -> str:
@@ -170,6 +193,7 @@ def embedded_styles(item: OfficialPage, html: str) -> str:
         'legal':'legal.css',
         **{code:'solution.css' for code in SOLUTION_PAGE_CODES},
         **{code:'legal.css' for code in LEGAL_PAGE_CODES},
+        **{code:'location.css' for code in LOCATION_PAGE_CODES},
     }
     approved={'site.css','site-navigation.css','site-footer.css',
               'matched-card-corners.css',sources[item.code]}
@@ -266,6 +290,7 @@ def fetch_official(item: OfficialPage) -> str:
         'legal': 'legal.html',
         **{code: code + '.html' for code in SOLUTION_PAGE_CODES},
         **{code: code + '.html' for code in LEGAL_PAGE_CODES},
+        **{code: code + '.html' for code in LOCATION_PAGE_CODES},
     }
     filename = names.get(item.code)
     if filename is None:
@@ -322,6 +347,19 @@ OFFICIAL_SECTION_IDS = {
         'legal-hero': '1 · Hero',
         'legal-body': '2 · Policy Body',
     },
+    'Location': {
+        'city-hero': '1 · Hero',
+        'city-highlights': '2 · Highlights',
+        'city-services': '3 · Services',
+        'city-locations': '4 · Locations',
+        'city-guide': '5 · Area Guide',
+        'find-fit': '6 · Property Brochure',
+        'benefits': '7 · Benefits',
+        'city-clientele': '8 · Clientele',
+        'city-enquiry': '9 · Enquiry',
+        'stories': '10 · Testimonials',
+        'city-faq': '11 · FAQs',
+    },
 }
 
 
@@ -336,7 +374,8 @@ def _rename_sections(category: str, sections: list[dict], html: str) -> list[dic
     official = OFFICIAL_SECTION_IDS.get(category, {})
     presets = (SOLUTION_SECTIONS if category == 'Solution' else
                PROPERTY_SECTIONS if category == 'Property' else
-               LEGAL_SECTIONS if category == 'Legal' else CATEGORY_SECTIONS)
+               LEGAL_SECTIONS if category == 'Legal' else
+               LOCATION_SECTIONS if category == 'Location' else CATEGORY_SECTIONS)
     used = set()
     result = []
     for index, original in enumerate(sections):
@@ -720,10 +759,107 @@ def hydrate_property(html: str) -> str:
                 detail.append(summary);detail.append(paragraph);wrapper.append(detail)
     return str(soup)
 
+LOCATION_CMS_CARDS = 4
+
+LOCATION_CSS = """
+.location-cms-pill-input{position:absolute;opacity:0;pointer-events:none}
+.we-collage-pill{cursor:pointer}
+#location-cms-pill-0:checked~.we-collage-pills label[for=location-cms-pill-0],
+#location-cms-pill-1:checked~.we-collage-pills label[for=location-cms-pill-1],
+#location-cms-pill-2:checked~.we-collage-pills label[for=location-cms-pill-2],
+#location-cms-pill-3:checked~.we-collage-pills label[for=location-cms-pill-3]{color:#161616!important;background:rgba(255,255,255,.7)!important;border-radius:999px!important}
+#location-cms-pill-1:checked~.we-collage-pills label[for=location-cms-pill-0],
+#location-cms-pill-2:checked~.we-collage-pills label[for=location-cms-pill-0],
+#location-cms-pill-3:checked~.we-collage-pills label[for=location-cms-pill-0]{color:#595959!important;background:transparent!important}
+#location-cms-pill-0:checked~.we-collage-stack figure:nth-of-type(1),
+#location-cms-pill-1:checked~.we-collage-stack figure:nth-of-type(2),
+#location-cms-pill-2:checked~.we-collage-stack figure:nth-of-type(3),
+#location-cms-pill-3:checked~.we-collage-stack figure:nth-of-type(4){top:0!important;left:0!important;z-index:5!important;transform:scale(1.04)!important;filter:none!important}
+#location-cms-pill-0:checked~.we-collage-stack figure:nth-of-type(1) .we-collage-card-points,
+#location-cms-pill-1:checked~.we-collage-stack figure:nth-of-type(2) .we-collage-card-points,
+#location-cms-pill-2:checked~.we-collage-stack figure:nth-of-type(3) .we-collage-card-points,
+#location-cms-pill-3:checked~.we-collage-stack figure:nth-of-type(4) .we-collage-card-points{display:flex!important}
+#location-cms-pill-1:checked~.we-collage-stack figure:nth-of-type(1),
+#location-cms-pill-2:checked~.we-collage-stack figure:nth-of-type(1),
+#location-cms-pill-3:checked~.we-collage-stack figure:nth-of-type(1),
+#location-cms-pill-0:checked~.we-collage-stack figure:nth-of-type(2),
+#location-cms-pill-2:checked~.we-collage-stack figure:nth-of-type(2),
+#location-cms-pill-3:checked~.we-collage-stack figure:nth-of-type(2),
+#location-cms-pill-0:checked~.we-collage-stack figure:nth-of-type(3),
+#location-cms-pill-1:checked~.we-collage-stack figure:nth-of-type(3),
+#location-cms-pill-3:checked~.we-collage-stack figure:nth-of-type(3),
+#location-cms-pill-0:checked~.we-collage-stack figure:nth-of-type(4),
+#location-cms-pill-1:checked~.we-collage-stack figure:nth-of-type(4),
+#location-cms-pill-2:checked~.we-collage-stack figure:nth-of-type(4){top:8%!important;left:11%!important;z-index:1!important;transform:scale(.9)!important;filter:brightness(.85)!important}
+#location-cms-pill-1:checked~.we-collage-stack figure:nth-of-type(1) .we-collage-card-points,
+#location-cms-pill-2:checked~.we-collage-stack figure:nth-of-type(1) .we-collage-card-points,
+#location-cms-pill-3:checked~.we-collage-stack figure:nth-of-type(1) .we-collage-card-points,
+#location-cms-pill-0:checked~.we-collage-stack figure:nth-of-type(2) .we-collage-card-points,
+#location-cms-pill-2:checked~.we-collage-stack figure:nth-of-type(2) .we-collage-card-points,
+#location-cms-pill-3:checked~.we-collage-stack figure:nth-of-type(2) .we-collage-card-points,
+#location-cms-pill-0:checked~.we-collage-stack figure:nth-of-type(3) .we-collage-card-points,
+#location-cms-pill-1:checked~.we-collage-stack figure:nth-of-type(3) .we-collage-card-points,
+#location-cms-pill-3:checked~.we-collage-stack figure:nth-of-type(3) .we-collage-card-points,
+#location-cms-pill-0:checked~.we-collage-stack figure:nth-of-type(4) .we-collage-card-points,
+#location-cms-pill-1:checked~.we-collage-stack figure:nth-of-type(4) .we-collage-card-points,
+#location-cms-pill-2:checked~.we-collage-stack figure:nth-of-type(4) .we-collage-card-points{display:none!important}
+"""
+
+
+def hydrate_location(html: str) -> str:
+    """Make the approved City/Country hero pill-nav interactive without JS.
+
+    The public page swaps which workspace-solution photo is in front via an
+    external script, which CMS previews strip along with every other script.
+    Reimplement the same four-way switch as a pure CSS radio/label hack --
+    the same technique hydrate_property uses for the Property page's own
+    Solutions tabs -- so clicking a pill in the editor preview still brings
+    that solution's photo and sub-options to the front. The four-deep
+    diagonal fan on the live site is a JS animation; here the non-selected
+    cards recede to one uniform "back" look, which is the CMS-safe
+    equivalent, not a pixel copy of the live choreography.
+    """
+    soup = BeautifulSoup(html, 'html.parser')
+    if not soup.head or not soup.body:
+        return html
+    collage = soup.find('div', class_='we-hero-collage')
+    if collage is None or collage.select_one('.location-cms-pill-input'):
+        return html
+    pills_bar = collage.find('div', class_='we-collage-pills')
+    stack = collage.find('div', class_='we-collage-stack')
+    cards = stack.find_all('figure', class_='we-hero-collage-img') if stack else []
+    pills = pills_bar.find_all('button', class_='we-collage-pill') if pills_bar else []
+    if not (pills_bar and stack and cards and len(cards) == len(pills) == LOCATION_CMS_CARDS):
+        return html
+    for index in range(len(cards)):
+        radio = soup.new_tag('input', type='radio', attrs={'name': 'location-cms-pill'})
+        radio['id'] = f'location-cms-pill-{index}'
+        radio['class'] = 'location-cms-pill-input'
+        if index == 0:
+            radio['checked'] = 'checked'
+        collage.insert(index, radio)
+    indicator = pills_bar.find('span', class_='we-collage-pill-indicator')
+    if indicator:
+        indicator.decompose()
+    for index, pill in enumerate(pills):
+        pill.name = 'label'
+        pill['for'] = f'location-cms-pill-{index}'
+        for stale in ('type', 'role', 'aria-selected', 'data-collage-pill'):
+            if pill.has_attr(stale):
+                del pill[stale]
+    style = soup.new_tag('style')
+    style['id'] = 'location-cms-static-sections'
+    style.string = LOCATION_CSS
+    soup.head.append(style)
+    return str(soup)
+
+
 def make_template(item: OfficialPage, html: str):
     """Return sanitized HTML, named sections and automatically editable fields."""
     if item.category == 'Property' and item.code == 'property':
         html = hydrate_property(html)
+    if item.category == 'Location':
+        html = hydrate_location(html)
     source, sections, fields = extract(embedded_styles(item,html))
     sections = _rename_sections(item.category, sections, source)
     fields = _auto_fields(item.category, sections, fields, source)

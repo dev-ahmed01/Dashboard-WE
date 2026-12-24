@@ -69,6 +69,11 @@ def test_all_approved_pages_are_bundled_offline_and_editable():
         'legal-equal-opportunity-statement': ('#legal-body', 'Equal Opportunity Statement'),
         'legal-meeting-policy': ('#legal-body', 'Meeting & Conference Room Policy'),
         'legal-internet-access-tos': ('#legal-body', 'Data Connection & Internet Access ToS'),
+        # City/country share the same hero-spotlight + highlights composer --
+        # see packages/site_builder/pages/city.py in the WE site repo (country.py
+        # imports it directly).
+        'city': ('#city-faq', 'Bangalore'),
+        'country': ('#city-faq', 'India'),
     }
     LEGAL_CODES={'legal','legal-terms-of-use','legal-payment-policy','legal-house-rules',
                  'legal-equal-opportunity-statement','legal-meeting-policy','legal-internet-access-tos'}
@@ -88,7 +93,7 @@ def test_all_approved_pages_are_bundled_offline_and_editable():
         source,sections,fields=make_template(item,html)
         assert len(sections)>=MIN_SECTIONS_BY_CODE.get(item.code,6)
         assert len(fields)>=MIN_FIELDS_BY_CODE.get(item.code,15)
-        assert item.category in ('Solution Category','Solution','Property','Legal')
+        assert item.category in ('Solution Category','Solution','Property','Location','Legal')
         assert expected[item.code][0][1:] in source
         assert source and all('id' in sec for sec in sections)
         assert any(field['mode']=='page' for field in fields)
@@ -193,11 +198,11 @@ def test_idempotent_bootstrap_preserves_other_templates(client,monkeypatch):
     listed=client.get('/api/templates',headers=auth).json()
     assert len(listed)==len(OFFICIAL_PAGES)-len(SOLUTION_PAGE_CODES)+1
     assert any(x['name']=='Existing' for x in listed)
-    assert {x['category'] for x in listed}=={'Solution Category','Solution','Property','Legal'}
+    assert {x['category'] for x in listed}=={'Solution Category','Solution','Property','Location','Legal'}
     pages=client.get('/api/pages',headers=auth).json()
     assert len(pages)==len(OFFICIAL_PAGES) and all(x['status']=='draft' for x in pages)
     assert all(x['seo']['noindex'] and x['seo']['nofollow'] for x in pages)
-    assert {x['template_category'] for x in pages}=={'Solution Category','Solution','Property','Legal'}
+    assert {x['template_category'] for x in pages}=={'Solution Category','Solution','Property','Location','Legal'}
     with SessionLocal() as db:
         t=db.scalar(select(Template).where(Template.object_key==official_key('property')))
         assert t is not None and t.approved
