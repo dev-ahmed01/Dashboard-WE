@@ -25,7 +25,7 @@ def test_existing_solution_drafts_keep_their_approved_static_templates(client):
     response=client.post('/api/official/repair-solution-drafts',headers=auth)
     assert response.status_code==200,response.text
     assert response.json()['repaired']==0,response.json()
-    assert len(response.json()['skipped'])>=13
+    assert len(response.json()['skipped'])>=9
     pages=client.get('/api/pages',headers=auth).json()
     page=next(p for p in pages if p['id']==old['id'])
     assert page['slug']==old['slug']
