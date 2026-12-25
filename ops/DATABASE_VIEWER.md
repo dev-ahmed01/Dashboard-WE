@@ -59,3 +59,37 @@ docker compose exec -T db pg_restore -U workspace -d workspace --clean < workspa
 Nothing to migrate for the code (it's in Git) — only this one dump travels.
 Want it even easier? Point `DATABASE_URL` at a managed Postgres (Neon / Supabase
 / DO) and moving servers becomes just a connection-string change.
+
+## Browser access by URL (no SSH tunnel) — `compose.adminer.yaml`
+
+If you want to just open a link in the browser, run the optional Adminer
+overlay. It serves Adminer at `https://<server-ip>:8443` behind **HTTPS + a
+login**, and it is **not** part of the locked-down production stack.
+
+One-time setup on the server (paste into Contabo's browser console or any shell):
+```
+# 1. the stack's DB network (prod is usually workspace-emlen-production_private)
+docker network ls | grep emlen
+
+# 2. make a password hash
+docker run --rm caddy:2.8-alpine caddy hash-password --plaintext 'CHOOSE-A-PASSWORD'
+
+# 3. add to .env
+#    ADMINER_USER=you
+#    ADMINER_PASS_HASH=<the hash from step 2>
+#    STACK_NETWORK=<network from step 1>
+
+# 4. start it
+docker compose --env-file .env -f compose.adminer.yaml up -d
+```
+Then open **`https://91.90.83.21:8443`**, accept the one-time self-signed-cert
+warning, enter the login from step 3, and you get the Postgres login
+(Server `db`, user `workspace`, DB `workspace`, your `POSTGRES_PASSWORD`).
+
+Stop it when you don't need it: `docker compose -f compose.adminer.yaml down`.
+
+**Security notes:** it's protected by a password + HTTPS, but it is reachable
+from the internet on port 8443. Harden it by (a) using a long password, and
+ideally (b) restricting port 8443 to your own IP in the Contabo **Firewall**
+(panel → Network → Firewall). A real (non-warning) certificate needs a domain
+pointed at the box; the self-signed cert still encrypts the connection.

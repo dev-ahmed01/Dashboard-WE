@@ -1,0 +1,45 @@
+# OPTIONAL browser DB viewer — Adminer behind HTTPS + Basic Auth.
+# Run on demand; NOT part of the locked-down production stack
+# (compose.production.yaml), so it never touches that isolation gate.
+#
+# One-time setup (on the server):
+#   1. find the stack's DB network name:
+#        docker network ls | grep emlen
+#      (prod is usually "workspace-emlen-production_private")
+#   2. make a password hash:
+#        docker run --rm caddy:2.8-alpine caddy hash-password --plaintext 'YOUR-PASSWORD'
+#   3. add to .env:  ADMINER_USER=you   ADMINER_PASS_HASH=<the hash>   STACK_NETWORK=<network from step 1>
+#   4. docker compose --env-file .env -f compose.adminer.yaml up -d
+#   5. open  https://<server-ip>:8443  -> accept the one-time cert warning -> log in
+name: workspace-emlen-adminer
+services:
+  adminer:
+    image: adminer:5
+    restart: unless-stopped
+    environment:
+      ADMINER_DEFAULT_SERVER: db          # the Postgres service on the stack network
+      ADMINER_DEFAULT_DB: workspace
+    networks: [stacknet]
+    security_opt: ["no-new-privileges:true"]
+
+  gate:
+    image: caddy:2.8-alpine
+    restart: unless-stopped
+    depends_on: [adminer]
+    environment:
+      ADMINER_USER: ${ADMINER_USER:?Set a login username in .env}
+      ADMINER_PASS_HASH: ${ADMINER_PASS_HASH:?Set a bcrypt hash (docker run --rm caddy:2.8-alpine caddy hash-password --plaintext PASS) in .env}
+    volumes:
+      - ./ops/contabo/adminer.Caddyfile:/etc/caddy/Caddyfile:ro
+      - adminer-caddy:/data
+    ports: ["8443:8443"]
+    networks: [stacknet]
+    security_opt: ["no-new-privileges:true"]
+
+networks:
+  stacknet:
+    external: true
+    name: ${STACK_NETWORK:-workspace-emlen-production_private}
+
+volumes:
+  adminer-caddy:
