@@ -53,7 +53,8 @@ def page_json(p: Page):
             'edit_version': p.edit_version, 'archived': p.archived,
             'has_unpublished_changes': bool(p.published_version and p.edit_version > p.published_edit_version),
             'navigation_group': (p.template_snapshot or {}).get('navigation_group'),
-            'source_url': (p.template_snapshot or {}).get('source_url')}
+            'source_url': (p.template_snapshot or {}).get('source_url'),
+            'category_id': p.category_id}
 
 
 def globals_dict(db):

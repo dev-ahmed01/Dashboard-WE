@@ -56,6 +56,7 @@ class Page(Base):
     published_edit_version: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     archived: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    category_id: Mapped[int | None] = mapped_column(ForeignKey('categories.id'), nullable=True, index=True)
 
 
 class Publication(Base):
@@ -162,6 +163,25 @@ class Property(Base):
     map_embed: Mapped[str] = mapped_column(String(1000), default='')
     seo: Mapped[dict] = mapped_column(JSON, default=dict)
     status: Mapped[str] = mapped_column(String(20), default='draft')
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class Category(Base):
+    """A content category that groups pages (DB-driven; selectable in the admin menu).
+
+    One row = one category in the sidebar menu; pages reference it via
+    Page.category_id. Purely additive to the existing page model — a page with
+    no category_id is simply uncategorised.
+    """
+    __tablename__ = 'categories'
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    name: Mapped[str] = mapped_column(String(120))
+    slug: Mapped[str] = mapped_column(String(160), unique=True, index=True)
+    description: Mapped[str] = mapped_column(String(500), default='', nullable=False)
+    position: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    status: Mapped[str] = mapped_column(String(20), default='active', nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
