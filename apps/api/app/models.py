@@ -42,7 +42,7 @@ class SharedContent(Base):
 class Page(Base):
     __tablename__ = 'pages'
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    template_id: Mapped[int] = mapped_column(ForeignKey('templates.id'))
+    template_id: Mapped[int] = mapped_column(ForeignKey('templates.id'), index=True)
     title: Mapped[str] = mapped_column(String(200))
     slug: Mapped[str] = mapped_column(String(255), unique=True, index=True)
     template_snapshot: Mapped[dict] = mapped_column(JSON, default=dict)
@@ -62,7 +62,7 @@ class Page(Base):
 class Publication(Base):
     __tablename__ = 'publications'
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    page_id: Mapped[int] = mapped_column(ForeignKey('pages.id'))
+    page_id: Mapped[int] = mapped_column(ForeignKey('pages.id'), index=True)
     version: Mapped[int] = mapped_column(Integer)
     slug: Mapped[str] = mapped_column(String(255), index=True)
     html: Mapped[str] = mapped_column(Text)
@@ -133,7 +133,7 @@ class TemplateRevision(Base):
 class AuditLog(Base):
     __tablename__ = 'audit_log'
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    actor_id: Mapped[int | None] = mapped_column(ForeignKey('users.id'), nullable=True)
+    actor_id: Mapped[int | None] = mapped_column(ForeignKey('users.id'), nullable=True, index=True)
     action: Mapped[str] = mapped_column(String(120))
     subject: Mapped[str] = mapped_column(String(120))
     details: Mapped[dict] = mapped_column(JSON, default=dict)
