@@ -81,6 +81,21 @@ services:
       ingress:
         aliases: [we-prod-web]
 
+  # phpMyAdmin-equivalent for Postgres (production). Localhost-only on the VPS:
+  #   ssh -L 8081:localhost:8081 <vps>   then open http://localhost:8081
+  # Not on the ingress network and no 80/443 listener, so it is never public.
+  adminer:
+    image: adminer:5
+    restart: unless-stopped
+    depends_on:
+      db: {condition: service_healthy}
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+      ADMINER_DEFAULT_DB: workspace
+    ports: ["127.0.0.1:${ADMINER_PORT:-8081}:8080"]
+    security_opt: ["no-new-privileges:true"]
+    networks: [private]
+
 networks:
   private:
     internal: true

@@ -53,6 +53,17 @@ services:
       api: {condition: service_healthy}
     restart: unless-stopped
     ports: ["127.0.0.1:${WEB_PORT:-8080}:80"]
+  # phpMyAdmin-equivalent for Postgres — browse every table/row/column.
+  # Bound to localhost only; reach it locally or via SSH tunnel, never public.
+  adminer:
+    image: adminer:5
+    restart: unless-stopped
+    depends_on:
+      db: {condition: service_healthy}
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+      ADMINER_DEFAULT_DB: workspace
+    ports: ["127.0.0.1:${ADMINER_PORT:-8081}:8080"]
 volumes:
   postgres-data:
   object-data:
