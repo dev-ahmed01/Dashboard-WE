@@ -137,3 +137,31 @@ class AuditLog(Base):
     subject: Mapped[str] = mapped_column(String(120))
     details: Mapped[dict] = mapped_column(JSON, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class Property(Base):
+    """A property page stored as a database row (WordPress-like model).
+
+    One row = one /properties/<slug>/ page. The property-template renders
+    these fields; adding a field (e.g. `pincode`) is one new column here +
+    one form input, with no per-page file edits. Demonstrates the DB-driven
+    architecture the team is moving to.
+    """
+    __tablename__ = 'properties'
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    property_code: Mapped[str] = mapped_column(String(50), index=True)        # "WE 1001"
+    slug: Mapped[str] = mapped_column(String(255), unique=True, index=True)   # "jp-nagar"
+    address: Mapped[str] = mapped_column(Text, default='')
+    pincode: Mapped[str] = mapped_column(String(16), default='', index=True)  # NEW field (senior's ask)
+    hero_image: Mapped[str] = mapped_column(String(500), default='')
+    about_heading: Mapped[str] = mapped_column(String(200), default='')
+    about_body: Mapped[str] = mapped_column(Text, default='')
+    amenities: Mapped[list] = mapped_column(JSON, default=list)               # ["Wi-Fi", ...]
+    highlight_cards: Mapped[list] = mapped_column(JSON, default=list)         # [{title, body}, ...]
+    room_cards: Mapped[list] = mapped_column(JSON, default=list)              # [{name, price, seats}, ...]
+    map_embed: Mapped[str] = mapped_column(String(1000), default='')
+    seo: Mapped[dict] = mapped_column(JSON, default=dict)
+    status: Mapped[str] = mapped_column(String(20), default='draft')
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
