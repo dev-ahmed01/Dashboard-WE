@@ -1,0 +1,16 @@
+# Reverse proxy that puts Adminer behind HTTPS + HTTP Basic Auth.
+# Used only by compose.adminer.yaml (the optional browser DB viewer), never by
+# the production stack. Self-signed cert (tls internal) so it needs no public
+# ports 80/443 — the browser shows a one-time "not private" warning you accept.
+{
+	admin off
+	auto_https disable_redirects
+}
+
+:8443 {
+	tls internal
+	basic_auth {
+		{$ADMINER_USER} {$ADMINER_PASS_HASH}
+	}
+	reverse_proxy adminer:8080
+}
