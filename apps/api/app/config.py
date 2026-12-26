@@ -17,7 +17,8 @@ class Settings(BaseSettings):
     s3_bucket: str = "workspace-assets"
     max_upload_bytes: int = 8 * 1024 * 1024
     app_environment: str = "development"
-    we_manifest_url: str = ""  # Optional: raw URL of the WE repo's function/modules.manifest.json
+    we_manifest_url: str = ""  # Override the WE main manifest URL the admin auto-pulls from
+    we_repo_token: str = ""    # Optional token if the WE repo manifest URL is private
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
 
