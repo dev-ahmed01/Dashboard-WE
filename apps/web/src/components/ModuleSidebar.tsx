@@ -1,9 +1,9 @@
-import {ChevronRight, Grid3X3, Layers, LayoutTemplate, LogOut, Scale, Blocks, Inbox, MapPin, FolderTree} from 'lucide-react'
+import {ChevronRight, Grid3X3, Layers, LayoutTemplate, LogOut, Scale, Blocks, Inbox, MapPin, FolderTree, Boxes} from 'lucide-react'
 import {MODULE_NAV} from '../modules'
 import type {ModuleNav} from '../modules'
 import BrandLogo from './BrandLogo'
 
-type OtherNav='Shared Content'|'Leads'|'Categories'
+type OtherNav='Shared Content'|'Leads'|'Categories'|'Modules'
 type Props={active:string;isAdmin:boolean;onNavigate:(module:ModuleNav|OtherNav)=>void;onSignOut:()=>void}
 
 export default function ModuleSidebar({active,onNavigate,onSignOut}:Props){
@@ -25,6 +25,10 @@ export default function ModuleSidebar({active,onNavigate,onSignOut}:Props){
       </button>
     </nav>
     <nav className="navigation we-admin-nav" aria-label="Site tools">
+      <button className={'nav-item'+(active==='Modules'?' active':'')}
+        type="button" onClick={()=>onNavigate('Modules')} aria-current={active==='Modules'?'page':undefined}>
+        <Boxes size={18}/><span>Modules</span><ChevronRight className="right-chevron" size={15}/>
+      </button>
       <button className={'nav-item'+(active==='Categories'?' active':'')}
         type="button" onClick={()=>onNavigate('Categories')} aria-current={active==='Categories'?'page':undefined}>
         <FolderTree size={18}/><span>Categories</span><ChevronRight className="right-chevron" size={15}/>

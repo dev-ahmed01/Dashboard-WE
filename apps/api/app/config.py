@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     s3_bucket: str = "workspace-assets"
     max_upload_bytes: int = 8 * 1024 * 1024
     app_environment: str = "development"
+    we_manifest_url: str = ""  # Optional: raw URL of the WE repo's function/modules.manifest.json
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
 
