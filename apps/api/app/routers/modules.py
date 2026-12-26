@@ -1,14 +1,16 @@
 """Dashboard-WE API: WE modules + module pages (module -> page -> fields).
 
-The admin is connected to the WE repo through its module manifest
-(we/function/modules.manifest.json): POST /api/modules/sync ingests it into the
-`modules` table, so every add/edit form is driven by the module's ADMIN_FORM. A
-page created under a module stores its field values in Postgres
-(module_pages.values); opening the page returns those values plus the form
-definition -- the module -> page -> fields flow.
+Module definitions come live from WE main. Every read pulls
+we/function/modules.manifest.json from the WE repo (GitHub contents API +
+WE_REPO_TOKEN, cached ~5 min); Dashboard-WE keeps no authoritative definition of
+its own (the DB holds only an offline-fallback copy). So every add/edit form is
+driven by the module's ADMIN_FORM as defined in WE main.
 
-Reading modules/pages needs a signed-in user; syncing and writing pages are
-staff-only.
+A page created under a module stores its field values in Postgres
+(module_pages.values) -- that is content data, not a definition; opening the page
+returns those values plus the WE-main form definition (module -> page -> fields).
+
+Reading modules/pages needs a signed-in user; writing pages is staff-only.
 """
 import base64
 import json
@@ -30,9 +32,12 @@ from ..security import admin, current_user
 router = APIRouter()
 SLUG_RE = re.compile(r'^[a-z0-9]+(?:-[a-z0-9]+)*$')
 
-# WE main is the live source of module definitions. The modules table is only a
-# cache/fallback, kept current by auto-pulling this manifest on read.
-DEFAULT_MANIFEST_URL = "https://raw.githubusercontent.com/dev-ahmed01/we/main/function/modules.manifest.json"
+# WE main is the one source of module definitions. Dashboard-WE stores no
+# authoritative definitions: every read pulls the manifest live from WE main
+# (in-memory cached ~5 min). The WE repo is private, so it is read through the
+# GitHub contents API with WE_REPO_TOKEN. The DB keeps only a last-known copy as
+# an offline fallback, so the admin still works if WE main is momentarily down.
+DEFAULT_MANIFEST_URL = "https://api.github.com/repos/dev-ahmed01/we/contents/function/modules.manifest.json?ref=main"
 _CACHE = {"data": None, "ts": 0.0}
 _TTL_SECONDS = 300
 
@@ -50,8 +55,10 @@ def _fetch_we_manifest():
     now = time.time()
     if _CACHE["data"] is not None and now - _CACHE["ts"] < _TTL_SECONDS:
         return _CACHE["data"]
+    headers = {"Accept": "application/vnd.github+json"}
     token = getattr(get_settings(), "we_repo_token", "")
-    headers = {"Authorization": "Bearer " + token} if token else {}
+    if token:
+        headers["Authorization"] = "Bearer " + token
     try:
         resp = httpx.get(url, headers=headers, timeout=10)
         resp.raise_for_status()
@@ -93,14 +100,39 @@ def _ingest(db: Session, manifest, user=None) -> int:
     return count
 
 
-def _refresh_from_we(db: Session):
-    """Best-effort: keep the cache table current with WE main before a read."""
+def _module_specs(db: Session) -> dict:
+    """Module definitions, sourced live from WE main. Returns {name: spec}.
+
+    WE main is authoritative; on success the DB fallback copy is refreshed. Only
+    if WE main is unreachable do we serve the last-known copy so the admin keeps
+    working."""
     data = _fetch_we_manifest()
-    if data:
+    mods = data.get("modules") if isinstance(data, dict) else None
+    if isinstance(mods, list):
         try:
-            _ingest(db, data)
+            _ingest(db, data)  # refresh the offline fallback
         except Exception:
             db.rollback()
+        return {m["name"]: m for m in mods if m.get("name")}
+    rows = db.scalars(select(Module)).all()
+    return {r.name: {"name": r.name, "label": r.label, "table": r.table_name,
+                     "admin_form": r.admin_form or [], "columns": r.columns or [],
+                     "sections": r.sections or []} for r in rows}
+
+
+def _spec_json(spec: dict, page_count: int = 0) -> dict:
+    form = spec.get("admin_form") or []
+    return {"name": spec["name"], "label": spec.get("label") or spec["name"],
+            "table": spec.get("table") or "", "admin_form": form,
+            "columns": spec.get("columns") or [], "sections": spec.get("sections") or [],
+            "field_count": len(form), "page_count": page_count}
+
+
+def _require_spec(db: Session, name: str) -> dict:
+    spec = _module_specs(db).get(name)
+    if not spec:
+        fail(404, "Module not found")
+    return spec
 
 
 class PageInput(BaseModel):
@@ -120,21 +152,6 @@ def _slugify(text: str) -> str:
     return re.sub(r'[^a-z0-9]+', '-', text.lower()).strip('-')
 
 
-def _module(db: Session, name: str) -> Module:
-    m = db.scalar(select(Module).where(Module.name == name))
-    if not m:
-        fail(404, 'Module not found')
-    return m
-
-
-def _module_json(m: Module, page_count: int = 0) -> dict:
-    form = m.admin_form or []
-    return {'name': m.name, 'label': m.label, 'table': m.table_name,
-            'admin_form': form, 'columns': m.columns or [], 'sections': m.sections or [],
-            'field_count': len(form), 'page_count': page_count,
-            'updated_at': m.updated_at.isoformat()}
-
-
 def _page_json(p: ModulePage) -> dict:
     return {'id': p.id, 'module': p.module_name, 'title': p.title, 'slug': p.slug,
             'values': p.values or {}, 'status': p.status,
@@ -148,41 +165,33 @@ def sync_modules(payload: dict | None = Body(default=None), db: Session = Depend
     the configured WE_MANIFEST_URL when the body is empty."""
     manifest = payload
     if not manifest or not manifest.get('modules'):
-        url = get_settings().we_manifest_url
-        if not url:
-            fail(400, 'No manifest provided and WE_MANIFEST_URL is not configured')
-        try:
-            manifest = httpx.get(url, timeout=15).json()
-        except Exception:
-            fail(502, 'Could not fetch the WE manifest')
-    if not isinstance(manifest.get('modules'), list):
-        fail(422, 'Manifest has no modules list')
+        manifest = _fetch_we_manifest()
+    if not isinstance(manifest, dict) or not isinstance(manifest.get('modules'), list):
+        fail(502, 'Could not load the WE manifest (check WE_REPO_TOKEN / WE_MANIFEST_URL)')
     return {'synced': _ingest(db, manifest, user)}
 
 
 @router.get('/api/modules')
 def list_modules(db: Session = Depends(get_db), _: User = Depends(current_user)):
-    _refresh_from_we(db)  # pull latest definitions from WE main (cached)
-    mods = db.scalars(select(Module).order_by(Module.name)).all()
+    specs = _module_specs(db)  # live from WE main
     counts = dict(db.execute(
         select(ModulePage.module_name, func.count(ModulePage.id))
         .where(ModulePage.deleted_at.is_(None))
         .group_by(ModulePage.module_name)).all())
-    return [_module_json(m, counts.get(m.name, 0)) for m in mods]
+    return [_spec_json(s, counts.get(name, 0)) for name, s in sorted(specs.items())]
 
 
 @router.get('/api/modules/{name}')
 def get_module(name: str, db: Session = Depends(get_db), _: User = Depends(current_user)):
-    _refresh_from_we(db)  # pull latest definition from WE main (cached)
-    m = _module(db, name)
+    spec = _require_spec(db, name)  # live from WE main
     count = db.scalar(select(func.count(ModulePage.id)).where(
         ModulePage.module_name == name, ModulePage.deleted_at.is_(None))) or 0
-    return _module_json(m, count)
+    return _spec_json(spec, count)
 
 
 @router.get('/api/modules/{name}/pages')
 def list_module_pages(name: str, db: Session = Depends(get_db), _: User = Depends(current_user)):
-    _module(db, name)
+    _require_spec(db, name)
     pages = db.scalars(
         select(ModulePage).where(ModulePage.module_name == name, ModulePage.deleted_at.is_(None))
         .order_by(ModulePage.updated_at.desc())).all()
@@ -192,8 +201,8 @@ def list_module_pages(name: str, db: Session = Depends(get_db), _: User = Depend
 @router.post('/api/modules/{name}/pages', status_code=201)
 def create_module_page(name: str, payload: PageInput, db: Session = Depends(get_db),
                        user: User = Depends(admin)):
-    m = _module(db, name)
-    allowed = {f.get('name') for f in (m.admin_form or [])}
+    spec = _require_spec(db, name)
+    allowed = {f.get('name') for f in spec['admin_form']}
     unknown = set(payload.values) - allowed
     if unknown:
         fail(422, 'Unknown fields for this module: %s' % ', '.join(sorted(unknown)))
@@ -215,24 +224,24 @@ def create_module_page(name: str, payload: PageInput, db: Session = Depends(get_
 @router.get('/api/modules/{name}/pages/{page_id}')
 def get_module_page(name: str, page_id: int, db: Session = Depends(get_db),
                     _: User = Depends(current_user)):
-    m = _module(db, name)
+    spec = _require_spec(db, name)
     p = db.get(ModulePage, page_id)
     if not p or p.module_name != name or p.deleted_at is not None:
         fail(404, 'Page not found')
     # module -> page -> fields: the page's stored values + the module's form definition.
-    return {'page': _page_json(p), 'fields': m.admin_form or []}
+    return {'page': _page_json(p), 'fields': spec['admin_form']}
 
 
 @router.patch('/api/modules/{name}/pages/{page_id}')
 def update_module_page(name: str, page_id: int, payload: PagePatch, db: Session = Depends(get_db),
                        user: User = Depends(admin)):
-    m = _module(db, name)
+    spec = _require_spec(db, name)
     p = db.get(ModulePage, page_id)
     if not p or p.module_name != name or p.deleted_at is not None:
         fail(404, 'Page not found')
     data = payload.model_dump(exclude_unset=True)
     if data.get('values') is not None:
-        unknown = set(data['values']) - {f.get('name') for f in (m.admin_form or [])}
+        unknown = set(data['values']) - {f.get('name') for f in spec['admin_form']}
         if unknown:
             fail(422, 'Unknown fields: %s' % ', '.join(sorted(unknown)))
         p.values = data['values']
@@ -250,7 +259,7 @@ def update_module_page(name: str, page_id: int, payload: PagePatch, db: Session 
 @router.delete('/api/modules/{name}/pages/{page_id}')
 def delete_module_page(name: str, page_id: int, db: Session = Depends(get_db),
                        user: User = Depends(admin)):
-    _module(db, name)
+    _require_spec(db, name)
     p = db.get(ModulePage, page_id)
     if not p or p.module_name != name or p.deleted_at is not None:
         fail(404, 'Page not found')
