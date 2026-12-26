@@ -1,66 +1,79 @@
-# Workspace by Emlen — Adminer CMS navigation
+# Workspace by Emlen — Adminer CMS views and security plan
 
-Adds a **Pages by module** menu and **Master templates / Templates library** link to the existing Adminer 6.x interface. Clicking a module opens its existing page rows, not copies. Modules are Category, Solution, Property, Location, and Legal, plus All pages. When database migration 0008 is actually deployed, the plugin also lists dynamically created categories and filters pages.category_id.
+**Status: review/staging only. No production deployment is performed by this
+branch or by the pull request.** See [PRODUCTION-GATES.md](PRODUCTION-GATES.md)
+for the required Contabo checks and migration sequence.
 
-## Important distinctions
+## Included files
 
-- This is an **Adminer read/view layer**, not the public website or CMS editor. It does **not** create, update, delete, migrate, or publish pages.
-- It works with the live workspace database shown in the screenshots (including pre-0008 deployments). It groups existing pages by their linked templates.category to match CMS moduleOfCategory() logic. The Property group does not include independent properties rows introduced in migration 0007; those remain in the normal table browser if that migration is present.
-- The live schema has no reliable is_master column. The templates view therefore shows the **full active template library**, with approved/version fields. Do not treat all listed templates as canonical master templates.
-- Adminer provides powerful database write operations outside these views. Require authentication, ideally MFA, and least-privilege PostgreSQL credentials; avoid Permanent login.
+| File | Purpose |
+|---|---|
+| `views.sql` | Seven existing-data views grouped by page module and a template-library view |
+| `we-cms-navigation.php` | Module links, template library, and a collapsed Advanced database objects menu |
+| `prod-audit-readonly.sql` | Read-only production diagnostics (Alembic, roles, indexes, table presence, connections) |
+| `readonly-viewer.sql` | Adds a separate `we_cms_viewer` role with SELECT access only to the seven CMS views; begins NOLOGIN |
+| `PRODUCTION-GATES.md` | Operator-controlled safety and deployment checklist |
 
-## Deploy on the existing Contabo VPS
+## Existing database architecture
 
-### 1. Download the files
+- Pages live in `pages`, templates in `templates`; `pages.template_id`
+  associates the page with its template.
+- Category, Solution, Property, Location, Legal modules are derived from
+  `templates.category` on the currently deployed schema `0006`.
+- The repository's `0008` migration adds actual `categories` with
+  `pages.category_id`. Dynamic content categories appear in the plugin only
+  after the migration has been verified and applied.
+- Property pages created in the existing `pages` model remain visible in the
+  module view. The separate `properties` table introduced in `0007` is not
+  silently merged or populated.
+- The template view is the **active template library**, not a verified list
+  of canonical design masters. There is currently no `is_master` field.
 
-Copy this directory to `/home/deploy/adminer-secure/cms-navigation`, or download the exact files from the reviewed branch. Do not paste credentials into these files.
+## Read-only account and interface limitations
 
-### 2. Create the views
+The `we_cms_*` SQL views are not inherently immutable to a superuser. Use the
+separately permissioned `we_cms_viewer` login for routine Adminer browsing.
+Its view grants intentionally exclude `users`, leads, media URLs, content
+JSON and other sensitive base-table data. The application will continue using
+its current `workspace` credentials until a separate reviewed service-role
+migration; changing the production connection string is **out of scope**.
 
-Visit `https://db.workspacebyemlen.co.uk`, log into PostgreSQL server `workspace-emlen-production-db-1` with database `workspace`, choose **SQL command**, and execute `views.sql`. This only uses CREATE OR REPLACE VIEW in its own `we_cms_` namespace; no base tables, records, or migrations are changed.
+Hiding tables behind an "Advanced" expander is presentation only, not a
+security boundary. Adminer and the database must be protected with HTTPS,
+identity-aware MFA/SSO or private network access, plus least-privilege roles.
 
-Verify with:
+## Installation summary
 
-```sql
-SELECT viewname FROM pg_views
-WHERE schemaname = 'public' AND viewname LIKE 'we_cms_%'
-ORDER BY viewname;
-```
+1. Run `prod-audit-readonly.sql` against the production `workspace` DB and
+   capture the results. Confirm `0006` and the actual API image's migration
+   head. No DDL is involved.
+2. Review backup custody, the actual API image and the paired isolated
+   restore test as documented in `PRODUCTION-GATES.md`.
+3. If existing `we_cms_*` views are already installed, do not recreate them
+   merely to add the viewer. Otherwise apply `views.sql` after review.
+4. Apply `readonly-viewer.sql` once as an authorized DBA. Open an interactive
+   `psql` shell, use `\\password we_cms_viewer`, then
+   `ALTER ROLE we_cms_viewer LOGIN;` and `\\q`. Never print the password.
+5. Verify view-only SELECTs work under `we_cms_viewer` and base-table
+   access fails.
+6. Test the updated plugin on an isolated Adminer instance or during an
+   Adminer-only maintenance window. Do not alter shared Caddy or database
+   containers. In the Docker image, custom plugins can be copied to
+   `/var/www/html/plugins-enabled/` (or bind-mounted read-only after review).
+7. Verify modules, template library and Advanced expander, and other DB
+   connections (stock table list). Restore the previous plugin if needed.
+8. Only after restore rehearsal and app compatibility verification should
+   operators schedule the `0006 -> 0009` Alembic migration.
 
-There should be seven views. Before installing the plugin, you can still click these views in the ordinary left Adminer table list and browse their rows.
-
-### 3. Install the menu plugin
-
-The official Adminer Docker image loads custom plugins from `/var/www/html/plugins-enabled/` (Docker Hub's official Adminer image documentation).
-
-```bash
-# From the directory containing we-cms-navigation.php:
-php -l we-cms-navigation.php
-docker cp we-cms-navigation.php adminer:/var/www/html/plugins-enabled/we-cms-navigation.php
-docker restart adminer
-```
-
-Reconnect to the workspace database in Adminer. The side menu displays Pages by module and Master templates. If migration 0008 exists, it also displays Content categories. Other databases on the same Adminer container retain standard navigation.
-
-For a **permanent** deployment across container recreation, retain the plugin file on the host and add this extra bind mount to your existing Adminer service:
-
-```text
--v /home/deploy/adminer-secure/cms-navigation/we-cms-navigation.php:/var/www/html/plugins-enabled/we-cms-navigation.php:ro
-```
-
-Do not replace your existing Caddy or Docker Compose stacks. Confirm all current Adminer mounts (including the patched 6.3.4 PHP file), networks, and restart settings before recreating it.
-
-### 4. Check that it works
-
-- Category pages: Pages whose templates are in the category page module.
-- Solution pages: Solution and Sub-solution.
-- Property, Location, Legal: Matching template categories.
-- All pages: Every page row.
-- Templates library: Every active template, with approval/version.
-- Content categories: Appears only once migration 0008 has been deployed; no automatic schema migrations.
-
-A page shown here is not proof it was published to the public website.
+No script in this directory modifies production data without an operator
+explicitly running it. A merged PR is not an instruction to deploy it.
 
 ## Rollback
 
-The plugin changes only Adminer navigation. Remove `/var/www/html/plugins-enabled/we-cms-navigation.php` (or remove its mount) and restart **only** Adminer. Leave the views in place unless you have confirmed no one depends on them; `DROP VIEW` only the exact `we_cms_` views if needed. Never drop the base pages/templates/categories tables.
+- Plugin: restore the prior PHP file and restart **only** Adminer.
+- Viewer account: `ALTER ROLE we_cms_viewer NOLOGIN;` disables the login.
+  Do not `DROP ROLE` without reviewing dependencies.
+- Views: leave the installed `we_cms_*` views unless a separate operator
+  verifies no dependency uses them.
+- Schema: never blindly downgrade Alembic or restore a stale database over
+  active writes.
