@@ -47,7 +47,7 @@ jobs:
               "users", "templates", "shared_content", "redirects", "media",
               "pages", "publications", "audit_log",
               "lead_submissions", "template_revisions", "properties",
-              "categories",
+              "categories", "modules", "module_pages",
           }
           con = sqlite3.connect("/tmp/ci_migration_check.sqlite")
           tables = {r[0] for r in con.execute(

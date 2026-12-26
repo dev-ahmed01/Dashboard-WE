@@ -185,3 +185,40 @@ class Category(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class Module(Base):
+    """A page module ingested from the WE repo's modules.manifest.json.
+
+    The admin reads these rows to drive its add/edit forms: admin_form is the
+    field list, columns/table describe where values live, sections is the
+    front-end composition. Kept in sync by POST /api/modules/sync. One row per
+    WE module; connecting the admin to the WE repo = ingesting this manifest.
+    """
+    __tablename__ = 'modules'
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    name: Mapped[str] = mapped_column(String(80), unique=True, index=True)
+    label: Mapped[str] = mapped_column(String(160), default='', nullable=False)
+    table_name: Mapped[str] = mapped_column(String(120), default='', nullable=False)
+    admin_form: Mapped[list] = mapped_column(JSON, default=list)
+    columns: Mapped[list] = mapped_column(JSON, default=list)
+    sections: Mapped[list] = mapped_column(JSON, default=list)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class ModulePage(Base):
+    """A page created under a module. Its field values -- keyed by the module's
+    ADMIN_FORM field names -- are stored here in Postgres (values JSON). This is
+    the module -> page -> fields flow: pick a module, add a page, enter the
+    fields, they persist here; opening the page returns these values.
+    """
+    __tablename__ = 'module_pages'
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    module_name: Mapped[str] = mapped_column(String(80), index=True)
+    title: Mapped[str] = mapped_column(String(200))
+    slug: Mapped[str] = mapped_column(String(255), unique=True, index=True)
+    values: Mapped[dict] = mapped_column(JSON, default=dict)
+    status: Mapped[str] = mapped_column(String(20), default='draft', nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
