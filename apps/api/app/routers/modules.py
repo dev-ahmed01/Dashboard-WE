@@ -10,7 +10,10 @@ definition -- the module -> page -> fields flow.
 Reading modules/pages needs a signed-in user; syncing and writing pages are
 staff-only.
 """
+import base64
+import json
 import re
+import time
 
 import httpx
 from fastapi import APIRouter, Body, Depends
@@ -26,6 +29,78 @@ from ..security import admin, current_user
 
 router = APIRouter()
 SLUG_RE = re.compile(r'^[a-z0-9]+(?:-[a-z0-9]+)*$')
+
+# WE main is the live source of module definitions. The modules table is only a
+# cache/fallback, kept current by auto-pulling this manifest on read.
+DEFAULT_MANIFEST_URL = "https://raw.githubusercontent.com/dev-ahmed01/we/main/function/modules.manifest.json"
+_CACHE = {"data": None, "ts": 0.0}
+_TTL_SECONDS = 300
+
+
+def _manifest_url() -> str:
+    return get_settings().we_manifest_url or DEFAULT_MANIFEST_URL
+
+
+def _fetch_we_manifest():
+    """Fetch the module manifest live from WE main (cached ~5 min). Returns the
+    manifest dict, or the last cached copy / None on failure."""
+    url = _manifest_url()
+    if not url:
+        return None
+    now = time.time()
+    if _CACHE["data"] is not None and now - _CACHE["ts"] < _TTL_SECONDS:
+        return _CACHE["data"]
+    token = getattr(get_settings(), "we_repo_token", "")
+    headers = {"Authorization": "Bearer " + token} if token else {}
+    try:
+        resp = httpx.get(url, headers=headers, timeout=10)
+        resp.raise_for_status()
+        data = resp.json()
+        # GitHub "contents" API returns base64; raw returns the JSON directly.
+        if isinstance(data, dict) and data.get("encoding") == "base64" and "content" in data:
+            data = json.loads(base64.b64decode(data["content"]))
+    except Exception:
+        return _CACHE["data"]  # serve stale cache if WE main is briefly unreachable
+    _CACHE["data"] = data
+    _CACHE["ts"] = now
+    return data
+
+
+def _ingest(db: Session, manifest, user=None) -> int:
+    """Upsert the module definitions from a manifest into the cache table."""
+    mods = manifest.get("modules") if isinstance(manifest, dict) else None
+    if not isinstance(mods, list):
+        return 0
+    count = 0
+    for spec in mods:
+        name = (spec.get("name") or "").strip()
+        if not name:
+            continue
+        m = db.scalar(select(Module).where(Module.name == name))
+        if not m:
+            m = Module(name=name)
+            db.add(m)
+        m.label = spec.get("label") or name
+        m.table_name = spec.get("table") or ''
+        m.admin_form = spec.get("admin_form") or []
+        m.columns = spec.get("columns") or []
+        m.sections = spec.get("sections") or []
+        m.updated_at = utcnow()
+        count += 1
+    if user is not None:
+        audit(db, user, 'modules_sync', 'modules', {'count': count})
+    db.commit()
+    return count
+
+
+def _refresh_from_we(db: Session):
+    """Best-effort: keep the cache table current with WE main before a read."""
+    data = _fetch_we_manifest()
+    if data:
+        try:
+            _ingest(db, data)
+        except Exception:
+            db.rollback()
 
 
 class PageInput(BaseModel):
@@ -80,32 +155,14 @@ def sync_modules(payload: dict | None = Body(default=None), db: Session = Depend
             manifest = httpx.get(url, timeout=15).json()
         except Exception:
             fail(502, 'Could not fetch the WE manifest')
-    mods = manifest.get('modules')
-    if not isinstance(mods, list):
+    if not isinstance(manifest.get('modules'), list):
         fail(422, 'Manifest has no modules list')
-    count = 0
-    for spec in mods:
-        name = (spec.get('name') or '').strip()
-        if not name:
-            continue
-        m = db.scalar(select(Module).where(Module.name == name))
-        if not m:
-            m = Module(name=name)
-            db.add(m)
-        m.label = spec.get('label') or name
-        m.table_name = spec.get('table') or ''
-        m.admin_form = spec.get('admin_form') or []
-        m.columns = spec.get('columns') or []
-        m.sections = spec.get('sections') or []
-        m.updated_at = utcnow()
-        count += 1
-    audit(db, user, 'modules_sync', 'modules', {'count': count})
-    db.commit()
-    return {'synced': count}
+    return {'synced': _ingest(db, manifest, user)}
 
 
 @router.get('/api/modules')
 def list_modules(db: Session = Depends(get_db), _: User = Depends(current_user)):
+    _refresh_from_we(db)  # pull latest definitions from WE main (cached)
     mods = db.scalars(select(Module).order_by(Module.name)).all()
     counts = dict(db.execute(
         select(ModulePage.module_name, func.count(ModulePage.id))
@@ -116,6 +173,7 @@ def list_modules(db: Session = Depends(get_db), _: User = Depends(current_user))
 
 @router.get('/api/modules/{name}')
 def get_module(name: str, db: Session = Depends(get_db), _: User = Depends(current_user)):
+    _refresh_from_we(db)  # pull latest definition from WE main (cached)
     m = _module(db, name)
     count = db.scalar(select(func.count(ModulePage.id)).where(
         ModulePage.module_name == name, ModulePage.deleted_at.is_(None))) or 0

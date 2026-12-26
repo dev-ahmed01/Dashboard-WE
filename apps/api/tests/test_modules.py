@@ -17,6 +17,12 @@ os.environ.setdefault('APP_ENVIRONMENT', 'development')
 from fastapi.testclient import TestClient
 from app.db import Base, engine
 from app import main
+from app.routers import modules as modules_router
+
+
+def _no_network(monkeypatch):
+    # Tests drive sync via a posted manifest; never hit WE main over the network.
+    monkeypatch.setattr(modules_router, '_fetch_we_manifest', lambda: None)
 
 MANIFEST = {
     "version": 1,
@@ -61,6 +67,7 @@ def _reset():
 
 def test_sync_requires_admin(monkeypatch):
     monkeypatch.setattr(main, 'ObjectStore', FakeStore)
+    _no_network(monkeypatch)
     _reset()
     with TestClient(main.app) as client:
         anon = client.post('/api/modules/sync', json=MANIFEST)
@@ -69,6 +76,7 @@ def test_sync_requires_admin(monkeypatch):
 
 def test_sync_then_list_modules(monkeypatch):
     monkeypatch.setattr(main, 'ObjectStore', FakeStore)
+    _no_network(monkeypatch)
     _reset()
     with TestClient(main.app) as client:
         h = _login(client)
@@ -90,6 +98,7 @@ def test_sync_then_list_modules(monkeypatch):
 
 def test_module_to_page_to_fields(monkeypatch):
     monkeypatch.setattr(main, 'ObjectStore', FakeStore)
+    _no_network(monkeypatch)
     _reset()
     with TestClient(main.app) as client:
         h = _login(client)
