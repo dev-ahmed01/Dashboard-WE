@@ -138,3 +138,52 @@ def test_module_to_page_to_fields(monkeypatch):
         assert upd.status_code == 200 and upd.json()['values']['hero_heading'] == 'Updated'
         assert client.delete(f'/api/modules/city/pages/{page_id}', headers=h).status_code == 200
         assert client.get('/api/modules/city/pages', headers=h).json() == []
+
+
+def test_publish_then_edit_then_republish(monkeypatch):
+    monkeypatch.setattr(main, 'ObjectStore', FakeStore)
+    _no_network(monkeypatch)
+    _reset()
+    with TestClient(main.app) as client:
+        h = _login(client)
+        client.post('/api/modules/sync', json=MANIFEST, headers=h)
+        created = client.post('/api/modules/city/pages', headers=h, json={
+            'title': 'Bangalore',
+            'values': {'hero_heading': 'Workspaces in Bangalore', 'hero_intro': 'Flexible offices.'},
+        })
+        page_id = created.json()['id']
+
+        # before publishing: detail reports not published, published view 404s
+        detail = client.get(f'/api/modules/city/pages/{page_id}', headers=h).json()
+        assert detail['publication']['is_published'] is False
+        assert [c['name'] for c in detail['columns']] == ['hero_heading']
+        assert client.get(f'/api/modules/city/pages/{page_id}/published', headers=h).status_code == 404
+
+        # publish -> static HTML frozen at version 1, page marked published
+        pub = client.post(f'/api/modules/city/pages/{page_id}/publish', headers=h)
+        assert pub.status_code == 200, pub.text
+        assert pub.json()['page']['status'] == 'published'
+        assert pub.json()['publication']['version'] == 1
+        assert pub.json()['publication']['public_path'] == 'city/bangalore/index.html'
+
+        v1 = client.get(f'/api/modules/city/pages/{page_id}/published', headers=h)
+        assert v1.status_code == 200
+        assert 'text/html' in v1.headers['content-type']
+        assert 'Workspaces in Bangalore' in v1.text
+        assert '<title>Bangalore</title>' in v1.text
+
+        # edit the Postgres row, then republish -> same slug, new version, updated static
+        client.patch(f'/api/modules/city/pages/{page_id}', headers=h,
+                     json={'values': {'hero_heading': 'New Bangalore heading',
+                                      'hero_intro': 'Flexible offices.'}})
+        pub2 = client.post(f'/api/modules/city/pages/{page_id}/publish', headers=h)
+        assert pub2.json()['publication']['version'] == 2
+        assert pub2.json()['publication']['public_path'] == 'city/bangalore/index.html'
+
+        v2 = client.get(f'/api/modules/city/pages/{page_id}/published', headers=h)
+        assert 'New Bangalore heading' in v2.text
+        assert 'Workspaces in Bangalore' not in v2.text  # the static file was regenerated
+
+        # publishing requires admin; a publish of a missing page 404s
+        assert client.post('/api/modules/city/pages/99999/publish', headers=h).status_code == 404
+        assert client.post(f'/api/modules/city/pages/{page_id}/publish').status_code == 401
