@@ -187,3 +187,46 @@ def test_publish_then_edit_then_republish(monkeypatch):
         # publishing requires admin; a publish of a missing page 404s
         assert client.post('/api/modules/city/pages/99999/publish', headers=h).status_code == 404
         assert client.post(f'/api/modules/city/pages/{page_id}/publish').status_code == 401
+
+
+def test_migrated_legacy_page_is_visible_but_cannot_be_destroyed_by_new_editor(monkeypatch):
+    """New named forms must never overwrite legacy section_N_field_M content."""
+    from sqlalchemy.orm import Session
+    from app.models import ModulePage
+
+    monkeypatch.setattr(main, 'ObjectStore', FakeStore)
+    _no_network(monkeypatch)
+    _reset()
+    with Session(engine) as db:
+        row = ModulePage(
+            module_name='city', title='Existing city',
+            slug='existing-city', status='published',
+            values={'section_1_field_2': 'The original heading'},
+            legacy_page_id=124,
+            seo={'seo_title': 'Original SEO title', 'noindex': False},
+            template_snapshot={'category': 'Location', 'fields': [
+                {'key': 'section_1_field_2', 'label': 'Main heading', 'kind': 'text'}]})
+        db.add(row)
+        db.commit()
+        page_id = row.id
+
+    with TestClient(main.app) as client:
+        h = _login(client)
+        client.post('/api/modules/sync', json=MANIFEST, headers=h)
+        detail = client.get(f'/api/modules/city/pages/{page_id}', headers=h)
+        assert detail.status_code == 200, detail.text
+        legacy = detail.json()['legacy']
+        assert legacy['page_id'] == 124
+        assert legacy['seo']['seo_title'] == 'Original SEO title'
+        assert legacy['fields'][0]['label'] == 'Main heading'
+        assert legacy['fields'][0]['value'] == 'The original heading'
+        assert client.patch(f'/api/modules/city/pages/{page_id}', headers=h, json={
+            'values': {'hero_heading': 'Would overwrite the old JSON'}
+        }).status_code == 409
+        assert client.post(f'/api/modules/city/pages/{page_id}/publish', headers=h).status_code == 409
+        assert client.delete(f'/api/modules/city/pages/{page_id}', headers=h).status_code == 409
+
+    with Session(engine) as db:
+        saved = db.get(ModulePage, page_id)
+        assert saved.values['section_1_field_2'] == 'The original heading'
+        assert saved.seo['seo_title'] == 'Original SEO title'
