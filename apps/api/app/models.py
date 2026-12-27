@@ -222,3 +222,23 @@ class ModulePage(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class ModulePublication(Base):
+    """A frozen static HTML snapshot of a module page.
+
+    Publishing a module page renders its template sections + stored values into
+    static HTML and freezes it here (one row per version). The live/public page
+    serves this static HTML; editing the module_page values and re-publishing
+    writes a new version. This is the 'published = static, edit row -> republish'
+    loop, kept inside Postgres (writing the file into WE's public/ folder is the
+    deploy-time step).
+    """
+    __tablename__ = 'module_publications'
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    module_name: Mapped[str] = mapped_column(String(80), index=True)
+    page_id: Mapped[int] = mapped_column(Integer, index=True)
+    slug: Mapped[str] = mapped_column(String(255), index=True)
+    version: Mapped[int] = mapped_column(Integer)
+    html: Mapped[str] = mapped_column(Text)
+    published_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

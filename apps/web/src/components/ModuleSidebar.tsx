@@ -10,7 +10,8 @@ export default function ModuleSidebar({active,onNavigate,onSignOut}:Props){
   const icons=[LayoutTemplate,Layers,Grid3X3,MapPin,Scale]
   return <aside className="sidebar category-sidebar">
     <BrandLogo />
-    <nav className="navigation" aria-label="Page modules">
+    <nav className="navigation" aria-label="Modules">
+      <p className="side-label">Module</p>
       {MODULE_NAV.map((module,index)=>{
         const ModuleIcon=icons[index]
         return <button key={module} className={'nav-item '+(active===module?'active':'')}
@@ -25,6 +26,7 @@ export default function ModuleSidebar({active,onNavigate,onSignOut}:Props){
       </button>
     </nav>
     <nav className="navigation we-admin-nav" aria-label="Site tools">
+      <p className="side-label">Site</p>
       <button className={'nav-item'+(active==='Modules'?' active':'')}
         type="button" onClick={()=>onNavigate('Modules')} aria-current={active==='Modules'?'page':undefined}>
         <Boxes size={18}/><span>Modules</span><ChevronRight className="right-chevron" size={15}/>

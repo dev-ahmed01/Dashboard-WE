@@ -19,6 +19,7 @@ import time
 
 import httpx
 from fastapi import APIRouter, Body, Depends
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -26,7 +27,8 @@ from sqlalchemy.orm import Session
 from ..config import get_settings
 from ..db import get_db
 from ..deps import audit, fail
-from ..models import Module, ModulePage, User, utcnow
+from ..models import Module, ModulePage, ModulePublication, User, utcnow
+from ..render import render_page_html
 from ..security import admin, current_user
 
 router = APIRouter()
@@ -158,6 +160,30 @@ def _page_json(p: ModulePage) -> dict:
             'updated_at': p.updated_at.isoformat()}
 
 
+def _public_path(module: str, slug: str) -> str:
+    """Where this page's static file lives in WE's public/ folder. Nested folder +
+    index.html gives the clean, extensionless URL (/category/coworking/) that the
+    live site relies on for SEO -- see docs/architecture/SCHEMA.md."""
+    return "%s/%s/index.html" % (module, slug)
+
+
+def _latest_publication(db: Session, page_id: int):
+    return db.scalar(select(ModulePublication)
+                     .where(ModulePublication.page_id == page_id)
+                     .order_by(ModulePublication.version.desc()))
+
+
+def _publication_json(pub, include_html: bool = False) -> dict:
+    if pub is None:
+        return {'is_published': False, 'version': 0, 'public_path': None,
+                'published_at': None, 'bytes': 0, 'html': None}
+    out = {'is_published': True, 'version': pub.version,
+           'public_path': _public_path(pub.module_name, pub.slug),
+           'published_at': pub.published_at.isoformat(), 'bytes': len(pub.html or '')}
+    out['html'] = pub.html if include_html else None
+    return out
+
+
 @router.post('/api/modules/sync')
 def sync_modules(payload: dict | None = Body(default=None), db: Session = Depends(get_db),
                  user: User = Depends(admin)):
@@ -228,8 +254,11 @@ def get_module_page(name: str, page_id: int, db: Session = Depends(get_db),
     p = db.get(ModulePage, page_id)
     if not p or p.module_name != name or p.deleted_at is not None:
         fail(404, 'Page not found')
-    # module -> page -> fields: the page's stored values + the module's form definition.
-    return {'page': _page_json(p), 'fields': spec['admin_form']}
+    # module -> page -> fields: the page's stored values + the module's form
+    # definition + its DB columns + current publish state.
+    return {'page': _page_json(p), 'fields': spec['admin_form'],
+            'columns': spec.get('columns') or [],
+            'publication': _publication_json(_latest_publication(db, p.id), include_html=True)}
 
 
 @router.patch('/api/modules/{name}/pages/{page_id}')
@@ -267,3 +296,40 @@ def delete_module_page(name: str, page_id: int, db: Session = Depends(get_db),
     audit(db, user, 'module_page_delete', str(p.id), {'module': name})
     db.commit()
     return {'ok': True}
+
+
+@router.post('/api/modules/{name}/pages/{page_id}/publish')
+def publish_module_page(name: str, page_id: int, db: Session = Depends(get_db),
+                        user: User = Depends(admin)):
+    """Freeze the page as static HTML. Renders the module's WE-main sections +
+    this page's stored values, writes a new publication version, and marks the
+    page published. Re-publishing after an edit regenerates over the same slug --
+    the 'published = static, edit row -> republish' loop. Writing the file into
+    WE's public/ folder is the deploy step; this is its source of truth."""
+    spec = _require_spec(db, name)
+    p = db.get(ModulePage, page_id)
+    if not p or p.module_name != name or p.deleted_at is not None:
+        fail(404, 'Page not found')
+    html = render_page_html(spec, p.title, p.slug, p.values or {})
+    last = _latest_publication(db, p.id)
+    version = (last.version + 1) if last else 1
+    pub = ModulePublication(module_name=name, page_id=p.id, slug=p.slug,
+                            version=version, html=html)
+    db.add(pub)
+    p.status = 'published'
+    p.updated_at = utcnow()
+    audit(db, user, 'module_page_publish', str(p.id),
+          {'module': name, 'slug': p.slug, 'version': version, 'bytes': len(html)})
+    db.commit()
+    db.refresh(pub)
+    return {'page': _page_json(p), 'publication': _publication_json(pub, include_html=True)}
+
+
+@router.get('/api/modules/{name}/pages/{page_id}/published', response_class=HTMLResponse)
+def view_published_module_page(name: str, page_id: int, db: Session = Depends(get_db),
+                               _: User = Depends(current_user)):
+    """Serve the latest frozen static HTML for this page (what the public page is)."""
+    pub = _latest_publication(db, page_id)
+    if pub is None or pub.module_name != name:
+        fail(404, 'Not published yet')
+    return HTMLResponse(content=pub.html)
