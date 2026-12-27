@@ -166,7 +166,7 @@ def _legacy_detail(p: ModulePage) -> dict | None:
     if p.legacy_page_id is None:
         return None
     snapshot = p.template_snapshot or {}
-    definitions = {f['key']: f for f in snapshot.get('fields', [])
+    definitions = {f['key']: f for f in (snapshot.get('fields') or [])
                    if isinstance(f, dict) and isinstance(f.get('key'), str)}
     original_values = p.values or {}
     field_keys = [k for k in definitions if k in original_values]
