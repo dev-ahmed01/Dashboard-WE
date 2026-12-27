@@ -157,7 +157,33 @@ def _slugify(text: str) -> str:
 def _page_json(p: ModulePage) -> dict:
     return {'id': p.id, 'module': p.module_name, 'title': p.title, 'slug': p.slug,
             'values': p.values or {}, 'status': p.status,
+            'legacy_page_id': p.legacy_page_id,
             'updated_at': p.updated_at.isoformat()}
+
+
+def _legacy_detail(p: ModulePage) -> dict | None:
+    """Describe original editor fields without guessing conversions to new keys."""
+    if p.legacy_page_id is None:
+        return None
+    snapshot = p.template_snapshot or {}
+    definitions = {f['key']: f for f in snapshot.get('fields', [])
+                   if isinstance(f, dict) and isinstance(f.get('key'), str)}
+    original_values = p.values or {}
+    field_keys = [k for k in definitions if k in original_values]
+    field_keys.extend(k for k in original_values if k not in definitions)
+    fields = [{'name': key,
+               'label': definitions.get(key, {}).get('label') or key,
+               'kind': definitions.get(key, {}).get('kind') or 'text',
+               'value': original_values[key]} for key in field_keys]
+    return {'page_id': p.legacy_page_id,
+            'template_category': snapshot.get('category', ''),
+            'seo': p.seo or {},
+            'fields': fields}
+
+
+def _require_new_module_page(p: ModulePage) -> None:
+    if p.legacy_page_id is not None:
+        fail(409, 'Migrated legacy page: edit and publish through the original Pages editor until the field mapping and design have been explicitly converted')
 
 
 def _public_path(module: str, slug: str) -> str:
@@ -258,7 +284,8 @@ def get_module_page(name: str, page_id: int, db: Session = Depends(get_db),
     # definition + its DB columns + current publish state.
     return {'page': _page_json(p), 'fields': spec['admin_form'],
             'columns': spec.get('columns') or [],
-            'publication': _publication_json(_latest_publication(db, p.id), include_html=True)}
+            'publication': _publication_json(_latest_publication(db, p.id), include_html=True),
+            'legacy': _legacy_detail(p)}
 
 
 @router.patch('/api/modules/{name}/pages/{page_id}')
@@ -268,6 +295,7 @@ def update_module_page(name: str, page_id: int, payload: PagePatch, db: Session 
     p = db.get(ModulePage, page_id)
     if not p or p.module_name != name or p.deleted_at is not None:
         fail(404, 'Page not found')
+    _require_new_module_page(p)
     data = payload.model_dump(exclude_unset=True)
     if data.get('values') is not None:
         unknown = set(data['values']) - {f.get('name') for f in spec['admin_form']}
@@ -292,6 +320,7 @@ def delete_module_page(name: str, page_id: int, db: Session = Depends(get_db),
     p = db.get(ModulePage, page_id)
     if not p or p.module_name != name or p.deleted_at is not None:
         fail(404, 'Page not found')
+    _require_new_module_page(p)
     p.deleted_at = utcnow()
     audit(db, user, 'module_page_delete', str(p.id), {'module': name})
     db.commit()
@@ -310,6 +339,7 @@ def publish_module_page(name: str, page_id: int, db: Session = Depends(get_db),
     p = db.get(ModulePage, page_id)
     if not p or p.module_name != name or p.deleted_at is not None:
         fail(404, 'Page not found')
+    _require_new_module_page(p)
     html = render_page_html(spec, p.title, p.slug, p.values or {})
     last = _latest_publication(db, p.id)
     version = (last.version + 1) if last else 1
