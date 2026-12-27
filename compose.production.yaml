@@ -65,6 +65,9 @@ services:
     networks:
       private:
         aliases: [we-prod-api]
+      # Outbound access for the private WE GitHub module manifest only.
+      # DB and MinIO remain on the internal private network.
+      egress: {}
 
   web:
     build:
@@ -87,6 +90,10 @@ services:
 networks:
   private:
     internal: true
+  # An outbound bridge for API GitHub requests; no host ports are published.
+  egress:
+    driver: bridge
+    internal: false
   ingress:
     external: true
     name: emlen_ingress
