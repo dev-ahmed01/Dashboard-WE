@@ -23,9 +23,15 @@ data = json.loads(subprocess.check_output(
 services = data["services"]
 assert set(services) == {"db", "minio", "api", "web"}
 assert all(not service.get("ports") for service in services.values())
-for name in ("db", "minio", "api"):
+for name in ("db", "minio"):
     assert set(services[name]["networks"]) == {"private"}, name
+# Keep storage entirely private. API requires a dedicated outbound bridge
+# to fetch the private WE GitHub manifest; no host ports are published.
+assert set(services["api"]["networks"]) == {"private", "egress"}
 assert set(services["web"]["networks"]) == {"private", "ingress"}
+assert data["networks"]["private"].get("internal") is True
+assert data["networks"]["egress"].get("internal", False) is False
+assert data["networks"]["ingress"].get("external") is True
 env = services["api"]["environment"]
 assert env["APP_ENVIRONMENT"] == "production"
 assert env["DATABASE_URL"].startswith("postgresql+psycopg://")
@@ -37,5 +43,5 @@ for name in ("JWT_SECRET", "POSTGRES_PASSWORD", "ADMIN_PASSWORD", "S3_SECRET_KEY
     assert len(val) >= 20 and "CHANGE_ME" not in val and "REPLACE" not in val, name
 assert env["CORS_ORIGIN"].startswith("https://")
 
-print("Production configuration passed: private DB/media, single web ingress, strong secrets.")
+print("Production configuration passed: private DB/media, API-only egress, single web ingress, strong secrets.")
 PY
