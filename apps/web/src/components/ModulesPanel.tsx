@@ -4,9 +4,11 @@ import {Boxes, Plus, RefreshCw, Trash2, ArrowLeft, Save, Upload, Eye} from 'luci
 type Field = {name: string; label: string; type: string}
 type Column = {name: string; type: string}
 type Module = {name: string; label: string; table: string; admin_form: Field[]; field_count: number; page_count: number}
-type PageRow = {id: number; module: string; title: string; slug: string; values: Record<string, unknown>; status: string}
+type PageRow = {id: number; module: string; title: string; slug: string; values: Record<string, unknown>; status: string; legacy_page_id?: number | null}
 type Pub = {is_published: boolean; version: number; public_path: string | null; published_at: string | null; bytes: number; html: string | null}
-type PageDetail = {page: PageRow; fields: Field[]; columns: Column[]; publication: Pub}
+type LegacyField = {name: string; label: string; kind: string; value: unknown}
+type LegacyDetail = {page_id: number; template_category: string; seo: Record<string, unknown>; fields: LegacyField[]}
+type PageDetail = {page: PageRow; fields: Field[]; columns: Column[]; publication: Pub; legacy?: LegacyDetail | null}
 type Props = {
   busy: boolean
   isAdmin: boolean
@@ -29,6 +31,7 @@ export default function ModulesPanel({busy, isAdmin, action, api, json, notify}:
   const [slug, setSlug] = useState('')
   const [status, setStatus] = useState('')
   const [pub, setPub] = useState<Pub | null>(null)
+  const [legacy, setLegacy] = useState<LegacyDetail | null>(null)
   const [preview, setPreview] = useState(false)
   const [adding, setAdding] = useState(false)
 
@@ -43,7 +46,7 @@ export default function ModulesPanel({busy, isAdmin, action, api, json, notify}:
   useEffect(() => {
     if (!sel) { setMod(null); setPages([]); return }
     api<Module>(`/api/modules/${sel}`).then(setMod).catch(() => {})
-    loadPages(sel); setOpenId(null); setAdding(false)
+    loadPages(sel); setOpenId(null); setAdding(false); setLegacy(null)
   }, [sel]) // eslint-disable-line react-hooks/exhaustive-deps
 
   function sync() {
@@ -62,7 +65,7 @@ export default function ModulesPanel({busy, isAdmin, action, api, json, notify}:
 
   function startAdd() {
     if (!mod) return
-    setAdding(true); setOpenId(null); setTitle('')
+    setAdding(true); setOpenId(null); setLegacy(null); setTitle('')
     setVals(Object.fromEntries(mod.admin_form.map(f => [f.name, ''])))
   }
   function openPage(id: number) {
@@ -70,10 +73,11 @@ export default function ModulesPanel({busy, isAdmin, action, api, json, notify}:
       setOpenId(id); setAdding(false); setPreview(false)
       setFields(d.fields); setColumns(d.columns || [])
       setTitle(d.page.title); setSlug(d.page.slug); setStatus(d.page.status); setPub(d.publication)
+      setLegacy(d.legacy || null)
       setVals(Object.fromEntries(d.fields.map(f => [f.name, String(d.page.values?.[f.name] ?? '')])))
     }).catch(() => {})
   }
-  function back() { setOpenId(null); setAdding(false); setPreview(false) }
+  function back() { setOpenId(null); setAdding(false); setPreview(false); setLegacy(null) }
 
   function publish() {
     if (openId == null) return
@@ -132,8 +136,21 @@ export default function ModulesPanel({busy, isAdmin, action, api, json, notify}:
               {pub?.is_published && <div><div className="small-label">STATIC FILE</div><code>{pub.public_path}</code></div>}
               {pub?.published_at && <div><div className="small-label">LAST PUBLISH</div>{new Date(pub.published_at).toLocaleString()}</div>}
             </div>}
-            <label style={{display: 'block', margin: '8px 0'}}>Page title<input value={title} onChange={e => setTitle(e.target.value)} style={{width: '100%'}}/></label>
-            {formFields.map(f => <label key={f.name} style={{display: 'block', margin: '10px 0'}}>
+            <label style={{display: 'block', margin: '8px 0'}}>Page title<input value={title} disabled={!!legacy} onChange={e => setTitle(e.target.value)} style={{width: '100%'}}/></label>
+            {legacy && !adding && <section aria-label="Preserved legacy content" style={{padding: '14px', border: '1px solid var(--line,#e5e5e5)', borderRadius: '8px', margin: '14px 0'}}>
+              <h3 style={{margin: '0 0 6px'}}>Original page content — preserved</h3>
+              <p>Imported from Pages record #{legacy.page_id} ({legacy.template_category || 'legacy template'}). Original field values and SEO are retained. This page remains read-only here because the new module form uses different field keys. Continue edits and publishing in the original Pages editor until the design and fields are explicitly converted.</p>
+              <details><summary>View {legacy.fields.length} original content fields</summary>
+                {legacy.fields.map(f => <label key={f.name} style={{display: 'block', margin: '10px 0'}}>
+                  {f.label} <span style={{opacity: .6, fontSize: '11px'}}><code>{f.name}</code> · {f.kind}</span>
+                  <textarea readOnly value={typeof f.value === 'string' ? f.value : JSON.stringify(f.value, null, 2) ?? ''} rows={3} style={{width: '100%'}}/>
+                </label>)}
+              </details>
+              <details style={{marginTop: '10px'}}><summary>Preserved SEO metadata</summary>
+                <pre style={{overflowX: 'auto', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere'}}>{JSON.stringify(legacy.seo, null, 2)}</pre>
+              </details>
+            </section>}
+            {!legacy && formFields.map(f => <label key={f.name} style={{display: 'block', margin: '10px 0'}}>
               {f.label} <span style={{opacity: .5, fontSize: '11px'}}>({f.type}) · column <code>{f.name}</code></span>
               {f.type === 'textarea' || f.type === 'repeater'
                 ? <textarea value={vals[f.name] || ''} onChange={e => setVals({...vals, [f.name]: e.target.value})} rows={f.type === 'repeater' ? 4 : 3} style={{width: '100%'}} placeholder={f.type === 'repeater' ? 'One item per line, or JSON' : ''}/>
@@ -143,12 +160,12 @@ export default function ModulesPanel({busy, isAdmin, action, api, json, notify}:
             </label>)}
             <div style={{display: 'flex', gap: '8px', marginTop: '12px', flexWrap: 'wrap'}}>
               {adding ? <button type="button" className="row-action" disabled={busy || !title.trim()} onClick={create}><Plus size={15}/> Create page</button>
-                : <button type="button" className="row-action" disabled={busy} onClick={save}><Save size={15}/> Save</button>}
-              {openId != null && isAdmin && <button type="button" className="row-action" disabled={busy} onClick={publish}><Upload size={15}/> {pub?.is_published ? 'Republish' : 'Publish'}</button>}
+                : !legacy && <button type="button" className="row-action" disabled={busy} onClick={save}><Save size={15}/> Save</button>}
+              {openId != null && isAdmin && !legacy && <button type="button" className="row-action" disabled={busy} onClick={publish}><Upload size={15}/> {pub?.is_published ? 'Republish' : 'Publish'}</button>}
               {!adding && pub?.html && <button type="button" className="quiet-action" onClick={() => setPreview(p => !p)}><Eye size={15}/> {preview ? 'Hide preview' : 'Preview static'}</button>}
-              {openId != null && isAdmin && <button type="button" className="quiet-action danger" onClick={() => del(openId)}><Trash2 size={15}/> Delete</button>}
+              {openId != null && isAdmin && !legacy && <button type="button" className="quiet-action danger" onClick={() => del(openId)}><Trash2 size={15}/> Delete</button>}
             </div>
-            {!adding && preview && pub?.html && <iframe title="Published preview" srcDoc={pub.html} style={{width: '100%', height: '420px', marginTop: '14px', border: '1px solid var(--line,#e5e5e5)', borderRadius: '8px', background: '#fff'}}/>}
+            {!adding && preview && pub?.html && <iframe title="Published preview" sandbox="" referrerPolicy="no-referrer" srcDoc={pub.html} style={{width: '100%', height: '420px', marginTop: '14px', border: '1px solid var(--line,#e5e5e5)', borderRadius: '8px', background: '#fff'}}/>}
           </> : <>
             <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', gap: '12px'}}>
               <div><h2 style={{margin: 0}}>{mod.label}</h2><small>{mod.field_count} fields · table <code>{mod.table}</code> · {mod.page_count} page(s)</small></div>
