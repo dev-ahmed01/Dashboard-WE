@@ -22,7 +22,6 @@ type Props = {
 }
 
 export default function ModulesPanel({selectedModule, onOpenLegacy, onManageCategories, busy, isAdmin, action, api, json, notify}: Props) {
-  const [mods, setMods] = useState<Module[]>([])
   const [sel, setSel] = useState(selectedModule)
   const [mod, setMod] = useState<Module | null>(null)
   const [pages, setPages] = useState<PageRow[]>([])
@@ -40,7 +39,7 @@ export default function ModulesPanel({selectedModule, onOpenLegacy, onManageCate
 
   function loadMods() {
     return api<Module[]>('/api/modules').then(m => {
-      setMods(m); setSel(m.some(x => x.name === selectedModule) ? selectedModule : '')
+      setSel(m.some(x => x.name === selectedModule) ? selectedModule : '')
     }).catch(() => {})
   }
   useEffect(() => { loadMods() }, []) // eslint-disable-line react-hooks/exhaustive-deps
