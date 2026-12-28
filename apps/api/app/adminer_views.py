@@ -133,7 +133,7 @@ def _wide_view(view: str, module: Module | None, pages: list[ModulePage]) -> str
     module_name = next(mod for mod, result_view in CORE if result_view == view)
     return (f'CREATE VIEW we_admin.{_q(view)} AS\nSELECT ' + ',\n  '.join(selected) +
             '\nFROM public.module_pages p WHERE p.module_name=' + _lit(module_name) +
-            ' AND p.deleted_at IS NULL')
+            ' AND p.deleted_at IS NULL OFFSET 0')
 
 
 def _other_view(modules: dict[str, Module]) -> str:
@@ -183,7 +183,7 @@ def refresh(db) -> dict[str, int]:
     statements.append(_other_view(mods))
     statements.append('CREATE VIEW we_admin.leads AS SELECT id, created_at, status, '
                       'form_key, source_path, name, email, phone, message, '
-                      'fields::jsonb AS additional_fields FROM public.lead_submissions')
+                      'fields::jsonb AS additional_fields FROM public.lead_submissions OFFSET 0')
     db.execute(text('CREATE SCHEMA IF NOT EXISTS we_admin'))
     for name in OLD_VIEWS:
         db.execute(text('DROP VIEW IF EXISTS we_admin.' + _q(name)))
