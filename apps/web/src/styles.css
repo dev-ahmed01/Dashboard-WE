@@ -2278,6 +2278,19 @@
 .we-shared-empty{color:#777;font-size:14px}
 @media(max-width:720px){.we-shared-heading{flex-direction:column;gap:12px}.we-shared-fields{grid-template-columns:1fr}.we-shared-panel{padding:20px}.we-shared-bottom{flex-direction:column;align-items:stretch}.we-shared-switch button{padding:11px 12px}}
 
+/* Keep every Site tool, especially Leads, reachable on shorter desktop windows.
+   Scroll the existing sidebar instead of clipping its lower navigation. */
+@media (min-width:761px) {
+  .category-shell .sidebar {
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    scrollbar-width:thin;
+    scrollbar-color:#464646 transparent;
+  }
+  .category-sidebar .navigation,
+  .category-sidebar .logout { flex-shrink:0; }
+}
+
 /* Leads panel (Stage 5) and the sidebar's secondary "site tools" group. */
 .we-admin-nav{margin-top:18px;padding-top:14px;border-top:1px solid #272727}
 .we-leads-filters{display:flex;align-items:center;gap:7px;margin-bottom:18px;flex-wrap:wrap}
