@@ -119,7 +119,7 @@ export default function ModulesPanel({selectedModule, onOpenLegacy, onManageCate
     </div>
     <div className="we-module-records">
       <section>
-        {!mod ? <div className="empty">{mods.length ? 'Select a module.' : 'Sync modules from the WE repo to begin.'}</div>
+        {!mod ? <div className="empty">Module definition unavailable. Check the WE connection, then reload or sync.</div>
           : (openId != null || adding) ? <>
             <button type="button" className="quiet-action" onClick={back}><ArrowLeft size={14}/> Back to {mod.label}</button>
             <h2 style={{marginTop: '8px'}}>{adding ? `New ${mod.label} record` : title || 'Edit record'}</h2>
