@@ -96,7 +96,6 @@ export default function ModuleSidebar({active, onNavigate, onOpenModule, onNoMod
       {loadState === 'ready' && !modules.length && <p className="we-sidebar-message">Original editor available. Sync WE modules when connected.</p>}
     </nav>
     <nav className="navigation we-admin-nav" aria-label="Site tools">
-      <p className="side-label">Leads</p>
       <button className={'nav-item' + (active === 'Leads' ? ' active' : '')}
         type="button" onClick={() => onNavigate('Leads')} aria-current={active === 'Leads' ? 'page' : undefined}>
         <Inbox size={18}/><span>Leads</span><ChevronRight className="right-chevron" size={15}/>
