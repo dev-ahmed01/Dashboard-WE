@@ -40,7 +40,16 @@ async def lifespan(app: FastAPI):
     yield
 
 app = FastAPI(title='Workspace by Emlen Page Manager API', version='10.0', lifespan=lifespan)
-app.add_middleware(CORSMiddleware, allow_origins=[get_settings().cors_origin], allow_methods=['GET','POST','PUT','PATCH','DELETE'], allow_headers=['Authorization','Content-Type'])
+# The admin and the official public WE website are separate HTTPS origins.
+# Only these trusted origins may call the API from a browser. Authentication is
+# still required for all lead reads/updates and the rest of the admin routes.
+_settings = get_settings()
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=list(dict.fromkeys([_settings.cors_origin, _settings.public_lead_origin])),
+    allow_methods=['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
+    allow_headers=['Authorization', 'Content-Type'],
+)
 
 for _router_module in (health, auth, users, overview, templates, official, pages, live, seo, shared, media, redirects, leads, publishing, properties, categories, modules):
     app.include_router(_router_module.router)
