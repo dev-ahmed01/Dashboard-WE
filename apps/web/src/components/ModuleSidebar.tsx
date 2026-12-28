@@ -27,6 +27,10 @@ export default function ModuleSidebar({active,onNavigate,onSignOut}:Props){
     </nav>
     <nav className="navigation we-admin-nav" aria-label="Site tools">
       <p className="side-label">Site</p>
+      <button className={'nav-item'+(active==='Leads'?' active':'')}
+        type="button" onClick={()=>onNavigate('Leads')} aria-current={active==='Leads'?'page':undefined}>
+        <Inbox size={18}/><span>Leads</span><ChevronRight className="right-chevron" size={15}/>
+      </button>
       <button className={'nav-item'+(active==='Modules'?' active':'')}
         type="button" onClick={()=>onNavigate('Modules')} aria-current={active==='Modules'?'page':undefined}>
         <Boxes size={18}/><span>Modules</span><ChevronRight className="right-chevron" size={15}/>
@@ -34,10 +38,6 @@ export default function ModuleSidebar({active,onNavigate,onSignOut}:Props){
       <button className={'nav-item'+(active==='Categories'?' active':'')}
         type="button" onClick={()=>onNavigate('Categories')} aria-current={active==='Categories'?'page':undefined}>
         <FolderTree size={18}/><span>Categories</span><ChevronRight className="right-chevron" size={15}/>
-      </button>
-      <button className={'nav-item'+(active==='Leads'?' active':'')}
-        type="button" onClick={()=>onNavigate('Leads')} aria-current={active==='Leads'?'page':undefined}>
-        <Inbox size={18}/><span>Leads</span><ChevronRight className="right-chevron" size={15}/>
       </button>
     </nav>
     <button className="logout" type="button" onClick={onSignOut}><LogOut size={17}/> Sign out</button>
