@@ -2372,3 +2372,23 @@
   .we-other-modules-list { max-height:38vh; overflow-y:auto; scrollbar-width:thin; }
   .category-sidebar > nav[aria-label="Site tools"] { border-top:1px solid #2a2a2a; }
 }
+
+/* Keep the original workspace editor navigation and Leads in view on short
+   displays. No duplicate Modules/Categories navigation is rendered. */
+@media (min-width:761px) {
+  .category-sidebar {
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    scrollbar-width:thin;
+    scrollbar-color:#474747 transparent;
+  }
+  .category-sidebar > nav[aria-label="Workspace pages"],
+  .category-sidebar > nav[aria-label="Leads"] {
+    flex:0 0 auto;
+  }
+  .category-sidebar > nav[aria-label="Leads"] {
+    border-top:1px solid #2a2a2a;
+    padding-top:12px;
+    margin-top:10px;
+  }
+}
