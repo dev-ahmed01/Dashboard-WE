@@ -2,14 +2,17 @@ import {useEffect, useState} from 'react'
 import {Blocks, ChevronRight, FileText, Grid3X3, Home, Inbox, Layers, LayoutTemplate, LogOut, MapPin, Scale, ShieldAlert} from 'lucide-react'
 import type {LucideIcon} from 'lucide-react'
 import BrandLogo from './BrandLogo'
+import {MODULE_NAV} from '../modules'
+import type {ModuleNav} from '../modules'
 
-type SiteNav = 'Shared Content' | 'Leads'
+type SiteNav = 'Shared Content' | 'Leads' | ModuleNav
 type ModuleItem = {name: string; label: string}
 type Props = {
   active: string
   isAdmin: boolean
   onNavigate: (name: SiteNav) => void
   onOpenModule: (name: string) => void
+  onNoModules: () => void
   onSignOut: () => void
   api: <T>(path: string, options?: RequestInit) => Promise<T>
 }
@@ -29,7 +32,7 @@ const moduleIcons: Record<string, LucideIcon> = {
 }
 const moduleOrder = ['home','category','solution','properties','city','country','property_archive','solution_archive','legal','enquiries','error']
 
-export default function ModuleSidebar({active, onNavigate, onOpenModule, onSignOut, api}: Props) {
+export default function ModuleSidebar({active, onNavigate, onOpenModule, onNoModules, onSignOut, api}: Props) {
   const [modules, setModules] = useState<ModuleItem[]>([])
   const [loadState, setLoadState] = useState<'loading' | 'ready' | 'failed'>('loading')
 
@@ -50,15 +53,30 @@ export default function ModuleSidebar({active, onNavigate, onOpenModule, onSignO
         })
         setModules(items)
         setLoadState('ready')
+        if (!items.length) onNoModules()
       })
-      .catch(() => { if (mounted) setLoadState('failed') })
+      .catch(() => { if (mounted) { setLoadState('failed'); onNoModules() } })
     return () => { mounted = false }
   }, [api])
+
+  const fallback = loadState === 'failed' || (loadState === 'ready' && modules.length === 0)
+  const legacyNames: Record<ModuleNav, string> = {Category:'category', Solution:'solution', Property:'properties', Location:'city', Legal:'legal'}
 
   return <aside className="sidebar category-sidebar">
     <BrandLogo />
     <nav className="navigation" aria-label="Workspace modules">
       <p className="side-label">Modules</p>
+      {fallback && MODULE_NAV.map(label => {
+        const ModuleIcon = moduleIcons[legacyNames[label]] || FileText
+        return <button key={label} type="button" className={'nav-item' + (active === label ? ' active' : '')}
+          onClick={() => onNavigate(label)} aria-current={active === label ? 'page' : undefined}>
+          <ModuleIcon size={18}/><span>{label}</span><ChevronRight className="right-chevron" size={15}/>
+        </button>
+      })}
+      {fallback && <button className={'nav-item we-shared-nav' + (active === 'Shared Content' ? ' active' : '')}
+        type="button" onClick={() => onNavigate('Shared Content')}>
+        <Blocks size={18}/><span>Shared Components</span><ChevronRight className="right-chevron" size={15}/>
+      </button>}
       {modules.map(module => {
         const ModuleIcon = moduleIcons[module.name] || FileText
         const selected = active === 'module:' + module.name
@@ -68,8 +86,8 @@ export default function ModuleSidebar({active, onNavigate, onOpenModule, onSignO
         </button>
       })}
       {loadState === 'loading' && <p className="we-sidebar-message">Loading modules…</p>}
-      {loadState === 'failed' && <p className="we-sidebar-message">Modules unavailable. Refresh to retry.</p>}
-      {loadState === 'ready' && !modules.length && <p className="we-sidebar-message">No modules available.</p>}
+      {loadState === 'failed' && <p className="we-sidebar-message">WE modules unavailable. The original editor remains accessible.</p>}
+      {loadState === 'ready' && !modules.length && <p className="we-sidebar-message">Original editor available. Sync WE modules when connected.</p>}
     </nav>
     <nav className="navigation we-admin-nav" aria-label="Site tools">
       <p className="side-label">Site</p>
@@ -77,10 +95,10 @@ export default function ModuleSidebar({active, onNavigate, onOpenModule, onSignO
         type="button" onClick={() => onNavigate('Leads')} aria-current={active === 'Leads' ? 'page' : undefined}>
         <Inbox size={18}/><span>Leads</span><ChevronRight className="right-chevron" size={15}/>
       </button>
-      <button className={'nav-item' + (active === 'Shared Content' ? ' active' : '')}
+      {!fallback && <button className={'nav-item' + (active === 'Shared Content' ? ' active' : '')}
         type="button" onClick={() => onNavigate('Shared Content')} aria-current={active === 'Shared Content' ? 'page' : undefined}>
         <Blocks size={18}/><span>Shared Components</span><ChevronRight className="right-chevron" size={15}/>
-      </button>
+      </button>}
     </nav>
     <button className="logout" type="button" onClick={onSignOut}><LogOut size={17}/> Sign out</button>
   </aside>
