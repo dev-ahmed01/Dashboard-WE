@@ -41,7 +41,7 @@ type Section={id:string;name:string;order:number;repeaters?:Repeater[]}
 type Template={id:number;name:string;category:string;approved:boolean;version:number;sections:Section[];fields:Field[]}
 type SEO={seo_title:string;description:string;noindex:boolean;nofollow:boolean;noarchive?:boolean;noimageindex?:boolean;nosnippet?:boolean;canonical_override:string;og_title?:string;og_description?:string}
 type Page={id:number;template_id:number;template_name?:string;template_category?:string;title:string;slug:string;navigation_group?:string|null;source_url?:string|null;values:Record<string,string>;seo:SEO;status:'draft'|'published';published_version:number;edit_version:number;updated_at:string;has_unpublished_changes:boolean;archived:boolean}
-type Nav='Category'|'Solution'|'Property'|'Location'|'Legal'|'Templates'|'Saved Drafts'|'Published'|'Archived'|'Shared Content'|'SEO'|'Team Access'|'Media Library'|'Leads'|'Publishing'|'Categories'|'Modules'
+type Nav='Category'|'Solution'|'Property'|'Location'|'Legal'|'Templates'|'Saved Drafts'|'Published'|'Archived'|'Shared Content'|'SEO'|'Team Access'|'Media Library'|'Leads'|'Publishing'|'Categories'|'Module Records'
 type Tab='All Pages'|'Add Page'|'Edit Template'
 let accessToken=sessionStorage.getItem('emlen_access_token')||''
 async function api<T>(path:string, options:RequestInit={}):Promise<T>{
@@ -210,7 +210,9 @@ export default function App(){
   const [busy,setBusy]=useState(false)
   const [error,setError]=useState('')
   const [message,setMessage]=useState('')
-  const [nav,setNav]=useState<Nav>('Category')
+  const [nav,setNav]=useState<Nav>('Module Records')
+  const [selectedModuleName,setSelectedModuleName]=useState('category')
+  const [legacyReturnModule,setLegacyReturnModule]=useState<string|null>(null)
   const [tab,setTab]=useState<Tab>('All Pages')
   const officialBootstrapStarted=useRef(false)
   const [templates,setTemplates]=useState<Template[]>([])
@@ -409,7 +411,7 @@ export default function App(){
   function showError(e:unknown){setError(e instanceof Error?e.message:String(e));setMessage('')}
   async function action(fn:()=>Promise<void>){setBusy(true);setError('');setMessage('');try{await fn()}catch(e){showError(e)}finally{setBusy(false)}}
   function notify(msg:string){setMessage(msg);setError('')}
-  function logout(){if(!mayLeave())return;accessToken='';sessionStorage.removeItem('emlen_access_token');setUser(null);setEditor(null);setSavedPage(null);setPublicationInfo(null);setSelectedTemplate(null);setUploaded(null);setMappingId(null);setNewName('');setNav('Category');setTab('All Pages');officialBootstrapStarted.current=false}
+  function logout(){if(!mayLeave())return;accessToken='';sessionStorage.removeItem('emlen_access_token');setUser(null);setEditor(null);setSavedPage(null);setPublicationInfo(null);setSelectedTemplate(null);setUploaded(null);setMappingId(null);setNewName('');setNav('Module Records');setSelectedModuleName('category');setLegacyReturnModule(null);setTab('All Pages');officialBootstrapStarted.current=false}
   async function login(){await action(async()=>{
     const result=await api<{access_token:string;user:{email:string;role:string}}>('/api/auth/login',{method:'POST',body:json({identifier:loginIdentifier,password:loginPassword})})
     accessToken=result.access_token;sessionStorage.setItem('emlen_access_token',accessToken);setUser(result.user);await refresh()
@@ -598,14 +600,33 @@ export default function App(){
       notify('Draft HTML downloaded. No changes saved.')
     })
   }
-  function navigate(name:Nav){
-    if(!mayLeave())return
+  function navigate(name:Nav):boolean{
+    if(!mayLeave())return false
     setError('');setMessage('')
     setEditor(null);setSavedPage(null);setNav(name);setSelectedTemplate(null);setSelectedPageIds([])
     setMappingId(null);setUploaded(null);setTemplateFile(null);setPageSearch('')
+    if(name!=='Module Records')setLegacyReturnModule(null)
     if(isModuleNav(name)){setTab('All Pages');setUploadCategory(MODULE_INFO[name].category)}
+    return true
   }
-  function closeEditor(){navigate(moduleOfCategory(editor?.template.category||'Solution Category'))}
+  function openModule(name:string){
+    if(navigate('Module Records')){setLegacyReturnModule(null);setSelectedModuleName(name)}
+  }
+  async function openLegacyRecord(pageId:number){
+    const page=pages.find(p=>p.id===pageId)
+    if(!page){showError(new Error('The original page is unavailable. No changes made.'));return}
+    if(!mayLeave())return
+    setLegacyReturnModule(selectedModuleName)
+    setNav(moduleOfCategory(templates.find(t=>t.id===page.template_id)?.category||page.template_category||'Solution Category'))
+    await openPage(page)
+  }
+  function closeEditor(){
+    if(legacyReturnModule){
+      const name=legacyReturnModule
+      if(navigate('Module Records'))setSelectedModuleName(name)
+      setLegacyReturnModule(null)
+    }else navigate(moduleOfCategory(editor?.template.category||'Solution Category'))
+  }
   function modifyMapField(id:number,key:string,patch:Partial<Field>){setTemplates(prev=>prev.map(t=>t.id===id?{...t,fields:t.fields.map(f=>f.key===key?{...f,...patch}:f)}:t))}
   async function rotatePassword(){await action(async()=>{
     await api('/api/auth/change-password',{method:'POST',body:json({old_password:oldPassword,new_password:newPassword})})
@@ -1609,7 +1630,7 @@ export default function App(){
     </div>
   )
 
-  return <div className="shell category-shell"><ModuleSidebar active={nav} isAdmin={user.role==='admin'} onNavigate={navigate} onSignOut={logout}/>
+  return <div className="shell category-shell"><ModuleSidebar active={nav==='Module Records'||!!legacyReturnModule?'module:'+selectedModuleName:nav==='Categories'?'module:category':nav} isAdmin={user.role==='admin'} onNavigate={navigate} onOpenModule={openModule} api={api} onSignOut={logout}/>
   <main className="main"><div className="topbar"><div className="breadcrumb">Workspace <ChevronRight size={14}/> <span>{editor?'Page Editor':nav}</span></div><div className="topbar-right"><button className="password-link" onClick={()=>setShowPassword(true)}>Change password</button><span className="role">{user.role}</span><div className="avatar">{user.email[0].toUpperCase()}</div></div></div>
   <div className="content">{error&&<div className="alert error"><CircleHelp size={16}/>{error}<button onClick={()=>setError('')}><X size={16}/></button></div>}{message&&<div className="alert success"><Check size={16}/>{message}<button onClick={()=>setMessage('')}><X size={16}/></button></div>}
 
@@ -1960,8 +1981,10 @@ export default function App(){
 
   {nav==='Media Library'&&<MediaLibraryPanel media={media} busy={busy} action={action} api={api} json={json} notify={notify} setMedia={setMedia}/>}
   {nav==='Leads'&&<LeadsPanel busy={busy} action={action} api={api} json={json} notify={notify}/>}
-  {nav==='Categories'&&<CategoriesPanel busy={busy} isAdmin={user.role==='admin'} action={action} api={api} json={json} notify={notify}/>}
-  {nav==='Modules'&&<ModulesPanel busy={busy} isAdmin={user.role==='admin'} action={action} api={api} json={json} notify={notify}/>}
+  {nav==='Categories'&&<><button className="backlink" type="button" onClick={()=>openModule('category')}>← Back to Category</button><CategoriesPanel busy={busy} isAdmin={user.role==='admin'} action={action} api={api} json={json} notify={notify}/></>}
+  {nav==='Module Records'&&<ModulesPanel key={selectedModuleName} selectedModule={selectedModuleName}
+    onOpenLegacy={openLegacyRecord} onManageCategories={()=>navigate('Categories')}
+    busy={busy} isAdmin={user.role==='admin'} action={action} api={api} json={json} notify={notify}/>
   </>}
   </div></main>
   {deletingTemplate!==null&&<div className="dialog-backdrop template-delete-backdrop">
