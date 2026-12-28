@@ -20,9 +20,10 @@ from app import main
 from app.routers import modules as modules_router
 
 
-def _no_network(monkeypatch):
-    # Tests drive sync via a posted manifest; never hit WE main over the network.
-    monkeypatch.setattr(modules_router, '_fetch_we_manifest', lambda: None)
+def _we_main(monkeypatch, manifest=None):
+    # WE main is the only source of definitions; stub the live fetch (no network).
+    data = manifest if manifest is not None else MANIFEST
+    monkeypatch.setattr(modules_router, '_fetch_we_manifest', lambda: data)
 
 MANIFEST = {
     "version": 1,
@@ -31,6 +32,7 @@ MANIFEST = {
         {
             "name": "city",
             "label": "City",
+            "singleton": False,
             "table": "city_pages",
             "columns": [{"name": "hero_heading", "type": "varchar(300)"}],
             "admin_form": [
@@ -39,7 +41,7 @@ MANIFEST = {
             ],
             "sections": [{"section": "hero", "content": ["hero_heading", "hero_intro"]}],
         },
-        {"name": "property", "label": "Property", "table": "properties",
+        {"name": "property", "label": "Property", "singleton": False, "table": "properties",
          "columns": [], "admin_form": [{"name": "address", "label": "Address", "type": "text"}],
          "sections": []},
     ],
@@ -67,7 +69,7 @@ def _reset():
 
 def test_sync_requires_admin(monkeypatch):
     monkeypatch.setattr(main, 'ObjectStore', FakeStore)
-    _no_network(monkeypatch)
+    _we_main(monkeypatch)
     _reset()
     with TestClient(main.app) as client:
         anon = client.post('/api/modules/sync', json=MANIFEST)
@@ -76,7 +78,7 @@ def test_sync_requires_admin(monkeypatch):
 
 def test_sync_then_list_modules(monkeypatch):
     monkeypatch.setattr(main, 'ObjectStore', FakeStore)
-    _no_network(monkeypatch)
+    _we_main(monkeypatch)
     _reset()
     with TestClient(main.app) as client:
         h = _login(client)
@@ -98,7 +100,7 @@ def test_sync_then_list_modules(monkeypatch):
 
 def test_module_to_page_to_fields(monkeypatch):
     monkeypatch.setattr(main, 'ObjectStore', FakeStore)
-    _no_network(monkeypatch)
+    _we_main(monkeypatch)
     _reset()
     with TestClient(main.app) as client:
         h = _login(client)
@@ -142,7 +144,7 @@ def test_module_to_page_to_fields(monkeypatch):
 
 def test_publish_then_edit_then_republish(monkeypatch):
     monkeypatch.setattr(main, 'ObjectStore', FakeStore)
-    _no_network(monkeypatch)
+    _we_main(monkeypatch)
     _reset()
     with TestClient(main.app) as client:
         h = _login(client)

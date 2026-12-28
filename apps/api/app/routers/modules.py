@@ -18,7 +18,7 @@ import re
 import time
 
 import httpx
-from fastapi import APIRouter, Body, Depends
+from fastapi import APIRouter, Depends
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
@@ -27,7 +27,7 @@ from sqlalchemy.orm import Session
 from ..config import get_settings
 from ..db import get_db
 from ..deps import audit, fail
-from ..models import Module, ModulePage, ModulePublication, User, utcnow
+from ..models import ModulePage, ModulePublication, User, utcnow
 from ..render import render_page_html
 from ..security import admin, current_user
 
@@ -75,56 +75,26 @@ def _fetch_we_manifest():
     return data
 
 
-def _ingest(db: Session, manifest, user=None) -> int:
-    """Upsert the module definitions from a manifest into the cache table."""
-    mods = manifest.get("modules") if isinstance(manifest, dict) else None
-    if not isinstance(mods, list):
-        return 0
-    count = 0
-    for spec in mods:
-        name = (spec.get("name") or "").strip()
-        if not name:
-            continue
-        m = db.scalar(select(Module).where(Module.name == name))
-        if not m:
-            m = Module(name=name)
-            db.add(m)
-        m.label = spec.get("label") or name
-        m.table_name = spec.get("table") or ''
-        m.admin_form = spec.get("admin_form") or []
-        m.columns = spec.get("columns") or []
-        m.sections = spec.get("sections") or []
-        m.updated_at = utcnow()
-        count += 1
-    if user is not None:
-        audit(db, user, 'modules_sync', 'modules', {'count': count})
-    db.commit()
-    return count
+def _module_specs(db: Session = None) -> dict:
+    """Module definitions, sourced ONLY from WE main. Returns {name: spec}.
 
-
-def _module_specs(db: Session) -> dict:
-    """Module definitions, sourced live from WE main. Returns {name: spec}.
-
-    WE main is authoritative; on success the DB fallback copy is refreshed. Only
-    if WE main is unreachable do we serve the last-known copy so the admin keeps
-    working."""
+    WE main (the function files, via modules.manifest.json) is the single source
+    of truth. Dashboard-WE keeps no definition of its own -- there is no DB
+    fallback copy. If WE main is briefly unreachable, the in-memory cache of the
+    last successful fetch is served (still WE-main data); otherwise this is
+    empty. The `db` arg is unused for definitions and kept only for call-site
+    compatibility (page counts are queried separately)."""
     data = _fetch_we_manifest()
     mods = data.get("modules") if isinstance(data, dict) else None
     if isinstance(mods, list):
-        try:
-            _ingest(db, data)  # refresh the offline fallback
-        except Exception:
-            db.rollback()
         return {m["name"]: m for m in mods if m.get("name")}
-    rows = db.scalars(select(Module)).all()
-    return {r.name: {"name": r.name, "label": r.label, "table": r.table_name,
-                     "admin_form": r.admin_form or [], "columns": r.columns or [],
-                     "sections": r.sections or []} for r in rows}
+    return {}
 
 
 def _spec_json(spec: dict, page_count: int = 0) -> dict:
     form = spec.get("admin_form") or []
     return {"name": spec["name"], "label": spec.get("label") or spec["name"],
+            "singleton": bool(spec.get("singleton")),
             "table": spec.get("table") or "", "admin_form": form,
             "columns": spec.get("columns") or [], "sections": spec.get("sections") or [],
             "field_count": len(form), "page_count": page_count}
@@ -185,16 +155,18 @@ def _publication_json(pub, include_html: bool = False) -> dict:
 
 
 @router.post('/api/modules/sync')
-def sync_modules(payload: dict | None = Body(default=None), db: Session = Depends(get_db),
-                 user: User = Depends(admin)):
-    """Ingest the WE module manifest. Accepts the manifest as the body, or fetches
-    the configured WE_MANIFEST_URL when the body is empty."""
-    manifest = payload
-    if not manifest or not manifest.get('modules'):
-        manifest = _fetch_we_manifest()
-    if not isinstance(manifest, dict) or not isinstance(manifest.get('modules'), list):
-        fail(502, 'Could not load the WE manifest (check WE_REPO_TOKEN / WE_MANIFEST_URL)')
-    return {'synced': _ingest(db, manifest, user)}
+def sync_modules(db: Session = Depends(get_db), user: User = Depends(admin)):
+    """Force a fresh pull of the module definitions from WE main (clears the
+    in-memory cache and refetches). Nothing is stored in Dashboard-WE -- WE main
+    is the only source. Returns how many modules WE main currently defines."""
+    _CACHE["ts"] = 0.0  # invalidate cache so the next fetch is fresh
+    data = _fetch_we_manifest()
+    mods = data.get('modules') if isinstance(data, dict) else None
+    if not isinstance(mods, list):
+        fail(502, 'Could not load the WE manifest from WE main (check WE_REPO_TOKEN / WE_MANIFEST_URL)')
+    audit(db, user, 'modules_sync', 'modules', {'count': len(mods), 'source': 'we-main'})
+    db.commit()
+    return {'synced': len(mods)}
 
 
 @router.get('/api/modules')

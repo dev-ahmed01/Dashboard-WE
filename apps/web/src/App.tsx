@@ -210,7 +210,9 @@ export default function App(){
   const [busy,setBusy]=useState(false)
   const [error,setError]=useState('')
   const [message,setMessage]=useState('')
-  const [nav,setNav]=useState<Nav>('Category')
+  const [nav,setNav]=useState<Nav>('Modules')
+  const [pickedModule,setPickedModule]=useState('')
+  const [sidebarReload,setSidebarReload]=useState(0)
   const [tab,setTab]=useState<Tab>('All Pages')
   const officialBootstrapStarted=useRef(false)
   const [templates,setTemplates]=useState<Template[]>([])
@@ -409,7 +411,7 @@ export default function App(){
   function showError(e:unknown){setError(e instanceof Error?e.message:String(e));setMessage('')}
   async function action(fn:()=>Promise<void>){setBusy(true);setError('');setMessage('');try{await fn()}catch(e){showError(e)}finally{setBusy(false)}}
   function notify(msg:string){setMessage(msg);setError('')}
-  function logout(){if(!mayLeave())return;accessToken='';sessionStorage.removeItem('emlen_access_token');setUser(null);setEditor(null);setSavedPage(null);setPublicationInfo(null);setSelectedTemplate(null);setUploaded(null);setMappingId(null);setNewName('');setNav('Category');setTab('All Pages');officialBootstrapStarted.current=false}
+  function logout(){if(!mayLeave())return;accessToken='';sessionStorage.removeItem('emlen_access_token');setUser(null);setEditor(null);setSavedPage(null);setPublicationInfo(null);setSelectedTemplate(null);setUploaded(null);setMappingId(null);setNewName('');setNav('Modules');setPickedModule('');setTab('All Pages');officialBootstrapStarted.current=false}
   async function login(){await action(async()=>{
     const result=await api<{access_token:string;user:{email:string;role:string}}>('/api/auth/login',{method:'POST',body:json({identifier:loginIdentifier,password:loginPassword})})
     accessToken=result.access_token;sessionStorage.setItem('emlen_access_token',accessToken);setUser(result.user);await refresh()
@@ -597,6 +599,11 @@ export default function App(){
       window.setTimeout(()=>URL.revokeObjectURL(url),30000)
       notify('Draft HTML downloaded. No changes saved.')
     })
+  }
+  function pickModule(name:string){
+    if(!mayLeave())return
+    setError('');setMessage('')
+    setEditor(null);setSavedPage(null);setPickedModule(name);setNav('Modules')
   }
   function navigate(name:Nav){
     if(!mayLeave())return
@@ -1609,7 +1616,7 @@ export default function App(){
     </div>
   )
 
-  return <div className="shell category-shell"><ModuleSidebar active={nav} isAdmin={user.role==='admin'} onNavigate={navigate} onSignOut={logout}/>
+  return <div className="shell category-shell"><ModuleSidebar activeModule={pickedModule} activeNav={nav} isAdmin={user.role==='admin'} api={api} onPickModule={pickModule} onNavigate={navigate} onSignOut={logout} reloadKey={sidebarReload}/>
   <main className="main"><div className="topbar"><div className="breadcrumb">Workspace <ChevronRight size={14}/> <span>{editor?'Page Editor':nav}</span></div><div className="topbar-right"><button className="password-link" onClick={()=>setShowPassword(true)}>Change password</button><span className="role">{user.role}</span><div className="avatar">{user.email[0].toUpperCase()}</div></div></div>
   <div className="content">{error&&<div className="alert error"><CircleHelp size={16}/>{error}<button onClick={()=>setError('')}><X size={16}/></button></div>}{message&&<div className="alert success"><Check size={16}/>{message}<button onClick={()=>setMessage('')}><X size={16}/></button></div>}
 
@@ -1961,7 +1968,7 @@ export default function App(){
   {nav==='Media Library'&&<MediaLibraryPanel media={media} busy={busy} action={action} api={api} json={json} notify={notify} setMedia={setMedia}/>}
   {nav==='Leads'&&<LeadsPanel busy={busy} action={action} api={api} json={json} notify={notify}/>}
   {nav==='Categories'&&<CategoriesPanel busy={busy} isAdmin={user.role==='admin'} action={action} api={api} json={json} notify={notify}/>}
-  {nav==='Modules'&&<ModulesPanel busy={busy} isAdmin={user.role==='admin'} action={action} api={api} json={json} notify={notify}/>}
+  {nav==='Modules'&&<ModulesPanel busy={busy} isAdmin={user.role==='admin'} action={action} api={api} json={json} notify={notify} moduleName={pickedModule} onCountsChanged={()=>setSidebarReload(k=>k+1)}/>}
   </>}
   </div></main>
   {deletingTemplate!==null&&<div className="dialog-backdrop template-delete-backdrop">
