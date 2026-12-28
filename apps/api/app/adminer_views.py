@@ -228,11 +228,20 @@ def main() -> None:
             print('other_modules:', len(SINGLETONS), 'static definition rows')
             print('NO CHANGES MADE')
         return
-    with SessionLocal() as db:
-        result = refresh(db)
-        if not result:
-            raise SystemExit('No views changed: wrong database or incomplete module registry')
-        db.commit()
+    from sqlalchemy.exc import SQLAlchemyError
+    try:
+        with SessionLocal() as db:
+            result = refresh(db)
+            if not result:
+                raise SystemExit('No views changed: wrong database or incomplete module registry')
+            db.commit()
+    except SQLAlchemyError as exc:
+        # SQLAlchemy normally includes the entire generated CREATE VIEW statement
+        # in tracebacks. That can be enormous and may include page field labels.
+        # Keep errors short; the uncommitted DDL is automatically rolled back.
+        reason = getattr(exc, 'orig', None)
+        message = str(reason if reason is not None else exc).splitlines()[0]
+        raise SystemExit('ADMINER VIEW REFRESH FAILED (transaction rolled back): ' + message[:500]) from None
     print('ADMINER VIEWS REFRESHED:', ', '.join(f'{k}={v}' for k, v in result.items()))
     print('Six core views + four-row other_modules + leads; originals unchanged')
 
