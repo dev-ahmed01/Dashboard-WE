@@ -612,6 +612,12 @@ export default function App(){
   function openModule(name:string){
     if(navigate('Module Records')){setLegacyReturnModule(null);setSelectedModuleName(name)}
   }
+  function openLegacyManager(moduleName:string){
+    const section:Record<string,Nav>={category:'Category',solution:'Solution',properties:'Property',city:'Location',country:'Location',legal:'Legal'}
+    const target=section[moduleName]
+    if(!target){showError(new Error('No original template editor for this module.'));return}
+    if(navigate(target))setLegacyReturnModule(moduleName)
+  }
   async function openLegacyRecord(pageId:number){
     const page=pages.find(p=>p.id===pageId)
     if(!page){showError(new Error('The original page is unavailable. No changes made.'));return}
@@ -1632,7 +1638,8 @@ export default function App(){
 
   return <div className="shell category-shell"><ModuleSidebar active={nav==='Module Records'||!!legacyReturnModule?'module:'+selectedModuleName:nav==='Categories'?'module:category':nav} isAdmin={user.role==='admin'} onNavigate={navigate} onOpenModule={openModule} onNoModules={()=>{if(nav==='Module Records')navigate('Category')}} api={api} onSignOut={logout}/>
   <main className="main"><div className="topbar"><div className="breadcrumb">Workspace <ChevronRight size={14}/> <span>{editor?'Page Editor':nav}</span></div><div className="topbar-right"><button className="password-link" onClick={()=>setShowPassword(true)}>Change password</button><span className="role">{user.role}</span><div className="avatar">{user.email[0].toUpperCase()}</div></div></div>
-  <div className="content">{error&&<div className="alert error"><CircleHelp size={16}/>{error}<button onClick={()=>setError('')}><X size={16}/></button></div>}{message&&<div className="alert success"><Check size={16}/>{message}<button onClick={()=>setMessage('')}><X size={16}/></button></div>}
+  <div className="content">{legacyReturnModule&&!editor&&isModuleNav(nav)&&
+    <button className="backlink" type="button" onClick={()=>openModule(legacyReturnModule)}>← Back to {legacyReturnModule.replace(/_/g,' ')} module</button>}{error&&<div className="alert error"><CircleHelp size={16}/>{error}<button onClick={()=>setError('')}><X size={16}/></button></div>}{message&&<div className="alert success"><Check size={16}/>{message}<button onClick={()=>setMessage('')}><X size={16}/></button></div>}
 
   {editor?<><div className="page-top we-editor-header">
     <div className="we-editor-heading">
@@ -1983,7 +1990,7 @@ export default function App(){
   {nav==='Leads'&&<LeadsPanel busy={busy} action={action} api={api} json={json} notify={notify}/>}
   {nav==='Categories'&&<><button className="backlink" type="button" onClick={()=>openModule('category')}>← Back to Category</button><CategoriesPanel busy={busy} isAdmin={user.role==='admin'} action={action} api={api} json={json} notify={notify}/></>}
   {nav==='Module Records'&&<ModulesPanel key={selectedModuleName} selectedModule={selectedModuleName}
-    onOpenLegacy={openLegacyRecord} onManageCategories={()=>navigate('Categories')}
+    onOpenLegacy={openLegacyRecord} onOpenLegacyManager={openLegacyManager} onManageCategories={()=>navigate('Categories')}
     busy={busy} isAdmin={user.role==='admin'} action={action} api={api} json={json} notify={notify}/>}
   </>}
   </div></main>
