@@ -230,3 +230,30 @@ def test_migrated_legacy_page_is_visible_but_cannot_be_destroyed_by_new_editor(m
         saved = db.get(ModulePage, page_id)
         assert saved.values['section_1_field_2'] == 'The original heading'
         assert saved.seo['seo_title'] == 'Original SEO title'
+
+
+def test_fixed_we_modules_cannot_create_duplicate_pages(monkeypatch):
+    monkeypatch.setattr(main, 'ObjectStore', FakeStore)
+    _no_network(monkeypatch)
+    _reset()
+    manifest = dict(MANIFEST)
+    manifest['modules'] = list(MANIFEST['modules']) + [
+        {'name': name, 'label': name.replace('_', ' ').title(),
+         'table': name, 'columns': [],
+         'admin_form': [{'name': 'hero_heading', 'label': 'Hero heading', 'type': 'text'}],
+         'sections': []}
+        for name in ('home', 'enquiries', 'solution_archive', 'property_archive')
+    ]
+    with TestClient(main.app) as client:
+        headers = _login(client)
+        assert client.post('/api/modules/sync', json=manifest, headers=headers).status_code == 200
+        for name in ('home', 'enquiries', 'solution_archive', 'property_archive'):
+            response = client.post(
+                f'/api/modules/{name}/pages', headers=headers,
+                json={'title': 'Duplicate', 'values': {'hero_heading': 'X'}}
+            )
+            assert response.status_code == 409, (name, response.text)
+        # Multi-page categories remain editable.
+        assert client.post('/api/modules/city/pages', headers=headers,
+            json={'title': 'Bangalore', 'values': {'hero_heading': 'Bangalore'}}
+        ).status_code == 201
