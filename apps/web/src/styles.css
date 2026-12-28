@@ -2336,12 +2336,9 @@
    Keep Leads visible while the list of modules scrolls independently. */
 @media (min-width:761px) {
   .category-sidebar > nav[aria-label="Workspace modules"] {
-    flex:1 1 auto;
+    flex:0 0 auto;
     min-height:0;
-    overflow-y:auto;
-    overscroll-behavior:contain;
-    scrollbar-width:thin;
-    scrollbar-color:#474747 transparent;
+    overflow:visible;
     padding-bottom:10px;
   }
   .category-sidebar > nav[aria-label="Workspace modules"] .nav-item {
@@ -2363,3 +2360,15 @@
 }
 .we-module-records { width:100%; min-width:0; }
 .we-module-records > section { min-width:0; }
+
+/* Prioritized CMS navigation: three main modules, then Leads. Less-used
+   modules remain accessible without repeating the main three entries. */
+.we-other-modules { margin-top:4px; }
+.we-other-modules-toggle { width:100%; }
+.we-other-modules-toggle .right-chevron.expanded { transform:rotate(90deg); }
+.we-other-modules-list { margin:4px 0 0 10px; padding-left:8px; border-left:1px solid #353535; }
+.we-other-modules-list .nav-item { width:100%; font-size:12px; }
+@media (min-width:761px) {
+  .we-other-modules-list { max-height:38vh; overflow-y:auto; scrollbar-width:thin; }
+  .category-sidebar > nav[aria-label="Site tools"] { border-top:1px solid #2a2a2a; }
+}
