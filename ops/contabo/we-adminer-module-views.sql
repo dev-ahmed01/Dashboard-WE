@@ -4,6 +4,16 @@
 -- These views DO NOT create extra content, copy records or change permissions.
 -- Schema 0012 remains unchanged. Re-runnable without dropping any tables.
 BEGIN;
+DO $
+BEGIN
+  IF current_database() <> 'workspace_module_candidate_20261228' THEN
+    RAISE EXCEPTION 'Refusing to modify the wrong database: %', current_database();
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM public.alembic_version WHERE version_num = '0012') THEN
+    RAISE EXCEPTION 'Module schema 0012 not present';
+  END IF;
+END $;
+
 CREATE SCHEMA IF NOT EXISTS we_admin;
 
 CREATE OR REPLACE VIEW we_admin.modules AS
