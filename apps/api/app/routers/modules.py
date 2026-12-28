@@ -76,29 +76,49 @@ def _fetch_we_manifest():
 
 
 def _ingest(db: Session, manifest, user=None) -> int:
-    """Upsert the module definitions from a manifest into the cache table."""
+    """Upsert WE definitions, then atomically rebuild Adminer projections on change.
+
+    This is a cache, not a content migration: module_pages values are never
+    modified here. No DDL is generated on every read when the manifest is the
+    same, and SQLite/staging databases are deliberately unaffected.
+    """
     mods = manifest.get("modules") if isinstance(manifest, dict) else None
     if not isinstance(mods, list):
         return 0
     count = 0
+    changed = False
     for spec in mods:
         name = (spec.get("name") or "").strip()
         if not name:
             continue
         m = db.scalar(select(Module).where(Module.name == name))
-        if not m:
+        fresh = {
+            'label': spec.get('label') or name,
+            'table_name': spec.get('table') or '',
+            'admin_form': spec.get('admin_form') or [],
+            'columns': spec.get('columns') or [],
+            'sections': spec.get('sections') or [],
+        }
+        if m is None:
             m = Module(name=name)
             db.add(m)
-        m.label = spec.get("label") or name
-        m.table_name = spec.get("table") or ''
-        m.admin_form = spec.get("admin_form") or []
-        m.columns = spec.get("columns") or []
-        m.sections = spec.get("sections") or []
-        m.updated_at = utcnow()
+            dirty = True
+        else:
+            dirty = any(getattr(m, field) != value for field, value in fresh.items())
+        if dirty:
+            for field, value in fresh.items():
+                setattr(m, field, value)
+            m.updated_at = utcnow()
+            changed = True
         count += 1
+    if changed:
+        db.flush()
+        from ..adminer_views import refresh
+        refresh(db)  # one transaction: manifest cache and views stay consistent
     if user is not None:
         audit(db, user, 'modules_sync', 'modules', {'count': count})
-    db.commit()
+    if changed or user is not None:
+        db.commit()
     return count
 
 
