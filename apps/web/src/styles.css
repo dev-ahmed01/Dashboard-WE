@@ -2330,3 +2330,36 @@
 .we-publish-subnote{margin:0 0 14px;color:#8a817a;font-size:12.5px;max-width:680px}
 .we-publish-preview-only .list-header,.we-publish-preview-only .list-row{grid-template-columns:2fr 120px 2fr}
 @media(max-width:900px){.we-publish-table .list-header,.we-publish-table .list-row{grid-template-columns:1fr 1fr}.we-publish-table .list-header span:nth-child(2),.we-publish-table .list-header span:nth-child(3),.we-publish-row>span:nth-child(2),.we-publish-row>span:nth-child(3){display:none}}
+
+
+/* Single module navigation: WE manifest names appear only in the left sidebar.
+   Keep Leads visible while the list of modules scrolls independently. */
+@media (min-width:761px) {
+  .category-sidebar > nav[aria-label="Workspace modules"] {
+    flex:1 1 auto;
+    min-height:0;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    scrollbar-width:thin;
+    scrollbar-color:#474747 transparent;
+    padding-bottom:10px;
+  }
+  .category-sidebar > nav[aria-label="Workspace modules"] .nav-item {
+    min-height:43px;
+    padding:10px 13px;
+    font-size:12px;
+  }
+  .category-sidebar > nav[aria-label="Site tools"] {
+    flex:0 0 auto;
+    margin-top:0;
+    padding-top:12px;
+  }
+  .category-sidebar > .logout { flex:0 0 auto; }
+}
+.we-sidebar-message {
+  padding:8px 13px;
+  font-size:12px;
+  color:#bcbcbc;
+}
+.we-module-records { width:100%; min-width:0; }
+.we-module-records > section { min-width:0; }
