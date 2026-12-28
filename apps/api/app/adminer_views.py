@@ -20,6 +20,12 @@ CORE = (('category', 'category'), ('solution', 'solution'),
         ('country', 'country'), ('legal', 'legal'))
 SINGLETONS = ('home', 'enquiries', 'solution_archive', 'property_archive')
 MAX_COLUMNS = 900  # PostgreSQL max is 1600; leave headroom for system fields.
+# View metadata columns already exist and must never be shadowed by
+# function-file field names (for example, legal.ADMIN_FORM has "title").
+RESERVED_VIEW_COLUMNS = frozenset({
+    'record_id', 'title', 'slug', 'status', 'updated_at',
+    'raw_saved_values', 'seo', 'legacy_page_id',
+})
 OLD_VIEWS = (
     '00_modules', '01_category', '02_solution', '03_property', '04_city',
     '05_country', '06_home', '07_legal', '08_enquiries',
@@ -107,17 +113,24 @@ def _wide_view(view: str, module: Module | None, pages: list[ModulePage]) -> str
     manifest = [x for x in ((module.admin_form or []) if module else [])
                 if isinstance(x, dict) and isinstance(x.get('name'), str)]
     columns: dict[str, dict[int, str]] = {}
-    defined: set[str] = set()
+    # View column alias -> exact WE function-file storage key.
+    # Renaming a column must not change which JSON key is read.
+    defined: dict[str, str] = {}
     for field in manifest:
-        ident = _col(field['name'])
-        if ident in columns:
-            raise ValueError('Duplicate WE module field: ' + ident)
+        key = field['name']
+        ident = _col(key)
+        if ident in RESERVED_VIEW_COLUMNS:
+            ident = _col('field_' + ident)
+        if ident in columns or ident in RESERVED_VIEW_COLUMNS:
+            raise ValueError('Duplicate WE module field alias: ' + ident)
         columns[ident] = {}
-        defined.add(ident)
+        defined[ident] = key
     for page in pages:
         for alias, key in _legacy_columns(page).items():
-            if alias in defined:
+            if alias in RESERVED_VIEW_COLUMNS or alias in columns and alias in defined:
                 alias = _col('legacy_' + alias)
+            if alias in RESERVED_VIEW_COLUMNS:
+                raise ValueError('Legacy field shadows metadata: ' + alias)
             columns.setdefault(alias, {})[page.id] = key
     if len(columns) > MAX_COLUMNS:
         raise ValueError(f'{view}: {len(columns)} columns exceed {MAX_COLUMNS}; no changes made')
@@ -125,7 +138,7 @@ def _wide_view(view: str, module: Module | None, pages: list[ModulePage]) -> str
     for alias, page_keys in columns.items():
         cases = [f'WHEN {page_id} THEN {_legacy_expr(key)}'
                  for page_id, key in sorted(page_keys.items())]
-        default = ('p."values"::jsonb->>' + _lit(alias)) if alias in defined else 'NULL'
+        default = ('p."values"::jsonb->>' + _lit(defined[alias])) if alias in defined else 'NULL'
         expr = f'CASE p.id {" ".join(cases)} ELSE {default} END' if cases else default
         selected.append(expr + ' AS ' + _q(alias))
     selected += ['p."values"::jsonb AS raw_saved_values',
