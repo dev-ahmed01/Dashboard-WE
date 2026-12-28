@@ -274,6 +274,11 @@ def list_module_pages(name: str, db: Session = Depends(get_db), _: User = Depend
 def create_module_page(name: str, payload: PageInput, db: Session = Depends(get_db),
                        user: User = Depends(admin)):
     spec = _require_spec(db, name)
+    # These four pages are defined once in the WE repository. Keep them
+    # visible in the database without allowing duplicate CMS page creation.
+    from ..adminer_views import SINGLETONS
+    if name in SINGLETONS:
+        fail(409, 'This WE module is a fixed static page; create no additional pages')
     allowed = {f.get('name') for f in spec['admin_form']}
     unknown = set(payload.values) - allowed
     if unknown:
