@@ -101,7 +101,7 @@ export default function ModuleSidebar({active, onNavigate, onOpenModule, onNoMod
         type="button" onClick={() => onNavigate('Leads')} aria-current={active === 'Leads' ? 'page' : undefined}>
         <Inbox size={18}/><span>Leads</span><ChevronRight className="right-chevron" size={15}/>
       </button>
-      {!fallback && true && <div className="we-other-modules">
+      {!fallback && <div className="we-other-modules">
         <button type="button" className="nav-item we-other-modules-toggle" aria-expanded={otherOpen}
           onClick={() => setOtherOpen(current => !current)}>
           <FileText size={18}/><span>Other modules</span><ChevronRight className={'right-chevron' + (otherOpen ? ' expanded' : '')} size={15}/>
