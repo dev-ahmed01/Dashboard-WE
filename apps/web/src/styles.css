@@ -2347,7 +2347,7 @@
   .category-sidebar > nav[aria-label="Workspace modules"] .nav-item {
     min-height:43px;
     padding:10px 13px;
-    font-size:12px;
+    font-size:13px;
   }
   .category-sidebar > nav[aria-label="Site tools"] {
     flex:0 0 auto;
