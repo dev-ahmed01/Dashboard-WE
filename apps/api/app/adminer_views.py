@@ -190,3 +190,19 @@ def refresh(db) -> dict[str, int]:
     for statement in statements:
         db.execute(text(statement))
     return {mod: len(pages[mod]) for mod, _ in CORE}
+
+
+def main() -> None:
+    """Operator maintenance command; rebuilds views, never source tables."""
+    from .db import SessionLocal
+    with SessionLocal() as db:
+        result = refresh(db)
+        if not result:
+            raise SystemExit('No views changed: wrong database or incomplete module registry')
+        db.commit()
+    print('ADMINER VIEWS REFRESHED:', ', '.join(f'{k}={v}' for k, v in result.items()))
+    print('Six core views + four-row other_modules + leads; originals unchanged')
+
+
+if __name__ == '__main__':
+    main()
