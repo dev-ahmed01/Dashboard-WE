@@ -3,7 +3,7 @@ import {Boxes, Plus, RefreshCw, Trash2, ArrowLeft, Save, Upload, Eye} from 'luci
 
 type Field = {name: string; label: string; type: string}
 type Column = {name: string; type: string}
-type Module = {name: string; label: string; table: string; admin_form: Field[]; field_count: number; page_count: number}
+type Module = {name: string; label: string; singleton: boolean; table: string; admin_form: Field[]; field_count: number; page_count: number}
 type PageRow = {id: number; module: string; title: string; slug: string; values: Record<string, unknown>; status: string}
 type Pub = {is_published: boolean; version: number; public_path: string | null; published_at: string | null; bytes: number; html: string | null}
 type PageDetail = {page: PageRow; fields: Field[]; columns: Column[]; publication: Pub}
@@ -14,9 +14,12 @@ type Props = {
   api: <T>(path: string, options?: RequestInit) => Promise<T>
   json: (o: unknown) => string
   notify: (msg: string) => void
+  moduleName?: string          // when set, show this module directly (sidebar-driven)
+  onCountsChanged?: () => void  // ping parent (sidebar) to refresh page counts
 }
 
-export default function ModulesPanel({busy, isAdmin, action, api, json, notify}: Props) {
+export default function ModulesPanel({busy, isAdmin, action, api, json, notify, moduleName, onCountsChanged}: Props) {
+  const external = moduleName != null  // sidebar-driven mode (module chosen on the left)
   const [mods, setMods] = useState<Module[]>([])
   const [sel, setSel] = useState('')
   const [mod, setMod] = useState<Module | null>(null)
@@ -34,10 +37,13 @@ export default function ModulesPanel({busy, isAdmin, action, api, json, notify}:
 
   function loadMods() {
     return api<Module[]>('/api/modules').then(m => {
-      setMods(m); setSel(p => (m.some(x => x.name === p) ? p : (m[0]?.name || '')))
+      setMods(m)
+      if (!external) setSel(p => (m.some(x => x.name === p) ? p : (m[0]?.name || '')))
     }).catch(() => {})
   }
-  useEffect(() => { loadMods() }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  // When the sidebar drives which module is shown, follow it; otherwise manage
+  // our own internal module list.
+  useEffect(() => { if (external) setSel(moduleName!); else loadMods() }, [moduleName, external]) // eslint-disable-line react-hooks/exhaustive-deps
 
   function loadPages(name: string) { api<PageRow[]>(`/api/modules/${name}/pages`).then(setPages).catch(() => {}) }
   useEffect(() => {
@@ -58,7 +64,7 @@ export default function ModulesPanel({busy, isAdmin, action, api, json, notify}:
     for (const [k, val] of Object.entries(v)) if (val !== '') o[k] = val
     return o
   }
-  function refresh() { loadPages(sel); loadMods() }
+  function refresh() { loadPages(sel); loadMods(); onCountsChanged?.() }
 
   function startAdd() {
     if (!mod) return
@@ -107,19 +113,24 @@ export default function ModulesPanel({busy, isAdmin, action, api, json, notify}:
 
   return <>
     <div className="page-top">
-      <div><div className="small-label">CONTENT</div><h1>Modules</h1>
-        <p>Modules come from the WE repo. Pick a module, add pages, and the fields you enter are stored in the database.</p></div>
+      <div><div className="small-label">{external ? (sel ? (mod?.singleton ? 'OTHER · SINGLE PAGE' : 'MODULE') : 'CONTENT') : 'CONTENT'}</div>
+        <h1>{external ? (sel ? (mod?.label || moduleName) : 'Modules') : 'Modules'}</h1>
+        <p>{external
+          ? (mod?.singleton
+            ? 'A single page — its fields come from the WE function file and are stored as one row in the database.'
+            : 'Fields come from the WE function file. Each page you add is stored as a row; every heading is a column and its value is the row data.')
+          : 'Modules come from the WE repo. Pick a module, add pages, and the fields you enter are stored in the database.'}</p></div>
       {isAdmin && <button type="button" className="row-action" disabled={busy} onClick={sync}><RefreshCw size={15}/> Sync from WE</button>}
     </div>
-    <div style={{display: 'grid', gridTemplateColumns: '240px 1fr', gap: '24px', alignItems: 'start'}}>
-      <aside><nav className="navigation" aria-label="Modules">
+    <div style={{display: 'grid', gridTemplateColumns: external ? '1fr' : '240px 1fr', gap: '24px', alignItems: 'start'}}>
+      {!external && <aside><nav className="navigation" aria-label="Modules">
         {mods.map(m => <button key={m.name} type="button" className={'nav-item' + (m.name === sel ? ' active' : '')} onClick={() => setSel(m.name)}>
           <Boxes size={16}/><span>{m.label}</span><span style={{marginLeft: 'auto', opacity: .7, fontSize: '12px'}}>{m.page_count}</span>
         </button>)}
         {!mods.length && <div className="empty">No modules yet. Click “Sync from WE”.</div>}
-      </nav></aside>
+      </nav></aside>}
       <section>
-        {!mod ? <div className="empty">{mods.length ? 'Select a module.' : 'Sync modules from the WE repo to begin.'}</div>
+        {!mod ? <div className="empty">{external ? (sel ? 'Loading…' : 'Select a module or page from the left.') : (mods.length ? 'Select a module.' : 'Sync modules from the WE repo to begin.')}</div>
           : (openId != null || adding) ? <>
             <button type="button" className="quiet-action" onClick={back}><ArrowLeft size={14}/> Back to {mod.label}</button>
             <h2 style={{marginTop: '8px'}}>{adding ? `New ${mod.label} page` : title || 'Edit page'}</h2>
