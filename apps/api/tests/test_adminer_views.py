@@ -80,6 +80,7 @@ def test_long_identifiers_are_stable_and_sql_literals_are_escaped():
     assert _lit("value'); DROP TABLE pages; --") == "'value''); DROP TABLE pages; --'"
     assert _display_label('H1 heading: Original very long page headline') == 'H1 heading'
 
+
 def test_manifest_fields_cannot_shadow_metadata_columns():
     """Legal uses a field named 'title'; it must not duplicate p.title."""
     module = SimpleNamespace(admin_form=[
@@ -91,7 +92,7 @@ def test_manifest_fields_cannot_shadow_metadata_columns():
         {'name': 'link', 'label': 'Link', 'type': 'text'},
     ])
     sql = _wide_view('legal', module, [])
-    assert 'p.title,\\n' in sql
+    assert 'p.title,' in sql
     assert ' AS "field_title"' in sql
     assert ' AS "field_status"' in sql
     assert ' AS "field_updated_at"' in sql
@@ -99,5 +100,5 @@ def test_manifest_fields_cannot_shadow_metadata_columns():
     assert ' AS "field_raw_saved_values"' in sql
     assert ' AS "link"' in sql
     assert ' AS "title"' not in sql
-    assert "p.\\\"values\\\"::jsonb->>'title' AS \\"field_title\\"" in sql
-    assert "p.\\\"values\\\"::jsonb->>'status' AS \\"field_status\\"" in sql
+    assert """p."values"::jsonb->>'title' AS "field_title" """ .strip() in sql
+    assert """p."values"::jsonb->>'status' AS "field_status" """ .strip() in sql
