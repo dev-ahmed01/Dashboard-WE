@@ -193,8 +193,28 @@ def refresh(db) -> dict[str, int]:
 
 
 def main() -> None:
-    """Operator maintenance command; rebuilds views, never source tables."""
+    """Operator command. --preview never runs DDL or commits data."""
+    import argparse
     from .db import SessionLocal
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--preview', action='store_true')
+    options = parser.parse_args()
+    if options.preview:
+        with SessionLocal() as db:
+            database = db.execute(text('SELECT current_database()')).scalar_one()
+            if database != 'workspace_module_candidate_20261228':
+                raise SystemExit('STOP: wrong database')
+            mods = {m.name: m for m in db.scalars(select(Module)).all()}
+            pages: dict[str, list[ModulePage]] = defaultdict(list)
+            for p in db.scalars(select(ModulePage).where(ModulePage.deleted_at.is_(None))):
+                pages[p.module_name].append(p)
+            for module_name, view in CORE:
+                sql = _wide_view(view, mods.get(module_name), pages[module_name])
+                cols = sql.count(' AS "')
+                print(f'{view}: {len(pages[module_name])} rows, {cols} named columns')
+            print('other_modules:', len(SINGLETONS), 'static definition rows')
+            print('NO CHANGES MADE')
+        return
     with SessionLocal() as db:
         result = refresh(db)
         if not result:
