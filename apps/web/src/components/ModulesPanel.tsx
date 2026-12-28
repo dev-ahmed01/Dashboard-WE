@@ -12,6 +12,7 @@ type PageDetail = {page: PageRow; fields: Field[]; columns: Column[]; publicatio
 type Props = {
   selectedModule: string
   onOpenLegacy: (pageId: number) => void
+  onOpenLegacyManager: (moduleName: string) => void
   onManageCategories: () => void
   busy: boolean
   isAdmin: boolean
@@ -21,7 +22,7 @@ type Props = {
   notify: (msg: string) => void
 }
 
-export default function ModulesPanel({selectedModule, onOpenLegacy, onManageCategories, busy, isAdmin, action, api, json, notify}: Props) {
+export default function ModulesPanel({selectedModule, onOpenLegacy, onOpenLegacyManager, onManageCategories, busy, isAdmin, action, api, json, notify}: Props) {
   const [sel, setSel] = useState(selectedModule)
   const [mod, setMod] = useState<Module | null>(null)
   const [pages, setPages] = useState<PageRow[]>([])
@@ -115,7 +116,11 @@ export default function ModulesPanel({selectedModule, onOpenLegacy, onManageCate
     <div className="page-top">
       <div><div className="small-label">WE CONTENT MODULE</div><h1>{mod?.label || selectedModule}</h1>
         <p>Fields come from the WE module definition. Each record stores its entered values in PostgreSQL under <code>module_pages.values</code>.</p></div>
-      {isAdmin && <button type="button" className="row-action" disabled={busy} onClick={sync}><RefreshCw size={15}/> Sync from WE</button>}
+      <div className="button-group">
+        {['category','solution','properties','city','country','legal'].includes(sel) &&
+          <button type="button" className="quiet-action" onClick={() => onOpenLegacyManager(sel)}>Original template editor</button>}
+        {isAdmin && <button type="button" className="row-action" disabled={busy} onClick={sync}><RefreshCw size={15}/> Sync from WE</button>}
+      </div>
     </div>
     <div className="we-module-records">
       <section>
