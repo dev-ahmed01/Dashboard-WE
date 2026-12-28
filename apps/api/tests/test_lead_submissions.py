@@ -157,3 +157,24 @@ def test_multiple_submissions_paginate_and_order_newest_first(monkeypatch):
         page2 = client.get('/api/leads', params={'page': 2, 'page_size': 2}, headers=H).json()
         assert len(page2['items']) == 1
         assert page2['items'][0]['email'] == 'user0@example.test'
+
+def test_we_public_form_cors(monkeypatch):
+    """The public WE form can POST to the admin API without opening it to arbitrary origins."""
+    for _mod in OBJECT_STORE_MODULES:
+        monkeypatch.setattr(_mod, 'ObjectStore', FakeStore)
+    Base.metadata.drop_all(engine)
+    Base.metadata.create_all(engine)
+    with TestClient(main.app) as client:
+        headers = {
+            'Origin': 'https://workspacebyemlen.co.uk',
+            'Access-Control-Request-Method': 'POST',
+            'Access-Control-Request-Headers': 'content-type',
+        }
+        allowed = client.options('/api/leads', headers=headers)
+        assert allowed.status_code == 200, allowed.text
+        assert allowed.headers.get('access-control-allow-origin') == 'https://workspacebyemlen.co.uk'
+        blocked = client.options('/api/leads', headers={**headers, 'Origin': 'https://untrusted.example'})
+        assert blocked.status_code == 400, blocked.text
+        assert not blocked.headers.get('access-control-allow-origin')
+        # Visitors can submit but still cannot read stored leads.
+        assert client.get('/api/leads', headers={'Origin': headers['Origin']}).status_code == 401

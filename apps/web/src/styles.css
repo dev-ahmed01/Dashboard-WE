@@ -2278,6 +2278,19 @@
 .we-shared-empty{color:#777;font-size:14px}
 @media(max-width:720px){.we-shared-heading{flex-direction:column;gap:12px}.we-shared-fields{grid-template-columns:1fr}.we-shared-panel{padding:20px}.we-shared-bottom{flex-direction:column;align-items:stretch}.we-shared-switch button{padding:11px 12px}}
 
+/* Keep every Site tool, especially Leads, reachable on shorter desktop windows.
+   Scroll the existing sidebar instead of clipping its lower navigation. */
+@media (min-width:761px) {
+  .category-shell .sidebar {
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    scrollbar-width:thin;
+    scrollbar-color:#464646 transparent;
+  }
+  .category-sidebar .navigation,
+  .category-sidebar .logout { flex-shrink:0; }
+}
+
 /* Leads panel (Stage 5) and the sidebar's secondary "site tools" group. */
 .we-admin-nav{margin-top:18px;padding-top:14px;border-top:1px solid #272727}
 .we-leads-filters{display:flex;align-items:center;gap:7px;margin-bottom:18px;flex-wrap:wrap}
@@ -2317,3 +2330,65 @@
 .we-publish-subnote{margin:0 0 14px;color:#8a817a;font-size:12.5px;max-width:680px}
 .we-publish-preview-only .list-header,.we-publish-preview-only .list-row{grid-template-columns:2fr 120px 2fr}
 @media(max-width:900px){.we-publish-table .list-header,.we-publish-table .list-row{grid-template-columns:1fr 1fr}.we-publish-table .list-header span:nth-child(2),.we-publish-table .list-header span:nth-child(3),.we-publish-row>span:nth-child(2),.we-publish-row>span:nth-child(3){display:none}}
+
+
+/* Single module navigation: WE manifest names appear only in the left sidebar.
+   Keep Leads visible while the list of modules scrolls independently. */
+@media (min-width:761px) {
+  .category-sidebar > nav[aria-label="Workspace modules"] {
+    flex:0 0 auto;
+    min-height:0;
+    overflow:visible;
+    padding-bottom:10px;
+  }
+  .category-sidebar > nav[aria-label="Workspace modules"] .nav-item {
+    min-height:43px;
+    padding:10px 13px;
+    font-size:13px;
+  }
+  .category-sidebar > nav[aria-label="Site tools"] {
+    flex:0 0 auto;
+    margin-top:0;
+    padding-top:12px;
+  }
+  .category-sidebar > .logout { flex:0 0 auto; }
+}
+.we-sidebar-message {
+  padding:8px 13px;
+  font-size:12px;
+  color:#bcbcbc;
+}
+.we-module-records { width:100%; min-width:0; }
+.we-module-records > section { min-width:0; }
+
+/* Prioritized CMS navigation: three main modules, then Leads. Less-used
+   modules remain accessible without repeating the main three entries. */
+.we-other-modules { margin-top:4px; }
+.we-other-modules-toggle { width:100%; }
+.we-other-modules-toggle .right-chevron.expanded { transform:rotate(90deg); }
+.we-other-modules-list { margin:4px 0 0 10px; padding-left:8px; border-left:1px solid #353535; }
+.we-other-modules-list .nav-item { width:100%; font-size:12px; }
+@media (min-width:761px) {
+  .we-other-modules-list { max-height:38vh; overflow-y:auto; scrollbar-width:thin; }
+  .category-sidebar > nav[aria-label="Site tools"] { border-top:1px solid #2a2a2a; }
+}
+
+/* Keep the original workspace editor navigation and Leads in view on short
+   displays. No duplicate Modules/Categories navigation is rendered. */
+@media (min-width:761px) {
+  .category-sidebar {
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    scrollbar-width:thin;
+    scrollbar-color:#474747 transparent;
+  }
+  .category-sidebar > nav[aria-label="Workspace pages"],
+  .category-sidebar > nav[aria-label="Leads"] {
+    flex:0 0 auto;
+  }
+  .category-sidebar > nav[aria-label="Leads"] {
+    border-top:1px solid #2a2a2a;
+    padding-top:12px;
+    margin-top:10px;
+  }
+}

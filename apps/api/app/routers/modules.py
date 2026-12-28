@@ -76,29 +76,49 @@ def _fetch_we_manifest():
 
 
 def _ingest(db: Session, manifest, user=None) -> int:
-    """Upsert the module definitions from a manifest into the cache table."""
+    """Upsert WE definitions, then atomically rebuild Adminer projections on change.
+
+    This is a cache, not a content migration: module_pages values are never
+    modified here. No DDL is generated on every read when the manifest is the
+    same, and SQLite/staging databases are deliberately unaffected.
+    """
     mods = manifest.get("modules") if isinstance(manifest, dict) else None
     if not isinstance(mods, list):
         return 0
     count = 0
+    changed = False
     for spec in mods:
         name = (spec.get("name") or "").strip()
         if not name:
             continue
         m = db.scalar(select(Module).where(Module.name == name))
-        if not m:
+        fresh = {
+            'label': spec.get('label') or name,
+            'table_name': spec.get('table') or '',
+            'admin_form': spec.get('admin_form') or [],
+            'columns': spec.get('columns') or [],
+            'sections': spec.get('sections') or [],
+        }
+        if m is None:
             m = Module(name=name)
             db.add(m)
-        m.label = spec.get("label") or name
-        m.table_name = spec.get("table") or ''
-        m.admin_form = spec.get("admin_form") or []
-        m.columns = spec.get("columns") or []
-        m.sections = spec.get("sections") or []
-        m.updated_at = utcnow()
+            dirty = True
+        else:
+            dirty = any(getattr(m, field) != value for field, value in fresh.items())
+        if dirty:
+            for field, value in fresh.items():
+                setattr(m, field, value)
+            m.updated_at = utcnow()
+            changed = True
         count += 1
+    if changed:
+        db.flush()
+        from ..adminer_views import refresh
+        refresh(db)  # one transaction: manifest cache and views stay consistent
     if user is not None:
         audit(db, user, 'modules_sync', 'modules', {'count': count})
-    db.commit()
+    if changed or user is not None:
+        db.commit()
     return count
 
 
@@ -157,7 +177,33 @@ def _slugify(text: str) -> str:
 def _page_json(p: ModulePage) -> dict:
     return {'id': p.id, 'module': p.module_name, 'title': p.title, 'slug': p.slug,
             'values': p.values or {}, 'status': p.status,
+            'legacy_page_id': p.legacy_page_id,
             'updated_at': p.updated_at.isoformat()}
+
+
+def _legacy_detail(p: ModulePage) -> dict | None:
+    """Describe original editor fields without guessing conversions to new keys."""
+    if p.legacy_page_id is None:
+        return None
+    snapshot = p.template_snapshot or {}
+    definitions = {f['key']: f for f in (snapshot.get('fields') or [])
+                   if isinstance(f, dict) and isinstance(f.get('key'), str)}
+    original_values = p.values or {}
+    field_keys = [k for k in definitions if k in original_values]
+    field_keys.extend(k for k in original_values if k not in definitions)
+    fields = [{'name': key,
+               'label': definitions.get(key, {}).get('label') or key,
+               'kind': definitions.get(key, {}).get('kind') or 'text',
+               'value': original_values[key]} for key in field_keys]
+    return {'page_id': p.legacy_page_id,
+            'template_category': snapshot.get('category', ''),
+            'seo': p.seo or {},
+            'fields': fields}
+
+
+def _require_new_module_page(p: ModulePage) -> None:
+    if p.legacy_page_id is not None:
+        fail(409, 'Migrated legacy page: edit and publish through the original Pages editor until the field mapping and design have been explicitly converted')
 
 
 def _public_path(module: str, slug: str) -> str:
@@ -228,6 +274,11 @@ def list_module_pages(name: str, db: Session = Depends(get_db), _: User = Depend
 def create_module_page(name: str, payload: PageInput, db: Session = Depends(get_db),
                        user: User = Depends(admin)):
     spec = _require_spec(db, name)
+    # These four pages are defined once in the WE repository. Keep them
+    # visible in the database without allowing duplicate CMS page creation.
+    from ..adminer_views import SINGLETONS
+    if name in SINGLETONS:
+        fail(409, 'This WE module is a fixed static page; create no additional pages')
     allowed = {f.get('name') for f in spec['admin_form']}
     unknown = set(payload.values) - allowed
     if unknown:
@@ -258,7 +309,8 @@ def get_module_page(name: str, page_id: int, db: Session = Depends(get_db),
     # definition + its DB columns + current publish state.
     return {'page': _page_json(p), 'fields': spec['admin_form'],
             'columns': spec.get('columns') or [],
-            'publication': _publication_json(_latest_publication(db, p.id), include_html=True)}
+            'publication': _publication_json(_latest_publication(db, p.id), include_html=True),
+            'legacy': _legacy_detail(p)}
 
 
 @router.patch('/api/modules/{name}/pages/{page_id}')
@@ -268,6 +320,7 @@ def update_module_page(name: str, page_id: int, payload: PagePatch, db: Session 
     p = db.get(ModulePage, page_id)
     if not p or p.module_name != name or p.deleted_at is not None:
         fail(404, 'Page not found')
+    _require_new_module_page(p)
     data = payload.model_dump(exclude_unset=True)
     if data.get('values') is not None:
         unknown = set(data['values']) - {f.get('name') for f in spec['admin_form']}
@@ -292,6 +345,7 @@ def delete_module_page(name: str, page_id: int, db: Session = Depends(get_db),
     p = db.get(ModulePage, page_id)
     if not p or p.module_name != name or p.deleted_at is not None:
         fail(404, 'Page not found')
+    _require_new_module_page(p)
     p.deleted_at = utcnow()
     audit(db, user, 'module_page_delete', str(p.id), {'module': name})
     db.commit()
@@ -310,6 +364,7 @@ def publish_module_page(name: str, page_id: int, db: Session = Depends(get_db),
     p = db.get(ModulePage, page_id)
     if not p or p.module_name != name or p.deleted_at is not None:
         fail(404, 'Page not found')
+    _require_new_module_page(p)
     html = render_page_html(spec, p.title, p.slug, p.values or {})
     last = _latest_publication(db, p.id)
     version = (last.version + 1) if last else 1

@@ -6,6 +6,7 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./test_local.db"
     jwt_secret: str = ""
     cors_origin: str = "http://localhost:5173"
+    public_lead_origin: str = "https://workspacebyemlen.co.uk"  # Public WE enquiry forms
     public_site_url: str = "https://workspacebyemlen.co.uk"
     admin_email: str = ""
     admin_password: str = ""

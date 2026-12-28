@@ -36,7 +36,10 @@ def _seed(db):
     db.add_all([sol, prop])
     db.flush()
     p1 = Page(template_id=sol.id, title='Coworking', slug='coworking',
-              values={'hero_heading': 'Coworking spaces'}, status='published')
+              values={'section_1_field_2': 'Coworking spaces'}, status='published',
+              seo={'seo_title': 'Coworking | WE', 'noindex': False},
+              template_snapshot={'category': 'Solution', 'fields': [
+                  {'key': 'section_1_field_2', 'label': 'Main heading'}]})
     p2 = Page(template_id=prop.id, title='Jayanagar', slug='jayanagar',
               values={'address': 'JP Nagar'}, status='draft')
     db.add_all([p1, p2])
@@ -62,7 +65,10 @@ def test_backfill_additive_and_idempotent():
 
         by_slug = {m.slug: m for m in db.query(ModulePage).all()}
         assert by_slug['coworking'].module_name == 'solution'
-        assert by_slug['coworking'].values == {'hero_heading': 'Coworking spaces'}
+        assert by_slug['coworking'].values == {'section_1_field_2': 'Coworking spaces'}
+        assert by_slug['coworking'].legacy_page_id is not None
+        assert by_slug['coworking'].seo == {'seo_title': 'Coworking | WE', 'noindex': False}
+        assert by_slug['coworking'].template_snapshot['fields'][0]['label'] == 'Main heading'
         assert by_slug['coworking'].status == 'published'
         assert by_slug['jayanagar'].module_name == 'properties'
 
@@ -78,3 +84,41 @@ def test_backfill_additive_and_idempotent():
         again = backfill(db)
         assert again['created'] == 0 and again['skipped_existing'] == 2
         assert db.query(ModulePage).count() == 2
+
+
+def test_explicit_metadata_hydration_requires_matching_unmodified_rows():
+    _reset()
+    with Session(engine) as db:
+        _seed(db)
+        old_pages = db.query(Page).order_by(Page.id).all()
+        for page in old_pages:
+            db.add(ModulePage(
+                module_name='solution' if page.title == 'Coworking' else 'properties',
+                title=page.title, slug=page.slug,
+                values=page.values or {}, status=page.status or 'draft'))
+        db.commit()
+
+        trial = backfill(db, dry_run=True, hydrate_existing=True)
+        assert trial['created'] == 0
+        assert trial['metadata_hydrated'] == 2
+        assert db.query(ModulePage).filter(ModulePage.legacy_page_id.isnot(None)).count() == 0
+
+        actual = backfill(db, hydrate_existing=True)
+        assert actual['metadata_hydrated'] == 2
+        assert actual['metadata_conflicts'] == 0
+        assert db.query(ModulePage).filter(ModulePage.legacy_page_id.isnot(None)).count() == 2
+
+        again = backfill(db, hydrate_existing=True)
+        assert again['metadata_hydrated'] == 0
+        assert again['metadata_conflicts'] == 0
+
+        # An independently edited newer module page must not be overwritten.
+        m = db.query(ModulePage).filter_by(slug='coworking').one()
+        m.legacy_page_id = None
+        m.seo = None
+        m.template_snapshot = None
+        m.values = {'hero_heading': 'An independently edited new value'}
+        db.commit()
+        guarded = backfill(db, hydrate_existing=True)
+        assert guarded['metadata_conflicts'] == 1
+        assert m.values == {'hero_heading': 'An independently edited new value'}

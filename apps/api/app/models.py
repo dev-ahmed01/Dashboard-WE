@@ -218,6 +218,11 @@ class ModulePage(Base):
     title: Mapped[str] = mapped_column(String(200))
     slug: Mapped[str] = mapped_column(String(255), unique=True, index=True)
     values: Mapped[dict] = mapped_column(JSON, default=dict)
+    # Existing pages use section_N_field_M keys, not new named module fields.
+    # Preserve original metadata/provenance and block lossy saves until converted.
+    legacy_page_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    seo: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    template_snapshot: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     status: Mapped[str] = mapped_column(String(20), default='draft', nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
