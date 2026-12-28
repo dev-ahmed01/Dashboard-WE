@@ -1984,7 +1984,7 @@ export default function App(){
   {nav==='Categories'&&<><button className="backlink" type="button" onClick={()=>openModule('category')}>← Back to Category</button><CategoriesPanel busy={busy} isAdmin={user.role==='admin'} action={action} api={api} json={json} notify={notify}/></>}
   {nav==='Module Records'&&<ModulesPanel key={selectedModuleName} selectedModule={selectedModuleName}
     onOpenLegacy={openLegacyRecord} onManageCategories={()=>navigate('Categories')}
-    busy={busy} isAdmin={user.role==='admin'} action={action} api={api} json={json} notify={notify}/>
+    busy={busy} isAdmin={user.role==='admin'} action={action} api={api} json={json} notify={notify}/>}
   </>}
   </div></main>
   {deletingTemplate!==null&&<div className="dialog-backdrop template-delete-backdrop">
