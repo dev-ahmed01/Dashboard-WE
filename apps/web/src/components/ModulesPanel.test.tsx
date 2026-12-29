@@ -35,7 +35,7 @@ const DETAIL: Record<number, unknown> = {
 }
 
 function makeApi() {
-  return vi.fn(async (path: string) => {
+  return vi.fn(async (path: string, _options?: RequestInit) => {
     if (path === '/api/modules/city') return MODULE
     if (path === '/api/modules/city/pages') return ACTIVE
     if (path === '/api/modules/city/pages/archived') return ARCHIVED
@@ -106,10 +106,9 @@ describe('ModulesPanel archived + legacy compatibility', () => {
     await screen.findByText('Save')
     fireEvent.click(screen.getByText('Save'))
     await waitFor(() => {
-      const patch = api.mock.calls.find((c: unknown[]) => typeof c[0] === 'string'
-        && /\/pages\/4$/.test(c[0] as string) && (c[1] as RequestInit)?.method === 'PATCH')
+      const patch = api.mock.calls.find(c => /\/pages\/4$/.test(c[0]) && c[1]?.method === 'PATCH')
       expect(patch).toBeTruthy()
-      const body = JSON.parse((patch![1] as RequestInit).body as string)
+      const body = JSON.parse(String(patch![1]!.body))
       expect(body.values.meta).toEqual({a: 1, b: [2, 3]})
       expect(typeof body.values.meta).toBe('object')
     })
