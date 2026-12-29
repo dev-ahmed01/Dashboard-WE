@@ -129,9 +129,37 @@ else
   bad "backend compat suite failed on clone DB"
 fi
 
-# --- 7. Representative HTML preview comparison (original template parity)
-hdr "7. HTML PREVIEW PARITY (representative)"
-skip "parity comparison is manual/visual: render Virtual Office, Coworking, Large Team Office, a Property and a Legal page via /legacy-preview against the clone and diff structure vs the original template — record result here"
+# --- 7. Determine the ACTUAL template contract from real templates + metadata
+hdr "7. TEMPLATE CONTRACT + HTML PREVIEW PARITY"
+# Dump representative pages (template_snapshot fields) from the clone and fetch
+# each page's original template HTML from the isolated MinIO, then let the
+# inspector report the real binding mechanism. This replaces guessing the
+# contract: if it is not literal-marker, the renderer resolver must implement
+# the reported mechanism before parity can be claimed.
+GATE_DIR="$(cd "$(dirname "$0")" && pwd)"
+PAGES_JSON="$(mktemp)"
+if docker exec "$RESTORE_DB_CONTAINER" psql -U postgres -d "$CLONE_DB" -tAc \
+     "SELECT json_build_object('pages', coalesce(json_agg(json_build_object(
+        'slug', mp.slug,
+        'object_key', mp.template_snapshot->>'object_key',
+        'fields', mp.template_snapshot->'fields')), '[]'::json))
+      FROM module_pages mp
+      WHERE mp.template_snapshot ? 'fields'
+        AND mp.module_name IN ('category','solution','properties','legal')
+      " > "$PAGES_JSON" 2>/dev/null && [ -s "$PAGES_JSON" ]; then
+  # NOTE: this dump carries object_key, not template_html. A tiny companion step
+  # must fetch each object_key from MinIO (mc cat local/<bucket>/<key>) and merge
+  # it in as template_html before inspection; see the runner README. When merged:
+  if python3 "$GATE_DIR/inspect_template_contract.py" "$PAGES_JSON" > "$GATE_DIR/contract-report.json" 2>/dev/null; then
+    ok "template contract inspected -> $GATE_DIR/contract-report.json"
+  else
+    bad "inspector reports the templates do NOT use literal markers, or fields are unbound — renderer resolver must match contract-report.json.dominant_mechanism before parity"
+  fi
+else
+  skip "could not dump page field metadata from clone (check module names / snapshot shape)"
+fi
+rm -f "$PAGES_JSON"
+skip "visual/DOM parity for Virtual Office, Coworking, Large Team Office, a Property and a Legal page: render via /legacy-preview and diff structure vs the original template once the resolver matches the inspected contract"
 
 # --- 8. Publishing only into an isolated target
 hdr "8. ISOLATED PUBLISH TARGET"

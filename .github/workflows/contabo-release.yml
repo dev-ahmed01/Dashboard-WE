@@ -28,6 +28,7 @@ jobs:
           bash -n ops/contabo/smoke.sh
           bash -n ops/contabo/pr66-final-release-gate.sh
           python3 -m py_compile apps/api/app/object_backup.py
+          python3 -m py_compile ops/contabo/inspect_template_contract.py
       - name: Install disposable age encryption helper
         run: |
           sudo apt-get update -qq
