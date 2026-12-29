@@ -217,3 +217,51 @@ def test_db_already_at_0012_needs_no_further_migration(tmp_path):
                    'categories', 'shared_content', 'redirects', 'media', 'properties'):
         assert legacy in tables
     con.close()
+
+
+# ---------------------------------------------------------------- archived legacy pages
+
+def _seed_one_legacy(db, page_id, slug, deleted=False):
+    import datetime as _dt
+    now = _dt.datetime.now(_dt.timezone.utc)
+    db.execute(text('INSERT INTO pages (id, template_id, title, slug, template_snapshot, "values", seo, '
+                    'status, published_version, edit_version, published_edit_version, archived, '
+                    'created_at, updated_at, deleted_at) '
+                    'VALUES (:id, 1, :t, :s, :snap, :v, :seo, :st, 1, 1, 1, 0, :now, :now, :del)'),
+               {'id': page_id, 't': slug, 's': slug, 'snap': '{}', 'v': '{}', 'seo': '{}',
+                'st': 'published', 'now': now, 'del': now if deleted else None})
+    mp = ModulePage(module_name='city', title=slug, slug=slug, values={}, status='published',
+                    legacy_page_id=page_id, seo={}, template_snapshot={'name': 'x'})
+    db.add(mp); db.commit(); db.refresh(mp)
+    return mp.id
+
+
+def test_archived_legacy_page_excluded_from_active_and_in_archived_view(monkeypatch):
+    monkeypatch.setattr(main, 'ObjectStore', FakeStore)
+    _we_main(monkeypatch)
+    _reset()
+    with SessionLocal() as db:
+        # production case: module page -> legacy 81 soft-deleted ("2 Person Office")
+        archived_id = _seed_one_legacy(db, 81, 'managed-office/2-person-office', deleted=True)
+        active_id = _seed_one_legacy(db, 42, 'legacy-office', deleted=False)
+    with TestClient(main.app) as client:
+        h = _login(client)
+        active = client.get('/api/modules/city/pages', headers=h).json()
+        arch = client.get('/api/modules/city/pages/archived', headers=h).json()
+        active_ids = {p['id'] for p in active}
+        arch_ids = {p['id'] for p in arch}
+        assert archived_id not in active_ids, 'archived page must not appear in the active list'
+        assert active_id in active_ids
+        assert arch_ids == {archived_id}
+        # archived page reads as archived, not live/published
+        a = arch[0]
+        assert a['legacy_archived'] is True and a['status'] == 'archived' and a['raw_status'] == 'published'
+        detail = client.get(f'/api/modules/city/pages/{archived_id}', headers=h).json()
+        assert detail['page']['legacy_archived'] is True and detail['page']['status'] == 'archived'
+        # archived page cannot be reactivated or republished (locked), and records persist
+        assert client.post(f'/api/modules/city/pages/{archived_id}/publish', headers=h).status_code == 423
+        assert client.delete(f'/api/modules/city/pages/{archived_id}', headers=h).status_code == 423
+        assert client.patch(f'/api/modules/city/pages/{archived_id}', headers=h, json={'title': 'x'}).status_code == 423
+    with SessionLocal() as db:
+        assert db.execute(text('SELECT count(*) FROM pages WHERE deleted_at IS NOT NULL')).scalar() == 1
+        assert db.scalar(select(func.count(ModulePage.id)).where(ModulePage.deleted_at.is_(None))) == 2

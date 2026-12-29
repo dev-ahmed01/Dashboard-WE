@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react'
-import {Boxes, Plus, RefreshCw, Trash2, ArrowLeft, Save, Upload, Eye, Lock} from 'lucide-react'
+import {Boxes, Plus, RefreshCw, Trash2, ArrowLeft, Save, Upload, Eye, Lock, Archive} from 'lucide-react'
 
 type Field = {name: string; label: string; type: string}
 type Column = {name: string; type: string}
@@ -9,8 +9,17 @@ type PageRow = {
   values: Record<string, unknown>; status: string
   legacy_page_id?: number | null
   legacy_locked?: boolean
+  legacy_archived?: boolean
   seo?: Record<string, unknown> | null
   template_snapshot?: Record<string, unknown> | null
+}
+
+// Render any stored value for display: nested objects/arrays become readable,
+// pretty-printed JSON (never "[object Object]"); the stored value is unchanged.
+function toDisplay(v: unknown): string {
+  if (v === null || v === undefined) return ''
+  if (typeof v === 'object') return JSON.stringify(v, null, 2)
+  return String(v)
 }
 type Pub = {is_published: boolean; version: number; public_path: string | null; published_at: string | null; bytes: number; html: string | null}
 type PageDetail = {page: PageRow; fields: Field[]; columns: Column[]; publication: Pub}
@@ -43,6 +52,9 @@ export default function ModulesPanel({busy, isAdmin, action, api, json, notify, 
   const [adding, setAdding] = useState(false)
   const [locked, setLocked] = useState(false)          // legacy-backed page: read-only
   const [meta, setMeta] = useState<PageRow | null>(null) // full page (seo, template, legacy id)
+  const [archived, setArchived] = useState(false)        // backing legacy page is soft-deleted
+  const [archivedPages, setArchivedPages] = useState<PageRow[]>([])
+  const [showArchived, setShowArchived] = useState(false)
 
   function loadMods() {
     return api<Module[]>('/api/modules').then(m => {
@@ -55,10 +67,12 @@ export default function ModulesPanel({busy, isAdmin, action, api, json, notify, 
   useEffect(() => { if (external) setSel(moduleName!); else loadMods() }, [moduleName, external]) // eslint-disable-line react-hooks/exhaustive-deps
 
   function loadPages(name: string) { api<PageRow[]>(`/api/modules/${name}/pages`).then(setPages).catch(() => {}) }
+  function loadArchived(name: string) { api<PageRow[]>(`/api/modules/${name}/pages/archived`).then(setArchivedPages).catch(() => setArchivedPages([])) }
+  function resetPageState() { setOpenId(null); setAdding(false); setPreview(false); setLocked(false); setArchived(false); setMeta(null) }
   useEffect(() => {
-    if (!sel) { setMod(null); setPages([]); return }
+    if (!sel) { setMod(null); setPages([]); setArchivedPages([]); return }
     api<Module>(`/api/modules/${sel}`).then(setMod).catch(() => {})
-    loadPages(sel); setOpenId(null); setAdding(false)
+    loadPages(sel); loadArchived(sel); resetPageState(); setShowArchived(false)
   }, [sel]) // eslint-disable-line react-hooks/exhaustive-deps
 
   function sync() {
@@ -77,7 +91,9 @@ export default function ModulesPanel({busy, isAdmin, action, api, json, notify, 
 
   function startAdd() {
     if (!mod) return
-    setAdding(true); setOpenId(null); setTitle('')
+    // Clear any previously-opened (possibly locked) page so it cannot block a new one.
+    setLocked(false); setArchived(false); setMeta(null); setOpenId(null); setPreview(false)
+    setAdding(true); setTitle('')
     setVals(Object.fromEntries(mod.admin_form.map(f => [f.name, ''])))
   }
   function openPage(id: number) {
@@ -85,14 +101,14 @@ export default function ModulesPanel({busy, isAdmin, action, api, json, notify, 
       setOpenId(id); setAdding(false); setPreview(false)
       setFields(d.fields); setColumns(d.columns || [])
       setTitle(d.page.title); setSlug(d.page.slug); setStatus(d.page.status); setPub(d.publication)
-      setLocked(!!d.page.legacy_locked); setMeta(d.page)
+      setLocked(!!d.page.legacy_locked); setArchived(!!d.page.legacy_archived); setMeta(d.page)
       // Preserve EVERY stored value, including keys that are no longer in the
-      // module manifest (legacy fields) -- never discard them.
+      // module manifest (legacy fields); render complex values as readable JSON.
       const keys = new Set<string>([...d.fields.map(f => f.name), ...Object.keys(d.page.values || {})])
-      setVals(Object.fromEntries([...keys].map(k => [k, String((d.page.values as Record<string, unknown>)?.[k] ?? '')])))
+      setVals(Object.fromEntries([...keys].map(k => [k, toDisplay((d.page.values as Record<string, unknown>)?.[k])])))
     }).catch(() => {})
   }
-  function back() { setOpenId(null); setAdding(false); setPreview(false); setLocked(false); setMeta(null) }
+  function back() { resetPageState() }
 
   function publish() {
     if (openId == null || locked) return
@@ -153,9 +169,11 @@ export default function ModulesPanel({busy, isAdmin, action, api, json, notify, 
           : (openId != null || adding) ? <>
             <button type="button" className="quiet-action" onClick={back}><ArrowLeft size={14}/> Back to {mod.label}</button>
             <h2 style={{marginTop: '8px'}}>{adding ? `New ${mod.label} page` : title || 'Edit page'}</h2>
-            {!adding && locked && <div className="alert" role="status" style={{display: 'flex', gap: '8px', alignItems: 'flex-start', margin: '10px 0', padding: '12px 14px', border: '1px solid #e0b000', background: '#fff8e1', borderRadius: '8px', fontSize: '13px'}}>
+            {!adding && locked && <div className="alert" role="status" style={{display: 'flex', gap: '8px', alignItems: 'flex-start', margin: '10px 0', padding: '12px 14px', border: `1px solid ${archived ? '#c0392b' : '#e0b000'}`, background: archived ? '#fdecea' : '#fff8e1', borderRadius: '8px', fontSize: '13px'}}>
               <Lock size={16} style={{flex: '0 0 auto', marginTop: '1px'}}/>
-              <span><strong>Protected legacy page.</strong> This page is backed by preserved legacy content and is read-only until it's migrated to native module fields. Its content, SEO, template information and publication snapshots are kept; editing, deleting and republishing are disabled.</span>
+              {archived
+                ? <span><strong>Archived legacy page.</strong> Its backing legacy page is soft-deleted, so this is <strong>not live</strong> — the public URL returns 404. The record and its publication snapshots are preserved for reference; it is read-only and cannot be reactivated or republished.</span>
+                : <span><strong>Protected legacy page.</strong> This page is backed by preserved legacy content and is read-only until it's migrated to native module fields. Its content, SEO, template information and publication snapshots are kept; editing, deleting and republishing are disabled.</span>}
             </div>}
             {!adding && <div className="detail-grid" style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))', gap: '10px', margin: '10px 0 16px', padding: '12px', border: '1px solid var(--line,#e5e5e5)', borderRadius: '8px', fontSize: '13px'}}>
               {meta?.legacy_page_id != null && <div><div className="small-label">LEGACY PAGE ID</div><code>{meta.legacy_page_id}</code></div>}
@@ -197,8 +215,13 @@ export default function ModulesPanel({busy, isAdmin, action, api, json, notify, 
             {!adding && preview && pub?.html && <iframe title="Published preview" srcDoc={pub.html} style={{width: '100%', height: '420px', marginTop: '14px', border: '1px solid var(--line,#e5e5e5)', borderRadius: '8px', background: '#fff'}}/>}
           </> : <>
             <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', gap: '12px'}}>
-              <div><h2 style={{margin: 0}}>{mod.label}</h2><small>{mod.field_count} fields · table <code>{mod.table}</code> · {mod.page_count} page(s)</small></div>
-              {isAdmin && <button type="button" className="row-action" onClick={startAdd}><Plus size={15}/> Add page</button>}
+              <div><h2 style={{margin: 0}}>{mod.label}</h2><small>{mod.field_count} fields · table <code>{mod.table}</code> · {pages.length} active page(s)</small></div>
+              <div style={{display: 'flex', gap: '8px'}}>
+                {archivedPages.length > 0 && <button type="button" className="quiet-action" onClick={() => setShowArchived(s => !s)}>
+                  <Archive size={15}/> {showArchived ? 'Hide archived' : `Archived (${archivedPages.length})`}
+                </button>}
+                {isAdmin && <button type="button" className="row-action" onClick={startAdd}><Plus size={15}/> Add page</button>}
+              </div>
             </div>
             <div className="list-table">
               <div className="list-header"><span>No.</span><span>Page</span><span>URL</span><span>Status</span><span>Action</span></div>
@@ -208,8 +231,18 @@ export default function ModulesPanel({busy, isAdmin, action, api, json, notify, 
                 <span>/{p.slug}/</span><span className={`status ${p.status}`}>{p.status}</span>
                 <div className="row-actions"><button type="button" className="quiet-action" onClick={() => openPage(p.id)}>{p.legacy_locked ? 'View' : 'Open'}</button></div>
               </div>)}
-              {!pages.length && <div className="empty">No pages yet in this module.</div>}
+              {!pages.length && <div className="empty">No active pages in this module.</div>}
             </div>
+            {showArchived && <div className="list-table" style={{marginTop: '16px'}}>
+              <div className="small-label" style={{margin: '4px 2px'}}><Archive size={11} style={{verticalAlign: '-1px'}}/> ARCHIVED — backing legacy page deleted; not live (read-only)</div>
+              <div className="list-header"><span>No.</span><span>Page</span><span>URL</span><span>Status</span><span>Action</span></div>
+              {archivedPages.map((p, i) => <div className="list-row" key={p.id} style={{opacity: .8}}>
+                <span className="number">{String(i + 1).padStart(2, '0')}</span>
+                <strong>{p.title} <span style={{marginLeft: 6, color: '#c0392b', fontSize: '11px'}}><Archive size={11} style={{verticalAlign: '-1px'}}/> archived</span></strong>
+                <span>/{p.slug}/</span><span className="status archived">archived</span>
+                <div className="row-actions"><button type="button" className="quiet-action" onClick={() => openPage(p.id)}>View</button></div>
+              </div>)}
+            </div>}
           </>}
       </section>
     </div>

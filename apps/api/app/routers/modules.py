@@ -140,14 +140,29 @@ def _guard_legacy(p: ModulePage) -> None:
         fail(423, LEGACY_LOCK_MESSAGE)
 
 
-def _page_json(p: ModulePage) -> dict:
+def _archived_legacy_ids(db: Session) -> set:
+    """IDs of legacy `pages` rows that are soft-deleted (deleted_at set). A module
+    page whose legacy_page_id is in this set is backed by an archived legacy page
+    -- its record is kept but it is not live on the public site."""
+    try:
+        rows = db.execute(text('SELECT id FROM pages WHERE deleted_at IS NOT NULL')).scalars().all()
+        return set(rows)
+    except Exception:
+        return set()  # pages table absent (shouldn't happen: it is preserved)
+
+
+def _page_json(p: ModulePage, legacy_archived: bool = False) -> dict:
     return {'id': p.id, 'module': p.module_name, 'title': p.title, 'slug': p.slug,
-            'values': p.values or {}, 'status': p.status,
+            'values': p.values or {},
+            # An archived legacy page must not read as live/published in the admin.
+            'status': 'archived' if legacy_archived else p.status,
+            'raw_status': p.status,
             'updated_at': p.updated_at.isoformat(),
             'legacy_page_id': getattr(p, 'legacy_page_id', None),
             'seo': getattr(p, 'seo', None),
             'template_snapshot': getattr(p, 'template_snapshot', None),
-            'legacy_locked': _is_legacy_backed(p)}
+            'legacy_locked': _is_legacy_backed(p),
+            'legacy_archived': legacy_archived}
 
 
 def _public_path(module: str, slug: str) -> str:
@@ -209,11 +224,29 @@ def get_module(name: str, db: Session = Depends(get_db), _: User = Depends(curre
 
 @router.get('/api/modules/{name}/pages')
 def list_module_pages(name: str, db: Session = Depends(get_db), _: User = Depends(current_user)):
+    """Active pages only: module pages backed by an archived (soft-deleted) legacy
+    page are excluded here and served by the /pages/archived view instead."""
     _require_spec(db, name)
+    archived = _archived_legacy_ids(db)
     pages = db.scalars(
         select(ModulePage).where(ModulePage.module_name == name, ModulePage.deleted_at.is_(None))
         .order_by(ModulePage.updated_at.desc())).all()
-    return [_page_json(p) for p in pages]
+    return [_page_json(p) for p in pages if getattr(p, 'legacy_page_id', None) not in archived]
+
+
+@router.get('/api/modules/{name}/pages/archived')
+def list_archived_module_pages(name: str, db: Session = Depends(get_db), _: User = Depends(current_user)):
+    """Read-only view of module pages backed by an archived legacy page (the
+    legacy row is soft-deleted). Their records and publication snapshots are
+    preserved; they are never reactivated or republished (edits/publish/delete
+    stay 423-locked)."""
+    _require_spec(db, name)
+    archived = _archived_legacy_ids(db)
+    pages = db.scalars(
+        select(ModulePage).where(ModulePage.module_name == name, ModulePage.deleted_at.is_(None))
+        .order_by(ModulePage.updated_at.desc())).all()
+    return [_page_json(p, legacy_archived=True)
+            for p in pages if getattr(p, 'legacy_page_id', None) in archived]
 
 
 @router.post('/api/modules/{name}/pages', status_code=201)
@@ -246,9 +279,11 @@ def get_module_page(name: str, page_id: int, db: Session = Depends(get_db),
     p = db.get(ModulePage, page_id)
     if not p or p.module_name != name or p.deleted_at is not None:
         fail(404, 'Page not found')
+    archived = (getattr(p, 'legacy_page_id', None) is not None
+                and p.legacy_page_id in _archived_legacy_ids(db))
     # module -> page -> fields: the page's stored values + the module's form
     # definition + its DB columns + current publish state.
-    return {'page': _page_json(p), 'fields': spec['admin_form'],
+    return {'page': _page_json(p, legacy_archived=archived), 'fields': spec['admin_form'],
             'columns': spec.get('columns') or [],
             'publication': _publication_json(_latest_publication(db, p.id), include_html=True)}
 
