@@ -205,3 +205,45 @@ private recovery key, a credential that is not handled here. So the inspector
 and the resolver fix must be run where the restore is already decrypted (the
 Contabo isolated restore), via the release-gate runner. This is the remaining
 blocker to accurate rendering and to any parity claim.
+
+## Historical contract recovered — replace guesswork with original implementation
+
+The exact CMS rendering contract was recovered from Dashboard-WE Git history at
+commit `86dcd3e71e6d466129634076769bf083dec00d8d`, rather than inferred
+from the inaccessible MinIO dump:
+
+- `app/template_engine.py` owns `render(source, fields, values, global_values)`.
+  For each field, it locates `soup.find(attrs={field.marker or 'data-we-field': field.key})`.
+  The `marker` value is the **HTML attribute name**, not a literal token to
+  replace as text. A separate `data-we-link-field` annotation identifies
+  editable link destinations.
+- `field.attr` controls the DOM edit: text, href, data-we-link, icon_src,
+  class, src. This preserves the original element structure and CTA icons.
+- The original `app/repeaters.py` implements
+  `apply_extras` and `apply_design`; reusing it preserves legacy repeater
+  and per-page visual override semantics.
+- The original CMS resolved global fields from `shared_content` and applied
+  default values to static fields. The new preview endpoint restores this
+  global-content lookup.
+
+Those two historical source files are now restored on this branch. The
+legacy preview uses the original DOM-annotated renderer when bindings are
+present, and reports the binding mechanism and saved-field placement coverage.
+Synthetic/older `{{key}}` templates have a conservative fallback, not proof
+of fidelity.
+
+**Field placement coverage is not visual HTML parity.** Before publishing or
+deploying, compare rendered previews from real restored MinIO originals with
+the approved website design, including CSS/assets, scripts, SEO, repeaters
+and page-specific transformations. In particular, original legacy
+`compiled` included optional solution/review processing beyond
+`template_engine.render`; these effects require separate parity testing.
+
+The older contract inspector
+`ops/contabo/inspect_template_contract.py` was written before the historical
+renderer was rediscovered; its literal-marker classification is not a
+production release gate. The previous release-gate runner also has incomplete
+MinIO input and skipped checks and should not be treated as approval to deploy.
+
+Publishing of legacy pages remains **disabled** until real-template parity,
+public routing and an isolated-publishing exercise are verified.
