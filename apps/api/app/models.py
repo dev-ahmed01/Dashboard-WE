@@ -80,6 +80,12 @@ class ModulePage(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # Compatibility with preserved legacy CMS content (migration 0012). When
+    # legacy_page_id is set, this module page is backed by a legacy pages row and
+    # is locked against edit/delete/republish until a lossless conversion exists.
+    legacy_page_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)
+    seo: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    template_snapshot: Mapped[dict | None] = mapped_column(JSON, nullable=True)
 
 
 class ModulePublication(Base):

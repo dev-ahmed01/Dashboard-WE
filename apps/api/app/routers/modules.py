@@ -21,7 +21,7 @@ import httpx
 from fastapi import APIRouter, Depends
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from ..config import get_settings
@@ -124,10 +124,30 @@ def _slugify(text: str) -> str:
     return re.sub(r'[^a-z0-9]+', '-', text.lower()).strip('-')
 
 
+LEGACY_LOCK_MESSAGE = (
+    'This page is backed by preserved legacy CMS content and is locked against '
+    'edits, deletion and republishing until a tested, lossless conversion is '
+    'available. Its existing content and publication snapshots are unchanged.')
+
+
+def _is_legacy_backed(p: ModulePage) -> bool:
+    return getattr(p, 'legacy_page_id', None) is not None
+
+
+def _guard_legacy(p: ModulePage) -> None:
+    """Refuse destructive/mutating actions on legacy-backed pages (423 Locked)."""
+    if _is_legacy_backed(p):
+        fail(423, LEGACY_LOCK_MESSAGE)
+
+
 def _page_json(p: ModulePage) -> dict:
     return {'id': p.id, 'module': p.module_name, 'title': p.title, 'slug': p.slug,
             'values': p.values or {}, 'status': p.status,
-            'updated_at': p.updated_at.isoformat()}
+            'updated_at': p.updated_at.isoformat(),
+            'legacy_page_id': getattr(p, 'legacy_page_id', None),
+            'seo': getattr(p, 'seo', None),
+            'template_snapshot': getattr(p, 'template_snapshot', None),
+            'legacy_locked': _is_legacy_backed(p)}
 
 
 def _public_path(module: str, slug: str) -> str:
@@ -240,6 +260,7 @@ def update_module_page(name: str, page_id: int, payload: PagePatch, db: Session 
     p = db.get(ModulePage, page_id)
     if not p or p.module_name != name or p.deleted_at is not None:
         fail(404, 'Page not found')
+    _guard_legacy(p)
     data = payload.model_dump(exclude_unset=True)
     if data.get('values') is not None:
         unknown = set(data['values']) - {f.get('name') for f in spec['admin_form']}
@@ -264,6 +285,7 @@ def delete_module_page(name: str, page_id: int, db: Session = Depends(get_db),
     p = db.get(ModulePage, page_id)
     if not p or p.module_name != name or p.deleted_at is not None:
         fail(404, 'Page not found')
+    _guard_legacy(p)
     p.deleted_at = utcnow()
     audit(db, user, 'module_page_delete', str(p.id), {'module': name})
     db.commit()
@@ -282,6 +304,7 @@ def publish_module_page(name: str, page_id: int, db: Session = Depends(get_db),
     p = db.get(ModulePage, page_id)
     if not p or p.module_name != name or p.deleted_at is not None:
         fail(404, 'Page not found')
+    _guard_legacy(p)  # preserves legacy publication snapshots; no republish
     html = render_page_html(spec, p.title, p.slug, p.values or {})
     last = _latest_publication(db, p.id)
     version = (last.version + 1) if last else 1
@@ -305,3 +328,29 @@ def view_published_module_page(name: str, page_id: int, db: Session = Depends(ge
     if pub is None or pub.module_name != name:
         fail(404, 'Not published yet')
     return HTMLResponse(content=pub.html)
+
+
+@router.get('/api/modules/{name}/pages/{page_id}/legacy')
+def legacy_metadata(name: str, page_id: int, db: Session = Depends(get_db),
+                    user: User = Depends(admin)):
+    """Expose the preserved legacy metadata backing this module page to admins
+    (read-only). Reads the retained `pages` and `publications` tables; it never
+    writes to or converts them. 404 unless the page is legacy-backed."""
+    p = db.get(ModulePage, page_id)
+    if not p or p.module_name != name or p.deleted_at is not None:
+        fail(404, 'Page not found')
+    if not _is_legacy_backed(p):
+        fail(404, 'Not a legacy-backed page')
+    row = db.execute(text(
+        'SELECT id, title, slug, status, published_version, "values", seo, template_snapshot '
+        'FROM pages WHERE id = :id'), {'id': p.legacy_page_id}).mappings().first()
+    pubs = db.execute(text(
+        'SELECT version, slug, published_at FROM publications '
+        'WHERE page_id = :id ORDER BY version DESC'), {'id': p.legacy_page_id}).mappings().all()
+    return {
+        'module_page': _page_json(p),
+        'legacy_page': dict(row) if row else None,
+        'publications': [dict(x) for x in pubs],
+        'locked': True,
+        'note': LEGACY_LOCK_MESSAGE,
+    }

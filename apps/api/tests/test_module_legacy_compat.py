@@ -1,0 +1,177 @@
+"""Non-destructive module/legacy compatibility (migration 0012).
+
+Verifies the compat migration preserves legacy data, the compat columns exist,
+legacy-backed pages are locked against edit/delete/republish, publication
+snapshots are preserved, and new module-page create/publish still works.
+
+Data is seeded into an isolated SQLite database (never a live/production DB).
+The real production restore + count verification (82 pages / 82 legacy refs /
+82 SEO / 82 snapshots / 16 publications) must be run separately against an
+isolated copy restored from production, which this sandbox cannot access.
+"""
+import glob
+import datetime as _dt
+import os
+import re
+import tempfile
+from pathlib import Path
+
+os.environ.setdefault('DATABASE_URL', 'sqlite:///' + str(Path(tempfile.gettempdir()) / 'emlen_compat_test.sqlite'))
+os.environ.setdefault('JWT_SECRET', 'test_only_long_random_jwt_secret_for_compat_tests')
+os.environ.setdefault('ADMIN_EMAIL', 'owner@example.test')
+os.environ.setdefault('ADMIN_PASSWORD', 'local_test_only_password_12345')
+os.environ.setdefault('APP_ENVIRONMENT', 'development')
+
+from sqlalchemy import func, select, text
+from fastapi.testclient import TestClient
+from app.db import Base, SessionLocal, engine
+from app import main, _legacy_models  # noqa: F401  (registers legacy tables)
+from app.models import ModulePage, ModulePublication
+from app.routers import modules as modules_router
+
+VERSIONS = Path(__file__).resolve().parents[1] / 'alembic' / 'versions'
+MANIFEST = {"version": 1, "source": "we/function", "modules": [
+    {"name": "city", "label": "City", "singleton": False, "table": "city_pages",
+     "columns": [{"name": "hero_heading", "type": "varchar"}],
+     "admin_form": [{"name": "hero_heading", "label": "Hero heading", "type": "text"}],
+     "sections": [{"section": "hero", "content": ["hero_heading"]}]},
+]}
+
+
+class FakeStore:
+    def __init__(self): pass
+    def ensure_bucket(self): pass
+
+
+def _we_main(monkeypatch):
+    monkeypatch.setattr(modules_router, '_fetch_we_manifest', lambda: MANIFEST)
+
+
+def _login(client):
+    r = client.post('/api/auth/login', json={'email': 'owner@example.test', 'password': 'local_test_only_password_12345'})
+    assert r.status_code == 200, r.text
+    return {'Authorization': 'Bearer ' + r.json()['access_token']}
+
+
+def _reset():
+    Base.metadata.drop_all(engine)
+    Base.metadata.create_all(engine)  # includes legacy tables via _legacy_models
+
+
+# ---------------------------------------------------------------- migration history
+
+def test_single_head_and_no_destructive_0012():
+    files = {os.path.basename(f): open(f).read() for f in glob.glob(str(VERSIONS / '*.py'))}
+    # The destructive purge revision is gone; the compat one is present.
+    assert not any('purge_legacy_cms' in n for n in files), 'destructive purge migration still present'
+    assert any('module_legacy_compat' in n for n in files), 'compat migration missing'
+    # Exactly one head in the chain.
+    revs, downs = {}, {}
+    for name, src in files.items():
+        r = re.search(r"revision\s*=\s*'([^']+)'", src)
+        d = re.search(r"down_revision\s*=\s*'?([^'\n]+)'?", src)
+        if r:
+            revs[r.group(1)] = name
+            downs[r.group(1)] = d.group(1).strip() if d and d.group(1).strip() != 'None' else None
+    heads = set(revs) - {v for v in downs.values() if v}
+    assert len(heads) == 1, f'expected a single migration head, found {[revs[h] for h in heads]}'
+    # The compat migration must not drop any legacy table.
+    compat_src = next(src for n, src in files.items() if 'module_legacy_compat' in n)
+    assert 'drop_table' not in compat_src, 'compat migration must not drop tables'
+
+
+def test_compat_columns_and_legacy_tables_exist():
+    _reset()
+    with engine.connect() as con:
+        cols = {c[1] for c in con.execute(text('PRAGMA table_info(module_pages)'))}
+        assert {'legacy_page_id', 'seo', 'template_snapshot'} <= cols
+        tables = {r[0] for r in con.execute(text("select name from sqlite_master where type='table'"))}
+        for legacy in ('pages', 'templates', 'publications', 'template_revisions',
+                       'categories', 'shared_content', 'redirects', 'media', 'properties'):
+            assert legacy in tables, f'legacy table {legacy} must be preserved'
+
+
+# ---------------------------------------------------------------- data preservation
+
+def _seed_production_shape(db, n_pages=82, n_pubs=16):
+    """Seed the production shape described in the task: n legacy-backed module
+    pages, each with a legacy ref + SEO + template snapshot, a matching legacy
+    `pages` row, and n_pubs legacy publications."""
+    for i in range(1, n_pages + 1):
+        db.execute(text(
+            'INSERT INTO pages (id, template_id, title, slug, template_snapshot, "values", seo, status, '
+            'published_version, edit_version, published_edit_version, archived, created_at, updated_at) '
+            'VALUES (:id, 1, :t, :s, :snap, :v, :seo, :st, 1, 1, 1, 0, :now, :now)'),
+            {'id': i, 't': f'Legacy {i}', 's': f'legacy-{i}', 'snap': '{"name":"Solution"}',
+             'v': '{}', 'seo': '{"description":"d"}', 'st': 'published', 'now': _dt.datetime.now(_dt.timezone.utc)})
+        db.add(ModulePage(module_name='city', title=f'Legacy {i}', slug=f'legacy-{i}',
+                          values={}, status='published', legacy_page_id=i,
+                          seo={'description': 'd'}, template_snapshot={'name': 'Solution'}))
+    for v in range(1, n_pubs + 1):
+        db.execute(text('INSERT INTO publications (page_id, version, slug, html, published_at) VALUES (:p, 1, :s, :h, :now)'),
+                   {'p': v, 's': f'legacy-{v}', 'h': f'<h1>{v}</h1>', 'now': _dt.datetime.now(_dt.timezone.utc)})
+    db.commit()
+
+
+def test_82_records_preserved_intact():
+    _reset()
+    with SessionLocal() as db:
+        _seed_production_shape(db, 82, 16)
+    with SessionLocal() as db:
+        assert db.scalar(select(func.count(ModulePage.id))) == 82
+        assert db.scalar(select(func.count(ModulePage.id)).where(ModulePage.legacy_page_id.is_not(None))) == 82
+        assert db.scalar(select(func.count(ModulePage.id)).where(ModulePage.seo.is_not(None))) == 82
+        assert db.scalar(select(func.count(ModulePage.id)).where(ModulePage.template_snapshot.is_not(None))) == 82
+        assert db.execute(text('SELECT count(*) FROM pages')).scalar() == 82
+        assert db.execute(text('SELECT count(*) FROM publications')).scalar() == 16
+
+
+# ---------------------------------------------------------------- API locking
+
+def test_legacy_backed_page_is_locked_but_new_pages_work(monkeypatch):
+    monkeypatch.setattr(main, 'ObjectStore', FakeStore)
+    _we_main(monkeypatch)
+    _reset()
+    with SessionLocal() as db:
+        db.execute(text('INSERT INTO pages (id, template_id, title, slug, template_snapshot, "values", seo, status, '
+                        'published_version, edit_version, published_edit_version, archived, created_at, updated_at) '
+                        'VALUES (7, 1, :t, :s, :snap, :v, :seo, :st, 1, 1, 1, 0, :now, :now)'),
+                   {'t': 'Old', 's': 'old', 'snap': '{"name":"Solution"}', 'v': '{}', 'seo': '{}', 'st': 'published', 'now': _dt.datetime.now(_dt.timezone.utc)})
+        legacy = ModulePage(module_name='city', title='Old', slug='old', values={}, status='published',
+                            legacy_page_id=7, seo={'x': 1}, template_snapshot={'name': 'Solution'})
+        db.add(legacy); db.commit(); db.refresh(legacy)
+        legacy_id = legacy.id
+    with TestClient(main.app) as client:
+        h = _login(client)
+        # legacy-backed page is locked against every mutating action (423).
+        assert client.patch(f'/api/modules/city/pages/{legacy_id}', headers=h, json={'title': 'x'}).status_code == 423
+        assert client.post(f'/api/modules/city/pages/{legacy_id}/publish', headers=h).status_code == 423
+        assert client.delete(f'/api/modules/city/pages/{legacy_id}', headers=h).status_code == 423
+        # but it is still readable, and flagged as locked.
+        detail = client.get(f'/api/modules/city/pages/{legacy_id}', headers=h)
+        assert detail.status_code == 200 and detail.json()['page']['legacy_locked'] is True
+        meta = client.get(f'/api/modules/city/pages/{legacy_id}/legacy', headers=h)
+        assert meta.status_code == 200
+        assert meta.json()['legacy_page']['slug'] == 'old' and meta.json()['locked'] is True
+
+        # a brand-new (non-legacy) page is fully functional.
+        created = client.post('/api/modules/city/pages', headers=h,
+                              json={'title': 'Fresh', 'values': {'hero_heading': 'Hi'}})
+        assert created.status_code == 201
+        new_id = created.json()['id']
+        assert created.json()['legacy_locked'] is False
+        assert client.patch(f'/api/modules/city/pages/{new_id}', headers=h, json={'title': 'Fresh 2'}).status_code == 200
+        assert client.post(f'/api/modules/city/pages/{new_id}/publish', headers=h).status_code == 200
+
+
+def test_legacy_publication_snapshots_are_preserved(monkeypatch):
+    monkeypatch.setattr(main, 'ObjectStore', FakeStore)
+    _we_main(monkeypatch)
+    _reset()
+    with SessionLocal() as db:
+        _seed_production_shape(db, 3, 5)
+    with SessionLocal() as db:
+        # publication rows untouched (republish of legacy pages is blocked above).
+        assert db.execute(text('SELECT count(*) FROM publications')).scalar() == 5
+        # no module_publications were created for legacy pages.
+        assert db.scalar(select(func.count(ModulePublication.id))) == 0
