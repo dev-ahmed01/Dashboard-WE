@@ -191,3 +191,157 @@ def test_generic_patch_still_locked_for_legacy(monkeypatch):
     pid = _seed_legacy_page({'section_1_field_1': 'old'})
     r = c.patch(f'/api/modules/solution/pages/{pid}', headers=h, json={'title': 'Hacked'})
     assert r.status_code == 423, r.text  # generic edit path stays protected
+
+
+# ------------------------------------------------- field modes & type safety
+
+SNAP_MODES = {
+    'name': 'Solution', 'version': 1, 'object_key': 'templates/solution.html',
+    'sections': [{'id': 'main', 'name': 'Main'}],
+    'fields': [
+        {'key': 'page_text', 'label': 'Page text', 'kind': 'text', 'mode': 'page', 'section_id': 'main'},
+        {'key': 'count', 'label': 'Count', 'kind': 'number', 'mode': 'page', 'section_id': 'main'},
+        {'key': 'items', 'label': 'Items', 'kind': 'repeater', 'mode': 'page', 'section_id': 'main'},
+        {'key': 'footer_note', 'label': 'Footer', 'kind': 'text', 'mode': 'global', 'section_id': 'main'},
+        {'key': 'brand_logo', 'label': 'Logo', 'kind': 'image', 'global_key': 'logo', 'section_id': 'main'},
+    ],
+}
+
+
+def test_shared_and_static_fields_are_readonly(monkeypatch):
+    c = _client(monkeypatch); h = _login(c)
+    pid = _seed_legacy_page({'page_text': 'hi'}, snapshot=SNAP_MODES)
+    sch = c.get(f'/api/modules/solution/pages/{pid}/legacy-editor', headers=h).json()['schema']
+    flat = {f['key']: f for s in sch['sections'] for f in s['fields']}
+    assert flat['page_text']['editable'] is True and flat['page_text']['shared'] is False
+    assert flat['footer_note']['editable'] is False and flat['footer_note']['shared'] is True   # global mode
+    assert flat['brand_logo']['editable'] is False and flat['brand_logo']['shared'] is True      # global_key
+
+
+def test_save_rejects_shared_field_edit(monkeypatch):
+    c = _client(monkeypatch); h = _login(c)
+    pid = _seed_legacy_page({'page_text': 'hi'}, snapshot=SNAP_MODES)
+    tok = c.get(f'/api/modules/solution/pages/{pid}/legacy-editor', headers=h).json()['concurrency_token']
+    r = c.patch(f'/api/modules/solution/pages/{pid}/legacy', headers=h,
+                json={'values': {'footer_note': 'changed'}, 'expected_updated_at': tok})
+    assert r.status_code == 422 and 'shared/static' in r.text
+
+
+def test_save_validates_value_types(monkeypatch):
+    c = _client(monkeypatch); h = _login(c)
+    pid = _seed_legacy_page({'count': 1}, snapshot=SNAP_MODES)
+    tok = c.get(f'/api/modules/solution/pages/{pid}/legacy-editor', headers=h).json()['concurrency_token']
+    bad = c.patch(f'/api/modules/solution/pages/{pid}/legacy', headers=h,
+                  json={'values': {'count': 'not a number'}, 'expected_updated_at': tok})
+    assert bad.status_code == 422
+    good = c.patch(f'/api/modules/solution/pages/{pid}/legacy', headers=h,
+                   json={'values': {'count': 42}, 'expected_updated_at': tok})
+    assert good.status_code == 200, good.text
+    with SessionLocal() as db:
+        assert db.get(ModulePage, pid).values['count'] == 42
+
+
+def test_repeater_accepts_list_type(monkeypatch):
+    c = _client(monkeypatch); h = _login(c)
+    pid = _seed_legacy_page({}, snapshot=SNAP_MODES)
+    tok = c.get(f'/api/modules/solution/pages/{pid}/legacy-editor', headers=h).json()['concurrency_token']
+    r = c.patch(f'/api/modules/solution/pages/{pid}/legacy', headers=h,
+                json={'values': {'items': [{'t': 'a'}, {'t': 'b'}]}, 'expected_updated_at': tok})
+    assert r.status_code == 200, r.text
+    with SessionLocal() as db:
+        assert db.get(ModulePage, pid).values['items'] == [{'t': 'a'}, {'t': 'b'}]
+
+
+# ------------------------------------------------- single source of truth
+
+def test_legacy_source_rows_are_immutable_on_save(monkeypatch):
+    c = _client(monkeypatch); h = _login(c)
+    pid = _seed_legacy_page({'section_1_field_1': 'old'}, legacy_id=81)
+    with SessionLocal() as db:
+        before = db.execute(text('SELECT title, "values", seo, archived FROM pages WHERE id=81')).fetchone()
+        pubs_before = db.execute(text('SELECT count(*) FROM publications')).scalar()
+    tok = c.get(f'/api/modules/solution/pages/{pid}/legacy-editor', headers=h).json()['concurrency_token']
+    c.patch(f'/api/modules/solution/pages/{pid}/legacy', headers=h,
+            json={'values': {'section_1_field_1': 'new'}, 'expected_updated_at': tok})
+    with SessionLocal() as db:
+        after = db.execute(text('SELECT title, "values", seo, archived FROM pages WHERE id=81')).fetchone()
+        pubs_after = db.execute(text('SELECT count(*) FROM publications')).scalar()
+    assert tuple(before) == tuple(after)      # the preserved legacy source row is untouched
+    assert pubs_before == pubs_after          # publication history untouched
+
+
+# ------------------------------------------------- lost-update rejection
+
+def test_second_save_with_stale_token_is_rejected(monkeypatch):
+    c = _client(monkeypatch); h = _login(c)
+    pid = _seed_legacy_page({'section_1_field_1': 'v0'})
+    tok = c.get(f'/api/modules/solution/pages/{pid}/legacy-editor', headers=h).json()['concurrency_token']
+    first = c.patch(f'/api/modules/solution/pages/{pid}/legacy', headers=h,
+                    json={'values': {'section_1_field_1': 'v1'}, 'expected_updated_at': tok})
+    assert first.status_code == 200
+    # A second editor that still holds the old token must be rejected (no lost update).
+    second = c.patch(f'/api/modules/solution/pages/{pid}/legacy', headers=h,
+                     json={'values': {'section_1_field_1': 'v2'}, 'expected_updated_at': tok})
+    assert second.status_code == 409
+    with SessionLocal() as db:
+        assert db.get(ModulePage, pid).values['section_1_field_1'] == 'v1'  # first write preserved
+
+
+# ------------------------------------------------- preview (fail-safe + render)
+
+def test_preview_fails_safe_without_storage(monkeypatch):
+    c = _client(monkeypatch); h = _login(c)
+    import app.legacy_render as lr
+    monkeypatch.setattr(lr, 'fetch_template_html', lambda key: None)  # storage unavailable
+    pid = _seed_legacy_page({'section_1_field_1': 'x'})
+    r = c.get(f'/api/modules/solution/pages/{pid}/legacy-preview', headers=h)
+    assert r.status_code == 200 and r.json()['available'] is False
+    assert r.json()['reason'] == 'template_html_unavailable' and r.json()['html'] is None
+
+
+def test_preview_renders_from_original_template(monkeypatch):
+    c = _client(monkeypatch); h = _login(c)
+    import app.legacy_render as lr
+    monkeypatch.setattr(lr, 'fetch_template_html',
+                        lambda key: '<h1>{{section_1_field_1}}</h1>')
+    pid = _seed_legacy_page({'section_1_field_1': 'Hi <b>there</b>'})
+    r = c.get(f'/api/modules/solution/pages/{pid}/legacy-preview', headers=h)
+    body = r.json()
+    assert body['available'] is True
+    assert 'Hi &lt;b&gt;there&lt;/b&gt;' in body['html']  # escaped, not injected
+
+
+# ------------------------------------------------- renderer unit (pytest)
+
+def test_renderer_guards():
+    from app.legacy_render import safe_object_key, sanitize_html
+    assert safe_object_key('templates/x.html') == 'templates/x.html'
+    for bad in ('../x.html', 'templates/../../x.html', '/etc/p.html', 'x.txt', 'C:\\x.html', None):
+        assert safe_object_key(bad) is None
+    assert '<script' not in sanitize_html('<p>a</p><script>evil()</script>')
+    assert 'onerror' not in sanitize_html('<img src=x onerror=evil()>')
+
+
+# ------------------------------------------------- real concurrent writes (PG)
+
+import pytest  # noqa: E402
+from concurrent.futures import ThreadPoolExecutor  # noqa: E402
+
+
+@pytest.mark.skipif(engine.dialect.name != 'postgresql',
+                    reason='row-level-lock concurrency test requires PostgreSQL')
+def test_concurrent_saves_one_wins_one_409(monkeypatch):
+    """Two editors save the same page at once with the same token. The
+    SELECT..FOR UPDATE row lock serializes them, so exactly one commits (200)
+    and the other is rejected (409) -- no lost update."""
+    c = _client(monkeypatch); h = _login(c)
+    pid = _seed_legacy_page({'section_1_field_1': 'v0'})
+    tok = c.get(f'/api/modules/solution/pages/{pid}/legacy-editor', headers=h).json()['concurrency_token']
+
+    def save(val):
+        return c.patch(f'/api/modules/solution/pages/{pid}/legacy', headers=h,
+                       json={'values': {'section_1_field_1': val}, 'expected_updated_at': tok}).status_code
+
+    with ThreadPoolExecutor(max_workers=2) as ex:
+        codes = sorted(f.result() for f in [ex.submit(save, 'a'), ex.submit(save, 'b')])
+    assert codes == [200, 409], codes

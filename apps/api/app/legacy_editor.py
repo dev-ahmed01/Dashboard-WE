@@ -19,8 +19,32 @@ SUPPORTED_KINDS = {
 }
 
 
+# Field `mode` governs WHERE the content lives. Only page-level content is
+# editable per-page; static and global/shared content is rendered the same on
+# many pages, so editing it here would change other pages -- keep it read-only.
+PAGE_MODES = {'', 'page', 'content'}
+SHARED_MODES = {'static', 'global', 'shared'}
+
+
 def _kind(field: dict) -> str:
     return str(field.get('kind') or field.get('type') or 'text').strip().lower()
+
+
+def _mode(field: dict) -> str:
+    return str(field.get('mode') or 'page').strip().lower()
+
+
+def is_shared(field: dict) -> bool:
+    """True when the field's content is static or global/shared (not per-page)."""
+    return bool(field.get('global_key')) or _mode(field) in SHARED_MODES
+
+
+def is_editable(field: dict) -> bool:
+    """A field is writable per-page only when its kind is supported, it is
+    page-level, and it is not shared/global. Unknown modes fail closed."""
+    return (_kind(field) in SUPPORTED_KINDS
+            and not is_shared(field)
+            and _mode(field) in PAGE_MODES)
 
 
 def has_editable_snapshot(snapshot) -> bool:
@@ -28,13 +52,37 @@ def has_editable_snapshot(snapshot) -> bool:
 
 
 def supported_keys(snapshot) -> set:
-    """Keys the compatibility save is allowed to write (supported field kinds)."""
+    """Keys the compatibility save is allowed to write: supported kind, page
+    mode, not shared/global. Static/shared and unknown-mode fields are excluded
+    so a page edit can never alter content shown on other pages."""
     out = set()
     for f in (snapshot or {}).get('fields') or []:
         key = f.get('key')
-        if key and _kind(f) in SUPPORTED_KINDS:
+        if key and is_editable(f):
             out.add(key)
     return out
+
+
+# Server-side type contract per field kind. A submitted value must match, so a
+# rich-text/list/nested value can never be silently coerced to the wrong type.
+def valid_type(kind: str, value) -> bool:
+    k = (kind or '').lower()
+    if value is None:
+        return True  # clearing a field is allowed
+    if k == 'number':
+        return isinstance(value, (int, float)) and not isinstance(value, bool)
+    if k in ('boolean', 'checkbox'):
+        return isinstance(value, bool)
+    if k in ('repeater', 'list'):
+        return isinstance(value, (list, dict))
+    if k in ('text', 'string', 'textarea', 'longtext', 'html', 'richtext', 'link', 'url', 'image', 'media'):
+        return isinstance(value, str)
+    return True
+
+
+def field_map(snapshot) -> dict:
+    """key -> field definition, for validation/lookup."""
+    return {f['key']: f for f in (snapshot or {}).get('fields') or [] if f.get('key')}
 
 
 def build_schema(snapshot, values) -> dict:
@@ -73,6 +121,8 @@ def build_schema(snapshot, values) -> dict:
             'label': f.get('label') or key,
             'kind': kind,
             'supported': kind in SUPPORTED_KINDS,
+            'editable': is_editable(f),          # writable per-page (kind ok, page mode, not shared)
+            'shared': is_shared(f),              # static/global/shared -> read-only here
             'mode': f.get('mode'),               # static / page / global
             'global_key': f.get('global_key'),   # shared/global content reference
             'section_id': f.get('section_id'),

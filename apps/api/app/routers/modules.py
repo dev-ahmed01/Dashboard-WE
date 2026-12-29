@@ -30,7 +30,8 @@ from ..deps import audit, fail
 from ..models import ModulePage, ModulePublication, User, utcnow
 from ..render import render_page_html
 from ..security import admin, current_user
-from ..legacy_editor import build_schema, has_editable_snapshot, merge_values, supported_keys
+from ..legacy_editor import (build_schema, field_map, has_editable_snapshot, is_shared,
+                             merge_values, supported_keys, valid_type)
 
 router = APIRouter()
 SLUG_RE = re.compile(r'^[a-z0-9]+(?:-[a-z0-9]+)*$')
@@ -465,7 +466,14 @@ def save_legacy_page(name: str, page_id: int, payload: LegacyEditInput,
     SEO changes only when explicitly provided. Archived or unsupported pages stay
     423-locked, so legacy content and publication snapshots can never be lost or
     overwritten here."""
-    p = db.get(ModulePage, page_id)
+    # Acquire a row-level lock FIRST (SELECT ... FOR UPDATE on Postgres) so the
+    # check-then-write below is atomic: a concurrent editor blocks here until we
+    # commit, then sees our updated_at and is rejected with 409. On engines
+    # without row locks (SQLite) writes are already serialized.
+    locked = db.execute(
+        select(ModulePage).where(ModulePage.id == page_id).with_for_update()
+    ).scalar_one_or_none()
+    p = locked
     if not p or p.module_name != name or p.deleted_at is not None:
         fail(404, 'Page not found')
     if getattr(p, 'legacy_page_id', None) is not None and p.legacy_page_id in _archived_legacy_ids(db):
@@ -473,10 +481,22 @@ def save_legacy_page(name: str, page_id: int, payload: LegacyEditInput,
     snapshot = getattr(p, 'template_snapshot', None)
     if not (_is_legacy_backed(p) and has_editable_snapshot(snapshot)):
         fail(423, LEGACY_LOCK_MESSAGE)
-    # Optimistic concurrency: refuse if the page changed since it was loaded.
+    # Optimistic concurrency, re-checked UNDER the lock (not before it).
     if payload.expected_updated_at != p.updated_at.isoformat():
         fail(409, 'This page was modified since you opened it; reload and reapply your changes.')
-    allowed = supported_keys(snapshot)
+    allowed = supported_keys(snapshot)          # page-mode, non-shared, supported kinds only
+    fmap = field_map(snapshot)
+    # Reject edits to fields that aren't writable per-page (unknown, unsupported,
+    # static/global/shared) and values whose JSON type doesn't match the field.
+    for key, value in (payload.values or {}).items():
+        f = fmap.get(key)
+        if key not in allowed:
+            if f is not None and is_shared(f):
+                fail(422, 'Field %s is shared/static content and cannot be edited from a single page' % key)
+            fail(422, 'Field %s is not an editable field on this page' % key)
+        kind = (f.get('kind') or f.get('type') or 'text')
+        if not valid_type(kind, value):
+            fail(422, 'Field %s expects a %s value' % (key, kind))
     try:
         merged = merge_values(p.values or {}, payload.values, allowed)
     except KeyError as exc:
@@ -497,3 +517,38 @@ def save_legacy_page(name: str, page_id: int, payload: LegacyEditInput,
         'schema': build_schema(getattr(p, 'template_snapshot', None), p.values or {}),
         'concurrency_token': p.updated_at.isoformat(),
     }
+
+
+@router.get('/api/modules/{name}/pages/{page_id}/legacy-preview')
+def legacy_preview(name: str, page_id: int, db: Session = Depends(get_db),
+                   user: User = Depends(admin)):
+    """Authenticated DRAFT preview rendered from the page's ORIGINAL template
+    HTML (object storage). Read-only: it changes no public content and never
+    publishes. Fails safe -- if the template or object storage is unavailable it
+    returns available=false with a reason and no HTML, rather than a generic
+    layout. Not available for archived pages."""
+    from ..legacy_render import fetch_template_html, render_preview, safe_object_key
+    p = db.get(ModulePage, page_id)
+    if not p or p.module_name != name or p.deleted_at is not None:
+        fail(404, 'Page not found')
+    snapshot = getattr(p, 'template_snapshot', None)
+    if not (_is_legacy_backed(p) and has_editable_snapshot(snapshot)):
+        return {'available': False, 'reason': 'not_a_legacy_template_page', 'html': None, 'warnings': []}
+    archived = (getattr(p, 'legacy_page_id', None) is not None
+                and p.legacy_page_id in _archived_legacy_ids(db))
+    object_key = snapshot.get('object_key') if isinstance(snapshot, dict) else None
+    if not safe_object_key(object_key):
+        return {'available': False, 'reason': 'no_safe_template_object_key', 'html': None,
+                'warnings': [], 'object_key': object_key, 'archived': archived}
+    template_html = fetch_template_html(object_key)
+    if template_html is None:
+        return {'available': False, 'reason': 'template_html_unavailable', 'html': None,
+                'warnings': [], 'object_key': object_key, 'archived': archived}
+    html, warnings = render_preview(template_html, snapshot, p.values or {})
+    if html is None:
+        return {'available': False, 'reason': 'render_failed', 'html': None,
+                'warnings': warnings, 'object_key': object_key, 'archived': archived}
+    return {'available': True, 'html': html, 'warnings': warnings,
+            'object_key': object_key, 'archived': archived,
+            'note': 'Compatibility draft preview from the original template. '
+                    'Not verified against the live site and not a publish.'}
