@@ -18,9 +18,7 @@ from .db import SessionLocal
 from .security import seed_admin
 from .storage import ObjectStore
 
-from .routers import (health, auth, users, overview, templates, official,
-    pages, live, seo, shared, media, redirects, leads, publishing, properties,
-    categories, modules)
+from .routers import health, auth, users, leads, modules
 
 
 @asynccontextmanager
@@ -42,5 +40,5 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title='Workspace by Emlen Page Manager API', version='10.0', lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=[get_settings().cors_origin], allow_methods=['GET','POST','PUT','PATCH','DELETE'], allow_headers=['Authorization','Content-Type'])
 
-for _router_module in (health, auth, users, overview, templates, official, pages, live, seo, shared, media, redirects, leads, publishing, properties, categories, modules):
+for _router_module in (health, auth, users, leads, modules):
     app.include_router(_router_module.router)

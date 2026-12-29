@@ -43,18 +43,23 @@ jobs:
           alembic upgrade head
           python3 - <<'PY'
           import sqlite3
+          # After the 0012 purge, only the current system's tables remain.
           expected = {
-              "users", "templates", "shared_content", "redirects", "media",
-              "pages", "publications", "audit_log",
-              "lead_submissions", "template_revisions", "properties",
-              "categories", "modules", "module_pages", "module_publications",
+              "users", "audit_log", "lead_submissions",
+              "modules", "module_pages", "module_publications",
+          }
+          legacy_gone = {
+              "templates", "pages", "publications", "template_revisions",
+              "shared_content", "redirects", "media", "properties", "categories",
           }
           con = sqlite3.connect("/tmp/ci_migration_check.sqlite")
           tables = {r[0] for r in con.execute(
               "select name from sqlite_master where type='table'")}
           missing = expected - tables
           assert not missing, f"migration chain did not create: {missing}"
-          print(f"OK: alembic upgrade head created all {len(expected)} expected tables")
+          still_there = legacy_gone & tables
+          assert not still_there, f"purge 0012 left legacy tables behind: {still_there}"
+          print(f"OK: {len(expected)} current tables present, legacy tables dropped")
           PY
           # Re-running the chain against an already-migrated database must
           # be a safe no-op -- this is the same idempotency property each
