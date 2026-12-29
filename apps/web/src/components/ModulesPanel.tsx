@@ -1,10 +1,17 @@
 import {useEffect, useState} from 'react'
-import {Boxes, Plus, RefreshCw, Trash2, ArrowLeft, Save, Upload, Eye} from 'lucide-react'
+import {Boxes, Plus, RefreshCw, Trash2, ArrowLeft, Save, Upload, Eye, Lock} from 'lucide-react'
 
 type Field = {name: string; label: string; type: string}
 type Column = {name: string; type: string}
 type Module = {name: string; label: string; singleton: boolean; table: string; admin_form: Field[]; field_count: number; page_count: number}
-type PageRow = {id: number; module: string; title: string; slug: string; values: Record<string, unknown>; status: string}
+type PageRow = {
+  id: number; module: string; title: string; slug: string
+  values: Record<string, unknown>; status: string
+  legacy_page_id?: number | null
+  legacy_locked?: boolean
+  seo?: Record<string, unknown> | null
+  template_snapshot?: Record<string, unknown> | null
+}
 type Pub = {is_published: boolean; version: number; public_path: string | null; published_at: string | null; bytes: number; html: string | null}
 type PageDetail = {page: PageRow; fields: Field[]; columns: Column[]; publication: Pub}
 type Props = {
@@ -34,6 +41,8 @@ export default function ModulesPanel({busy, isAdmin, action, api, json, notify, 
   const [pub, setPub] = useState<Pub | null>(null)
   const [preview, setPreview] = useState(false)
   const [adding, setAdding] = useState(false)
+  const [locked, setLocked] = useState(false)          // legacy-backed page: read-only
+  const [meta, setMeta] = useState<PageRow | null>(null) // full page (seo, template, legacy id)
 
   function loadMods() {
     return api<Module[]>('/api/modules').then(m => {
@@ -76,13 +85,17 @@ export default function ModulesPanel({busy, isAdmin, action, api, json, notify, 
       setOpenId(id); setAdding(false); setPreview(false)
       setFields(d.fields); setColumns(d.columns || [])
       setTitle(d.page.title); setSlug(d.page.slug); setStatus(d.page.status); setPub(d.publication)
-      setVals(Object.fromEntries(d.fields.map(f => [f.name, String(d.page.values?.[f.name] ?? '')])))
+      setLocked(!!d.page.legacy_locked); setMeta(d.page)
+      // Preserve EVERY stored value, including keys that are no longer in the
+      // module manifest (legacy fields) -- never discard them.
+      const keys = new Set<string>([...d.fields.map(f => f.name), ...Object.keys(d.page.values || {})])
+      setVals(Object.fromEntries([...keys].map(k => [k, String((d.page.values as Record<string, unknown>)?.[k] ?? '')])))
     }).catch(() => {})
   }
-  function back() { setOpenId(null); setAdding(false); setPreview(false) }
+  function back() { setOpenId(null); setAdding(false); setPreview(false); setLocked(false); setMeta(null) }
 
   function publish() {
-    if (openId == null) return
+    if (openId == null || locked) return
     action(async () => {
       const r = await api<{page: PageRow; publication: Pub}>(`/api/modules/${sel}/pages/${openId}/publish`, {method: 'POST'})
       setPub(r.publication); setStatus(r.page.status)
@@ -98,18 +111,24 @@ export default function ModulesPanel({busy, isAdmin, action, api, json, notify, 
     })
   }
   function save() {
-    if (openId == null) return
+    if (openId == null || locked) return
     action(async () => {
       await api(`/api/modules/${sel}/pages/${openId}`, {method: 'PATCH', body: json({title, values: clean(vals)})})
       notify('Saved'); refresh()
     })
   }
   function del(id: number) {
+    if (locked) return
     if (!window.confirm('Delete this page?')) return
     action(async () => { await api(`/api/modules/${sel}/pages/${id}`, {method: 'DELETE'}); notify('Deleted'); back(); refresh() })
   }
 
   const formFields = adding ? (mod?.admin_form || []) : fields
+  // Stored value keys that are no longer in the module manifest -- preserved and
+  // shown (read-only) rather than discarded.
+  const legacyExtraKeys = (!adding && openId != null)
+    ? Object.keys(vals).filter(k => !formFields.some(f => f.name === k))
+    : []
 
   return <>
     <div className="page-top">
@@ -134,7 +153,12 @@ export default function ModulesPanel({busy, isAdmin, action, api, json, notify, 
           : (openId != null || adding) ? <>
             <button type="button" className="quiet-action" onClick={back}><ArrowLeft size={14}/> Back to {mod.label}</button>
             <h2 style={{marginTop: '8px'}}>{adding ? `New ${mod.label} page` : title || 'Edit page'}</h2>
+            {!adding && locked && <div className="alert" role="status" style={{display: 'flex', gap: '8px', alignItems: 'flex-start', margin: '10px 0', padding: '12px 14px', border: '1px solid #e0b000', background: '#fff8e1', borderRadius: '8px', fontSize: '13px'}}>
+              <Lock size={16} style={{flex: '0 0 auto', marginTop: '1px'}}/>
+              <span><strong>Protected legacy page.</strong> This page is backed by preserved legacy content and is read-only until it's migrated to native module fields. Its content, SEO, template information and publication snapshots are kept; editing, deleting and republishing are disabled.</span>
+            </div>}
             {!adding && <div className="detail-grid" style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))', gap: '10px', margin: '10px 0 16px', padding: '12px', border: '1px solid var(--line,#e5e5e5)', borderRadius: '8px', fontSize: '13px'}}>
+              {meta?.legacy_page_id != null && <div><div className="small-label">LEGACY PAGE ID</div><code>{meta.legacy_page_id}</code></div>}
               <div><div className="small-label">SLUG</div><code>/{slug}/</code></div>
               <div><div className="small-label">STATUS</div><span className={`status ${status}`}>{status}</span></div>
               <div><div className="small-label">DB TABLE</div><code>{mod.table || '—'}</code></div>
@@ -143,21 +167,32 @@ export default function ModulesPanel({busy, isAdmin, action, api, json, notify, 
               {pub?.is_published && <div><div className="small-label">STATIC FILE</div><code>{pub.public_path}</code></div>}
               {pub?.published_at && <div><div className="small-label">LAST PUBLISH</div>{new Date(pub.published_at).toLocaleString()}</div>}
             </div>}
-            <label style={{display: 'block', margin: '8px 0'}}>Page title<input value={title} onChange={e => setTitle(e.target.value)} style={{width: '100%'}}/></label>
+            <label style={{display: 'block', margin: '8px 0'}}>Page title<input value={title} readOnly={locked} onChange={e => setTitle(e.target.value)} style={{width: '100%'}}/></label>
             {formFields.map(f => <label key={f.name} style={{display: 'block', margin: '10px 0'}}>
               {f.label} <span style={{opacity: .5, fontSize: '11px'}}>({f.type}) · column <code>{f.name}</code></span>
               {f.type === 'textarea' || f.type === 'repeater'
-                ? <textarea value={vals[f.name] || ''} onChange={e => setVals({...vals, [f.name]: e.target.value})} rows={f.type === 'repeater' ? 4 : 3} style={{width: '100%'}} placeholder={f.type === 'repeater' ? 'One item per line, or JSON' : ''}/>
+                ? <textarea value={vals[f.name] || ''} readOnly={locked} onChange={e => setVals({...vals, [f.name]: e.target.value})} rows={f.type === 'repeater' ? 4 : 3} style={{width: '100%'}} placeholder={f.type === 'repeater' ? 'One item per line, or JSON' : ''}/>
                 : f.type === 'checkbox'
-                  ? <input type="checkbox" checked={vals[f.name] === 'true'} onChange={e => setVals({...vals, [f.name]: e.target.checked ? 'true' : ''})}/>
-                  : <input value={vals[f.name] || ''} onChange={e => setVals({...vals, [f.name]: e.target.value})} style={{width: '100%'}}/>}
+                  ? <input type="checkbox" checked={vals[f.name] === 'true'} disabled={locked} onChange={e => setVals({...vals, [f.name]: e.target.checked ? 'true' : ''})}/>
+                  : <input value={vals[f.name] || ''} readOnly={locked} onChange={e => setVals({...vals, [f.name]: e.target.value})} style={{width: '100%'}}/>}
             </label>)}
+            {!adding && legacyExtraKeys.length > 0 && <div style={{margin: '12px 0', padding: '12px', border: '1px dashed #c9a100', borderRadius: '8px'}}>
+              <div className="small-label">LEGACY FIELDS (kept, not in the current module manifest)</div>
+              {legacyExtraKeys.map(k => <label key={k} style={{display: 'block', margin: '8px 0'}}>
+                <code>{k}</code>
+                <textarea value={vals[k] || ''} readOnly rows={2} style={{width: '100%'}}/>
+              </label>)}
+            </div>}
+            {!adding && locked && (meta?.seo || meta?.template_snapshot) && <div style={{margin: '12px 0', padding: '12px', border: '1px solid var(--line,#e5e5e5)', borderRadius: '8px', fontSize: '12px'}}>
+              {meta?.seo && <><div className="small-label">SEO METADATA</div><pre style={{whiteSpace: 'pre-wrap', margin: '4px 0 10px'}}>{json(meta.seo)}</pre></>}
+              {meta?.template_snapshot && <><div className="small-label">TEMPLATE SNAPSHOT</div><pre style={{whiteSpace: 'pre-wrap', margin: '4px 0 0'}}>{json(meta.template_snapshot)}</pre></>}
+            </div>}
             <div style={{display: 'flex', gap: '8px', marginTop: '12px', flexWrap: 'wrap'}}>
-              {adding ? <button type="button" className="row-action" disabled={busy || !title.trim()} onClick={create}><Plus size={15}/> Create page</button>
-                : <button type="button" className="row-action" disabled={busy} onClick={save}><Save size={15}/> Save</button>}
-              {openId != null && isAdmin && <button type="button" className="row-action" disabled={busy} onClick={publish}><Upload size={15}/> {pub?.is_published ? 'Republish' : 'Publish'}</button>}
+              {!locked && (adding ? <button type="button" className="row-action" disabled={busy || !title.trim()} onClick={create}><Plus size={15}/> Create page</button>
+                : <button type="button" className="row-action" disabled={busy} onClick={save}><Save size={15}/> Save</button>)}
+              {!locked && openId != null && isAdmin && <button type="button" className="row-action" disabled={busy} onClick={publish}><Upload size={15}/> {pub?.is_published ? 'Republish' : 'Publish'}</button>}
               {!adding && pub?.html && <button type="button" className="quiet-action" onClick={() => setPreview(p => !p)}><Eye size={15}/> {preview ? 'Hide preview' : 'Preview static'}</button>}
-              {openId != null && isAdmin && <button type="button" className="quiet-action danger" onClick={() => del(openId)}><Trash2 size={15}/> Delete</button>}
+              {!locked && openId != null && isAdmin && <button type="button" className="quiet-action danger" onClick={() => del(openId)}><Trash2 size={15}/> Delete</button>}
             </div>
             {!adding && preview && pub?.html && <iframe title="Published preview" srcDoc={pub.html} style={{width: '100%', height: '420px', marginTop: '14px', border: '1px solid var(--line,#e5e5e5)', borderRadius: '8px', background: '#fff'}}/>}
           </> : <>
@@ -169,8 +204,9 @@ export default function ModulesPanel({busy, isAdmin, action, api, json, notify, 
               <div className="list-header"><span>No.</span><span>Page</span><span>URL</span><span>Status</span><span>Action</span></div>
               {pages.map((p, i) => <div className="list-row" key={p.id}>
                 <span className="number">{String(i + 1).padStart(2, '0')}</span>
-                <strong>{p.title}</strong><span>/{p.slug}/</span><span className={`status ${p.status}`}>{p.status}</span>
-                <div className="row-actions"><button type="button" className="quiet-action" onClick={() => openPage(p.id)}>Open</button></div>
+                <strong>{p.title}{p.legacy_locked && <span title="Legacy-backed, read-only" style={{marginLeft: 6, color: '#b8860b', fontSize: '11px'}}><Lock size={11} style={{verticalAlign: '-1px'}}/> legacy</span>}</strong>
+                <span>/{p.slug}/</span><span className={`status ${p.status}`}>{p.status}</span>
+                <div className="row-actions"><button type="button" className="quiet-action" onClick={() => openPage(p.id)}>{p.legacy_locked ? 'View' : 'Open'}</button></div>
               </div>)}
               {!pages.length && <div className="empty">No pages yet in this module.</div>}
             </div>

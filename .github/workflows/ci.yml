@@ -82,6 +82,9 @@ jobs:
       - name: Build frontend
         working-directory: apps/web
         run: npm run build
+      - name: Run frontend tests
+        working-directory: apps/web
+        run: npm test
       - name: Validate WE shared-host Compose has no published DB, storage or app ports
         run: |
           cp .env.example .env
