@@ -6,16 +6,18 @@ const SCHEMA = {
   name: 'Solution', version: 3, object_key: 'templates/solution.html', field_count: 4, saved_count: 1,
   sections: [
     {id: 'hero', name: 'Hero', order: 0, fields: [
-      {key: 'section_1_field_1', label: 'Hero heading', kind: 'text', supported: true, section_id: 'hero',
+      {key: 'section_1_field_1', label: 'Hero heading', kind: 'text', supported: true, editable: true, shared: false, section_id: 'hero',
        default: 'Default heading', has_saved: true, value: 'Saved heading'},
     ]},
     {id: 'body', name: 'Body', order: 1, fields: [
-      {key: 'section_2_field_3', label: 'Body HTML', kind: 'html', supported: true, section_id: 'body',
+      {key: 'section_2_field_3', label: 'Body HTML', kind: 'html', supported: true, editable: true, shared: false, section_id: 'body',
        default: 'Default body copy', has_saved: false, value: null},
-      {key: 'section_3_field_5', label: 'Benefits', kind: 'repeater', supported: true, section_id: 'body',
+      {key: 'section_3_field_5', label: 'Benefits', kind: 'repeater', supported: true, editable: true, shared: false, section_id: 'body',
        default: null, has_saved: true, value: [{t: 'a'}, {t: 'b'}]},
-      {key: '__design__', label: 'Design blob', kind: 'json', supported: false, section_id: 'body',
+      {key: '__design__', label: 'Design blob', kind: 'json', supported: false, editable: false, shared: false, section_id: 'body',
        default: null, has_saved: true, value: {raw: 1}},
+      {key: 'footer_note', label: 'Footer', kind: 'text', supported: true, editable: false, shared: true, section_id: 'body',
+       mode: 'global', default: null, has_saved: true, value: 'Shared footer'},
     ]},
   ],
   unknown_fields: [{key: 'legacy_only_key', value: {nested: [1, 2]}}],
@@ -95,3 +97,43 @@ describe('LegacyEditor', () => {
     expect((screen.getByText('Save draft').closest('button') as HTMLButtonElement).disabled).toBe(true)
   })
 })
+
+  it('shared/global field is read-only and never submitted', async () => {
+    let body: any = null
+    const api = makeApi(b => { body = b })
+    renderEditor(api)
+    const shared = await screen.findByDisplayValue('Shared footer')
+    expect((shared as HTMLTextAreaElement).readOnly).toBe(true)
+    expect(screen.getAllByText(/shared — edit elsewhere/i).length).toBeGreaterThan(0)
+    // editing a page field + saving must not carry the shared field
+    fireEvent.change(screen.getByDisplayValue('Saved heading'), {target: {value: 'X'}})
+    fireEvent.click(screen.getByText('Save draft'))
+    await waitFor(() => expect(body).not.toBeNull())
+    expect('footer_note' in body.values).toBe(false)
+  })
+
+  it('SEO edits are sent as seo only when changed', async () => {
+    let body: any = null
+    const api = makeApi(b => { body = b })
+    renderEditor(api)
+    await screen.findByDisplayValue('Saved heading')
+    const descInput = screen.getByText(/seo.description/i).closest('label')!.querySelector('textarea')!
+    fireEvent.change(descInput, {target: {value: 'New meta description'}})
+    fireEvent.click(screen.getByText('Save draft'))
+    await waitFor(() => expect(body).not.toBeNull())
+    expect(body.seo.description).toBe('New meta description')
+    expect(body.seo.title).toBe('VO')   // preserved existing seo key
+  })
+
+  it('draft preview shows a fail-safe message when the template is unavailable', async () => {
+    const api = vi.fn(async (path: string) => {
+      if (path.endsWith('/legacy-editor')) return EDITOR
+      if (path.endsWith('/legacy-preview')) return {available: false, html: null, reason: 'template_html_unavailable', warnings: []}
+      return {}
+    })
+    renderEditor(api as never)
+    await screen.findByDisplayValue('Saved heading')
+    fireEvent.click(screen.getByText('Preview draft'))
+    expect(await screen.findByText(/Preview unavailable/i)).toBeTruthy()
+    expect(screen.getByText(/never falls back to a generic layout/i)).toBeTruthy()
+  })

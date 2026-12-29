@@ -1,11 +1,13 @@
 import {useEffect, useState} from 'react'
-import {ArrowLeft, Save, Lock, RotateCcw} from 'lucide-react'
+import {ArrowLeft, Save, Lock, RotateCcw, Eye} from 'lucide-react'
 
 type SchemaField = {
   key: string; label: string; kind: string; supported: boolean
+  editable: boolean; shared: boolean
   mode?: string | null; global_key?: string | null; section_id?: string | null
   default?: unknown; has_saved: boolean; value: unknown
 }
+type PreviewResult = {available: boolean; html: string | null; reason?: string; warnings: string[]; note?: string}
 type SchemaSection = {id: string; name: string; order: number; fields: SchemaField[]}
 type EditorSchema = {
   name?: string | null; version?: number | null; object_key?: string | null
@@ -41,14 +43,26 @@ export default function LegacyEditor({moduleName, pageId, busy, api, json, notif
   const [edited, setEdited] = useState<Record<string, string>>({})
   const [dirty, setDirty] = useState<Set<string>>(new Set())
   const [token, setToken] = useState('')
+  const [seo, setSeo] = useState<Record<string, unknown>>({})
+  const [seoDirty, setSeoDirty] = useState(false)
+  const [preview, setPreview] = useState<PreviewResult | null>(null)
+  const [previewing, setPreviewing] = useState(false)
 
   function load() {
     api<EditorResponse>(`/api/modules/${moduleName}/pages/${pageId}/legacy-editor`).then(d => {
       setData(d); setToken(d.concurrency_token); setTitle(d.page.title)
+      setSeo((d.seo || {}) as Record<string, unknown>); setSeoDirty(false); setPreview(null)
       const seed: Record<string, string> = {}
       for (const s of d.schema.sections) for (const f of s.fields) seed[f.key] = f.has_saved ? toText(f.value) : ''
       setEdited(seed); setDirty(new Set())
     }).catch(() => {})
+  }
+  function setSeoField(k: string, v: string) { setSeo(s => ({...s, [k]: v})); setSeoDirty(true) }
+  function runPreview() {
+    setPreviewing(true)
+    api<PreviewResult>(`/api/modules/${moduleName}/pages/${pageId}/legacy-preview`)
+      .then(setPreview).catch(() => setPreview({available: false, html: null, reason: 'request_failed', warnings: []}))
+      .finally(() => setPreviewing(false))
   }
   useEffect(load, [pageId, moduleName]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -69,7 +83,7 @@ export default function LegacyEditor({moduleName, pageId, busy, api, json, notif
     const out: Record<string, unknown> = {}
     for (const key of dirty) {
       const f = fieldByKey(key)
-      if (!f || !f.supported) continue
+      if (!f || !f.editable) continue   // shared/static/unsupported never submitted
       const raw = edited[key]
       const wantsJson = STRUCTURED.has(f.kind) || (f.value !== null && typeof f.value === 'object')
       if (f.kind === 'number') { out[key] = raw === '' ? null : Number(raw); continue }
@@ -85,12 +99,14 @@ export default function LegacyEditor({moduleName, pageId, busy, api, json, notif
     if (!data || !data.editable) return
     const values = buildValues()
     if (values === null) return
+    const payload: Record<string, unknown> = {values, expected_updated_at: token, title}
+    if (seoDirty) payload.seo = seo
     action(async () => {
       try {
         const r = await api<{page: PageRow; concurrency_token: string}>(
           `/api/modules/${moduleName}/pages/${pageId}/legacy`,
-          {method: 'PATCH', body: json({values, expected_updated_at: token, title})})
-        setToken(r.concurrency_token); setDirty(new Set())
+          {method: 'PATCH', body: json(payload)})
+        setToken(r.concurrency_token); setDirty(new Set()); setSeoDirty(false); setPreview(null)
         notify('Saved'); onSaved()
       } catch (e) {
         const msg = String((e as Error).message || '')
@@ -129,9 +145,10 @@ export default function LegacyEditor({moduleName, pageId, busy, api, json, notif
       <legend style={{padding: '0 6px', fontSize: '13px', fontWeight: 600}}>{sec.name}</legend>
       {sec.fields.map(f => {
         const common = {value: edited[f.key] ?? '', style: {width: '100%'}}
-        const hint = <span style={{opacity: .55, fontSize: '11px'}}> ({f.kind}){f.global_key ? ' · shared' : ''} · <code>{f.key}</code>{!f.has_saved && f.default != null ? ' · default (not saved)' : ''}</span>
-        if (!f.supported) return <label key={f.key} style={{display: 'block', margin: '10px 0'}}>
-          {f.label}{hint} <span style={{color: '#b8860b', fontSize: '11px'}}><Lock size={10}/> read-only</span>
+        const hint = <span style={{opacity: .55, fontSize: '11px'}}> ({f.kind}){f.shared ? ' · shared/static' : ''} · <code>{f.key}</code>{!f.has_saved && f.default != null ? ' · default (not saved)' : ''}</span>
+        // Not editable per-page: unsupported kind, or static/global/shared content.
+        if (!f.editable) return <label key={f.key} style={{display: 'block', margin: '10px 0'}}>
+          {f.label}{hint} <span style={{color: '#b8860b', fontSize: '11px'}}><Lock size={10}/> {f.shared ? 'shared — edit elsewhere' : 'read-only'}</span>
           <textarea readOnly rows={2} value={toText(f.has_saved ? f.value : f.default)} style={{width: '100%', background: '#faf7ec'}}/>
         </label>
         if (f.kind === 'boolean' || f.kind === 'checkbox') return <label key={f.key} style={{display: 'block', margin: '10px 0'}}>
@@ -154,14 +171,40 @@ export default function LegacyEditor({moduleName, pageId, busy, api, json, notif
       </label>)}
     </div>}
 
-    {(data.seo) && <div style={{margin: '12px 0', padding: '12px', border: '1px solid var(--line,#e5e5e5)', borderRadius: '8px', fontSize: '12px'}}>
-      <div className="small-label">SEO METADATA (preserved — edited only via supported SEO fields)</div>
-      <pre style={{whiteSpace: 'pre-wrap', margin: '4px 0 0'}}>{json(data.seo)}</pre>
-    </div>}
+    <fieldset style={{margin: '14px 0', padding: '12px', border: '1px solid var(--line,#e5e5e5)', borderRadius: '8px'}}>
+      <legend style={{padding: '0 6px', fontSize: '13px', fontWeight: 600}}>SEO</legend>
+      {(['title', 'description', 'canonical'] as const).map(k => <label key={k} style={{display: 'block', margin: '8px 0'}}>
+        {k[0].toUpperCase() + k.slice(1)} <code style={{opacity: .55, fontSize: '11px'}}>seo.{k}</code>
+        {k === 'description'
+          ? <textarea value={String(seo[k] ?? '')} rows={2} onChange={e => setSeoField(k, e.target.value)} style={{width: '100%'}}/>
+          : <input value={String(seo[k] ?? '')} onChange={e => setSeoField(k, e.target.value)} style={{width: '100%'}}/>}
+      </label>)}
+      {Object.keys(seo).some(k => !['title', 'description', 'canonical'].includes(k)) &&
+        <div style={{fontSize: '11px', opacity: .6, marginTop: '4px'}}>Other preserved SEO keys are kept unchanged on save.</div>}
+    </fieldset>
+
+    <fieldset style={{margin: '14px 0', padding: '12px', border: '1px solid var(--line,#e5e5e5)', borderRadius: '8px'}}>
+      <legend style={{padding: '0 6px', fontSize: '13px', fontWeight: 600}}>Publication history</legend>
+      {data.publication?.is_published
+        ? <div style={{fontSize: '13px'}}>Latest stored snapshot <strong>v{data.publication.version}</strong>
+            {data.publication.published_at ? ` · ${new Date(data.publication.published_at).toLocaleString()}` : ''}
+            <div style={{fontSize: '11px', opacity: .65, marginTop: '2px'}}>Snapshot of a past render — not proof the page is live now. Publishing legacy pages to the live site is disabled pending template-parity verification.</div></div>
+        : <div style={{fontSize: '13px', opacity: .7}}>No publication snapshots recorded.</div>}
+    </fieldset>
 
     <div style={{display: 'flex', gap: '8px', marginTop: '12px', flexWrap: 'wrap'}}>
-      <button type="button" className="row-action" disabled={busy || dirty.size === 0} onClick={save}><Save size={15}/> Save draft</button>
-      <button type="button" className="quiet-action" disabled={busy || dirty.size === 0} onClick={load}><RotateCcw size={15}/> Discard changes</button>
+      <button type="button" className="row-action" disabled={busy || (dirty.size === 0 && !seoDirty)} onClick={save}><Save size={15}/> Save draft</button>
+      <button type="button" className="quiet-action" disabled={busy || (dirty.size === 0 && !seoDirty)} onClick={load}><RotateCcw size={15}/> Discard changes</button>
+      <button type="button" className="quiet-action" disabled={busy || previewing} onClick={runPreview}><Eye size={15}/> {previewing ? 'Rendering…' : 'Preview draft'}</button>
     </div>
+
+    {preview && (preview.available
+      ? <div style={{marginTop: '14px'}}>
+          <div className="small-label">DRAFT PREVIEW — original template, not live{preview.warnings.length ? ` · partial (${preview.warnings.length} field(s) not fully rendered)` : ''}</div>
+          <iframe title="Legacy draft preview" srcDoc={preview.html || ''} sandbox="" style={{width: '100%', height: '460px', marginTop: '6px', border: '1px solid var(--line,#e5e5e5)', borderRadius: '8px', background: '#fff'}}/>
+        </div>
+      : <div className="alert" role="status" style={{marginTop: '12px', padding: '12px 14px', border: '1px solid #e0b000', background: '#fff8e1', borderRadius: '8px', fontSize: '13px'}}>
+          Preview unavailable ({preview.reason || 'unknown'}). The original template HTML couldn't be rendered safely, so no preview is shown — this never falls back to a generic layout.
+        </div>)}
   </>
 }
