@@ -30,6 +30,7 @@ from ..deps import audit, fail
 from ..models import ModulePage, ModulePublication, User, utcnow
 from ..render import render_page_html
 from ..security import admin, current_user
+from ..legacy_editor import build_schema, has_editable_snapshot, merge_values, supported_keys
 
 router = APIRouter()
 SLUG_RE = re.compile(r'^[a-z0-9]+(?:-[a-z0-9]+)*$')
@@ -120,6 +121,15 @@ class PagePatch(BaseModel):
     status: str | None = Field(None, pattern=r'^(draft|published)$')
 
 
+class LegacyEditInput(BaseModel):
+    # Only the edited supported fields; merged into the stored values (never a
+    # whole-object replacement). expected_updated_at guards against lost updates.
+    values: dict = Field(default_factory=dict)
+    expected_updated_at: str
+    title: str | None = Field(None, min_length=1, max_length=200)
+    seo: dict | None = None  # only written when the user explicitly edits SEO
+
+
 def _slugify(text: str) -> str:
     return re.sub(r'[^a-z0-9]+', '-', text.lower()).strip('-')
 
@@ -168,7 +178,12 @@ def _page_json(p: ModulePage, legacy_archived: bool = False) -> dict:
             'seo': getattr(p, 'seo', None),
             'template_snapshot': getattr(p, 'template_snapshot', None),
             'legacy_locked': _is_legacy_backed(p),
-            'legacy_archived': legacy_archived}
+            'legacy_archived': legacy_archived,
+            # Editable through the legacy compatibility path: legacy-backed, not
+            # archived, and has a usable template snapshot. Everything else stays
+            # protected (read-only / 423).
+            'legacy_editable': (_is_legacy_backed(p) and not legacy_archived
+                                and has_editable_snapshot(getattr(p, 'template_snapshot', None)))}
 
 
 def _public_path(module: str, slug: str) -> str:
@@ -408,4 +423,77 @@ def legacy_metadata(name: str, page_id: int, db: Session = Depends(get_db),
         'publications_are_snapshots': True,
         'locked': True,
         'note': LEGACY_LOCK_MESSAGE,
+    }
+
+
+# ----------------------------------------------------------------- legacy editor
+
+@router.get('/api/modules/{name}/pages/{page_id}/legacy-editor')
+def legacy_editor(name: str, page_id: int, db: Session = Depends(get_db),
+                  user: User = Depends(admin)):
+    """The legacy-compatible editor schema for a legacy-backed page: editable
+    sections/fields built from its preserved template_snapshot, the saved values
+    (exact types), template defaults (display-only), and any unknown stored keys
+    (preserved, read-only). Archived or snapshot-less pages are returned
+    read-only (editable=false) and are never mutated here."""
+    p = db.get(ModulePage, page_id)
+    if not p or p.module_name != name or p.deleted_at is not None:
+        fail(404, 'Page not found')
+    archived = (getattr(p, 'legacy_page_id', None) is not None
+                and p.legacy_page_id in _archived_legacy_ids(db))
+    snapshot = getattr(p, 'template_snapshot', None)
+    editable = _is_legacy_backed(p) and not archived and has_editable_snapshot(snapshot)
+    return {
+        'page': _page_json(p, legacy_archived=archived),
+        'schema': build_schema(snapshot, p.values or {}),
+        'editable': editable,
+        'archived': archived,
+        'concurrency_token': p.updated_at.isoformat(),
+        'seo': getattr(p, 'seo', None),
+        'publication': _publication_json(_latest_publication(db, p.id)),
+        'note': None if editable else LEGACY_LOCK_MESSAGE,
+    }
+
+
+@router.patch('/api/modules/{name}/pages/{page_id}/legacy')
+def save_legacy_page(name: str, page_id: int, payload: LegacyEditInput,
+                     db: Session = Depends(get_db), user: User = Depends(admin)):
+    """Transactional, concurrency-safe partial edit of an eligible legacy page.
+
+    Merges only the edited supported fields into the stored values -- unrelated
+    keys keep their exact JSON types/values; template_snapshot is never touched;
+    SEO changes only when explicitly provided. Archived or unsupported pages stay
+    423-locked, so legacy content and publication snapshots can never be lost or
+    overwritten here."""
+    p = db.get(ModulePage, page_id)
+    if not p or p.module_name != name or p.deleted_at is not None:
+        fail(404, 'Page not found')
+    if getattr(p, 'legacy_page_id', None) is not None and p.legacy_page_id in _archived_legacy_ids(db):
+        fail(423, LEGACY_LOCK_MESSAGE)
+    snapshot = getattr(p, 'template_snapshot', None)
+    if not (_is_legacy_backed(p) and has_editable_snapshot(snapshot)):
+        fail(423, LEGACY_LOCK_MESSAGE)
+    # Optimistic concurrency: refuse if the page changed since it was loaded.
+    if payload.expected_updated_at != p.updated_at.isoformat():
+        fail(409, 'This page was modified since you opened it; reload and reapply your changes.')
+    allowed = supported_keys(snapshot)
+    try:
+        merged = merge_values(p.values or {}, payload.values, allowed)
+    except KeyError as exc:
+        fail(422, 'Field %s is not an editable field on this page' % exc.args[0])
+    changed = sorted(payload.values.keys())
+    p.values = merged
+    if payload.title is not None:
+        p.title = payload.title.strip()
+    if payload.seo is not None:                    # only on explicit SEO edit
+        p.seo = payload.seo
+    p.updated_at = utcnow()
+    audit(db, user, 'legacy_page_edit', str(p.id),
+          {'module': name, 'fields': changed, 'seo_edited': payload.seo is not None})
+    db.commit()
+    db.refresh(p)
+    return {
+        'page': _page_json(p),
+        'schema': build_schema(getattr(p, 'template_snapshot', None), p.values or {}),
+        'concurrency_token': p.updated_at.isoformat(),
     }
