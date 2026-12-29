@@ -309,9 +309,34 @@ def test_preview_renders_from_original_template(monkeypatch):
     body = r.json()
     assert body['available'] is True
     assert 'Hi &lt;b&gt;there&lt;/b&gt;' in body['html']  # escaped, not injected
+    assert body['coverage']['parity'] == 'ok'  # the one saved value was placed
 
 
 # ------------------------------------------------- renderer unit (pytest)
+
+def test_render_report_parity_is_honest():
+    """parity must be 'unknown' with no saved values, 'incomplete' when a saved
+    value's marker is absent, and 'ok' only when every saved value is placed."""
+    from app.legacy_render import render_preview
+    snap = {'fields': [
+        {'key': 'a', 'kind': 'text', 'marker': '[[A]]'},
+        {'key': 'b', 'kind': 'text', 'marker': '[[B]]'},
+        {'key': 'r', 'kind': 'repeater', 'marker': '[[R]]'},
+    ]}
+    # no saved values -> unknown (NOT a pass), even though 0 "missing" warnings
+    _, rep = render_preview('<x>[[A]]</x>', snap, {})
+    assert rep['coverage']['parity'] == 'unknown' and rep['coverage']['saved_fields'] == 0
+    # saved value whose marker is absent from the template -> incomplete
+    _, rep = render_preview('<x>no markers here</x>', snap, {'a': 'hi'})
+    assert rep['coverage']['parity'] == 'incomplete'
+    assert rep['coverage']['unresolved'][0]['key'] == 'a'
+    # saved repeater we cannot place -> incomplete (never silently ok)
+    _, rep = render_preview('<x>[[R]]</x>', snap, {'r': [{'t': 1}]})
+    assert rep['coverage']['parity'] == 'incomplete'
+    # every saved value placed -> ok
+    _, rep = render_preview('<x>[[A]][[B]]</x>', snap, {'a': 'hi', 'b': 'yo'})
+    assert rep['coverage']['parity'] == 'ok' and rep['coverage']['placed'] == 2
+
 
 def test_renderer_guards():
     from app.legacy_render import safe_object_key, sanitize_html
@@ -345,3 +370,23 @@ def test_concurrent_saves_one_wins_one_409(monkeypatch):
     with ThreadPoolExecutor(max_workers=2) as ex:
         codes = sorted(f.result() for f in [ex.submit(save, 'a'), ex.submit(save, 'b')])
     assert codes == [200, 409], codes
+
+
+# ------------------------------------------------- contract inspector (ops tool)
+
+def test_contract_inspector_detects_non_literal_binding():
+    """The server-side inspector must identify when templates bind by attribute
+    rather than literal markers -- the root cause of 'N missing markers'."""
+    import importlib.util
+    from pathlib import Path
+    path = Path(__file__).resolve().parents[3] / 'ops' / 'contabo' / 'inspect_template_contract.py'
+    if not path.exists():
+        import pytest
+        pytest.skip('inspector script not found at expected path')
+    spec = importlib.util.spec_from_file_location('ict', path)
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    pages = [{'slug': 'cat', 'template_html': '<h1 data-field="section_1_field_1">x</h1>',
+              'fields': [{'key': 'section_1_field_1', 'attr': 'section_1_field_1', 'tag': 'h1', 'marker': '[[m]]'}]}]
+    r = m.inspect(pages)
+    assert r['signal_totals']['literal_marker'] == 0   # literal-marker renderer would miss everything
+    assert r['dominant_mechanism'] == 'attr_value' and r['unbound_total'] == 0

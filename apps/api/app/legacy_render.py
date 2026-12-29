@@ -80,29 +80,61 @@ def _resolve(field: dict, values: dict, shared: dict | None):
 
 
 def render_preview(template_html, snapshot, values, shared=None):
-    """Return (html, warnings). html is None (fail safe) when the template is
-    missing/empty. Warnings flag markers that were absent or not fully rendered
-    (e.g. repeaters), so the UI can show the preview is partial."""
+    """Return (html, report). html is None (fail safe) when the template is
+    missing/empty.
+
+    `report` carries a HONEST coverage result, not a pass/fail that can be
+    faked by absence of data. For every field that HAS a saved page value we
+    record whether its marker was actually found and substituted:
+
+      coverage = {
+        saved_fields,            # page fields that have a saved value
+        placed,                  # of those, actually substituted into the HTML
+        unresolved: [{key,reason}],   # saved values the template did NOT place
+        parity: 'ok'|'incomplete'|'unknown',
+      }
+
+    parity is 'unknown' when there is nothing to place (saved_fields == 0) -- a
+    page with no saved values is NOT evidence of correct rendering. It is
+    'incomplete' whenever any saved value could not be placed (marker not found,
+    or a repeater we cannot render without the real template contract), and only
+    'ok' when every saved value was placed. Warnings are never suppressed.
+    """
     warnings = []
     if not template_html or not isinstance(template_html, str):
-        return None, ['template_unavailable']
+        return None, {'warnings': ['template_unavailable'],
+                      'coverage': {'saved_fields': 0, 'placed': 0, 'unresolved': [], 'parity': 'unknown'}}
     out = template_html
     values = values or {}
+    saved = placed = 0
+    unresolved = []
     for f in (snapshot or {}).get('fields') or []:
         key = f.get('key')
         marker = f.get('marker') or ('{{%s}}' % key)
-        if not marker or marker not in out:
-            if key in values:
-                warnings.append('marker_missing:%s' % key)
+        has_saved = (key in values) and not is_shared(f)
+        if has_saved:
+            saved += 1
+        found = bool(marker) and marker in out
+        if not found:
+            if has_saved:
+                unresolved.append({'key': key, 'reason': 'marker_not_found'})
+                warnings.append('marker_not_found:%s' % key)
             continue
         val, _used_default = _resolve(f, values, shared)
         if (f.get('kind') or '').lower() in ('repeater', 'list') and isinstance(val, (list, dict)):
+            # Cannot render a repeater faithfully without the real template's
+            # repeat contract -> report it as unresolved, never a silent pass.
             warnings.append('repeater_unrendered:%s' % key)
-            rendered = ''  # fail safe: do not inject structured JSON into HTML
-        else:
-            rendered = _render_value(f.get('kind') or 'text', val)
-        out = out.replace(marker, rendered)
-    return out, warnings
+            if has_saved:
+                unresolved.append({'key': key, 'reason': 'repeater_contract_unknown'})
+            continue
+        out = out.replace(marker, _render_value(f.get('kind') or 'text', val))
+        if has_saved:
+            placed += 1
+    parity = 'unknown' if saved == 0 else ('ok' if not unresolved else 'incomplete')
+    return out, {'warnings': warnings,
+                 'coverage': {'saved_fields': saved, 'placed': placed,
+                              'unresolved': unresolved, 'parity': parity}}
 
 
 def fetch_template_html(object_key):

@@ -544,11 +544,16 @@ def legacy_preview(name: str, page_id: int, db: Session = Depends(get_db),
     if template_html is None:
         return {'available': False, 'reason': 'template_html_unavailable', 'html': None,
                 'warnings': [], 'object_key': object_key, 'archived': archived}
-    html, warnings = render_preview(template_html, snapshot, p.values or {})
+    html, report = render_preview(template_html, snapshot, p.values or {})
+    coverage = report.get('coverage', {})
     if html is None:
         return {'available': False, 'reason': 'render_failed', 'html': None,
-                'warnings': warnings, 'object_key': object_key, 'archived': archived}
-    return {'available': True, 'html': html, 'warnings': warnings,
-            'object_key': object_key, 'archived': archived,
+                'warnings': report.get('warnings', []), 'coverage': coverage,
+                'object_key': object_key, 'archived': archived}
+    return {'available': True, 'html': html, 'warnings': report.get('warnings', []),
+            'coverage': coverage, 'object_key': object_key, 'archived': archived,
+            # parity != availability: a rendered preview whose saved values were
+            # not all placed is explicitly NOT verified.
             'note': 'Compatibility draft preview from the original template. '
-                    'Not verified against the live site and not a publish.'}
+                    'parity=%s. Not verified against the live site and not a publish.'
+                    % coverage.get('parity', 'unknown')}
