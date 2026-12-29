@@ -1,5 +1,6 @@
 import {useEffect, useState} from 'react'
-import {Boxes, Plus, RefreshCw, Trash2, ArrowLeft, Save, Upload, Eye, Lock, Archive} from 'lucide-react'
+import {Boxes, Plus, RefreshCw, Trash2, ArrowLeft, Save, Upload, Eye, Lock, Archive, Pencil} from 'lucide-react'
+import LegacyEditor from './LegacyEditor'
 
 type Field = {name: string; label: string; type: string}
 type Column = {name: string; type: string}
@@ -10,6 +11,7 @@ type PageRow = {
   legacy_page_id?: number | null
   legacy_locked?: boolean
   legacy_archived?: boolean
+  legacy_editable?: boolean
   seo?: Record<string, unknown> | null
   template_snapshot?: Record<string, unknown> | null
 }
@@ -56,6 +58,7 @@ export default function ModulesPanel({busy, isAdmin, action, api, json, notify, 
   const [archived, setArchived] = useState(false)        // backing legacy page is soft-deleted
   const [archivedPages, setArchivedPages] = useState<PageRow[]>([])
   const [showArchived, setShowArchived] = useState(false)
+  const [legacyEdit, setLegacyEdit] = useState(false)   // legacy compatibility editor open
 
   function loadMods() {
     return api<Module[]>('/api/modules').then(m => {
@@ -69,7 +72,7 @@ export default function ModulesPanel({busy, isAdmin, action, api, json, notify, 
 
   function loadPages(name: string) { api<PageRow[]>(`/api/modules/${name}/pages`).then(setPages).catch(() => {}) }
   function loadArchived(name: string) { api<PageRow[]>(`/api/modules/${name}/pages/archived`).then(setArchivedPages).catch(() => setArchivedPages([])) }
-  function resetPageState() { setOpenId(null); setAdding(false); setPreview(false); setLocked(false); setArchived(false); setMeta(null) }
+  function resetPageState() { setOpenId(null); setAdding(false); setPreview(false); setLocked(false); setArchived(false); setMeta(null); setLegacyEdit(false) }
   useEffect(() => {
     if (!sel) { setMod(null); setPages([]); setArchivedPages([]); return }
     api<Module>(`/api/modules/${sel}`).then(setMod).catch(() => {})
@@ -180,6 +183,10 @@ export default function ModulesPanel({busy, isAdmin, action, api, json, notify, 
       </nav></aside>}
       <section>
         {!mod ? <div className="empty">{external ? (sel ? 'Loading…' : 'Select a module or page from the left.') : (mods.length ? 'Select a module.' : 'Sync modules from the WE repo to begin.')}</div>
+          : (legacyEdit && openId != null) ? <LegacyEditor
+              moduleName={sel} pageId={openId} busy={busy} api={api} json={json} notify={notify} action={action}
+              onClose={() => setLegacyEdit(false)}
+              onSaved={() => { refresh(); openPage(openId) }}/>
           : (openId != null || adding) ? <>
             <button type="button" className="quiet-action" onClick={back}><ArrowLeft size={14}/> Back to {mod.label}</button>
             <h2 style={{marginTop: '8px'}}>{adding ? `New ${mod.label} page` : title || 'Edit page'}</h2>
@@ -187,7 +194,9 @@ export default function ModulesPanel({busy, isAdmin, action, api, json, notify, 
               <Lock size={16} style={{flex: '0 0 auto', marginTop: '1px'}}/>
               {archived
                 ? <span><strong>Archived legacy page.</strong> Its backing legacy page is soft-deleted, so this is <strong>not live</strong> and its public URL may no longer resolve. Any stored publication is a saved render snapshot, not proof the page is live. The record and snapshots are preserved for reference; it is read-only and cannot be reactivated or republished.</span>
-                : <span><strong>Protected legacy page.</strong> This page is backed by preserved legacy content and is read-only until it's migrated to native module fields. Its content, SEO, template information and publication snapshots are kept; editing, deleting and republishing are disabled.</span>}
+                : meta?.legacy_editable
+                  ? <span><strong>Legacy page.</strong> This page is backed by preserved legacy content. Use <strong>Edit content</strong> to open the legacy-compatible editor, which edits it safely through its original template fields. Its content, SEO, template snapshot and publication history are kept; the generic editor, delete and republish stay disabled.</span>
+                  : <span><strong>Protected legacy page.</strong> This page is backed by preserved legacy content and is read-only — its template snapshot has no editable fields, so it can't be opened in the compatibility editor yet. Its content, SEO, template information and publication snapshots are kept; editing, deleting and republishing are disabled.</span>}
             </div>}
             {!adding && <div className="detail-grid" style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))', gap: '10px', margin: '10px 0 16px', padding: '12px', border: '1px solid var(--line,#e5e5e5)', borderRadius: '8px', fontSize: '13px'}}>
               {meta?.legacy_page_id != null && <div><div className="small-label">LEGACY PAGE ID</div><code>{meta.legacy_page_id}</code></div>}
@@ -224,6 +233,7 @@ export default function ModulesPanel({busy, isAdmin, action, api, json, notify, 
               {meta?.template_snapshot && <><div className="small-label">TEMPLATE SNAPSHOT</div><pre style={{whiteSpace: 'pre-wrap', margin: '4px 0 0'}}>{json(meta.template_snapshot)}</pre></>}
             </div>}
             <div style={{display: 'flex', gap: '8px', marginTop: '12px', flexWrap: 'wrap'}}>
+              {!adding && locked && !archived && meta?.legacy_editable && <button type="button" className="row-action" disabled={busy} onClick={() => setLegacyEdit(true)}><Pencil size={15}/> Edit content</button>}
               {!locked && (adding ? <button type="button" className="row-action" disabled={busy || !title.trim()} onClick={create}><Plus size={15}/> Create page</button>
                 : <button type="button" className="row-action" disabled={busy} onClick={save}><Save size={15}/> Save</button>)}
               {!locked && openId != null && isAdmin && <button type="button" className="row-action" disabled={busy} onClick={publish}><Upload size={15}/> {pub?.is_published ? 'Republish' : 'Publish'}</button>}
