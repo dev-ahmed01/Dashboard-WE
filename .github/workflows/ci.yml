@@ -43,12 +43,11 @@ jobs:
           alembic upgrade head
           python3 - <<'PY'
           import sqlite3
-          # After the 0012 purge, only the current system's tables remain.
+          # 0012 is now non-destructive: the current tables AND all nine legacy
+          # CMS tables are preserved (legacy content is retained, not dropped).
           expected = {
               "users", "audit_log", "lead_submissions",
               "modules", "module_pages", "module_publications",
-          }
-          legacy_gone = {
               "templates", "pages", "publications", "template_revisions",
               "shared_content", "redirects", "media", "properties", "categories",
           }
@@ -57,9 +56,10 @@ jobs:
               "select name from sqlite_master where type='table'")}
           missing = expected - tables
           assert not missing, f"migration chain did not create: {missing}"
-          still_there = legacy_gone & tables
-          assert not still_there, f"purge 0012 left legacy tables behind: {still_there}"
-          print(f"OK: {len(expected)} current tables present, legacy tables dropped")
+          cols = {c[1] for c in con.execute("PRAGMA table_info(module_pages)")}
+          compat = {"legacy_page_id", "seo", "template_snapshot"}
+          assert compat <= cols, f"0012 compat columns missing from module_pages: {compat - cols}"
+          print(f"OK: {len(expected)} tables present (legacy preserved); module_pages has compat columns")
           PY
           # Re-running the chain against an already-migrated database must
           # be a safe no-op -- this is the same idempotency property each
@@ -82,6 +82,9 @@ jobs:
       - name: Build frontend
         working-directory: apps/web
         run: npm run build
+      - name: Run frontend tests
+        working-directory: apps/web
+        run: npm test
       - name: Validate WE shared-host Compose has no published DB, storage or app ports
         run: |
           cp .env.example .env

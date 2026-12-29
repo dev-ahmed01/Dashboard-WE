@@ -1,0 +1,47 @@
+name: CMS Views
+on:
+  pull_request:
+    paths: ['db/cms_views/**', 'apps/api/app/models.py', 'apps/api/app/_legacy_models.py', '.github/workflows/cms-views.yml']
+  push:
+    branches: [main]
+    paths: ['db/cms_views/**']
+jobs:
+  cms_views:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: we_iso
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    env:
+      PGPASSWORD: postgres
+      CMS_SEED_URL: postgresql+psycopg://postgres:postgres@localhost:5432/we_iso
+      CMS_TEST_DSN: host=localhost port=5432 user=postgres password=postgres dbname=we_iso
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Install dependencies
+        working-directory: apps/api
+        run: |
+          pip install -r requirements.lock.txt
+          which psql || sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Build schema + seed isolated DB
+        working-directory: apps/api
+        run: PYTHONPATH=. python ../../db/cms_views/seed_isolated.py
+      - name: Apply CMS views migration (UP)
+        run: psql -h localhost -U postgres -d we_iso -v ON_ERROR_STOP=1 -f db/cms_views/20261229_01_cms_views.up.sql
+      - name: Run CMS views verification suite
+        run: python3 db/cms_views/test_cms_views.py
+      - name: Apply rollback (DOWN) and assert CMS data intact
+        run: |
+          psql -h localhost -U postgres -d we_iso -v ON_ERROR_STOP=1 -f db/cms_views/20261229_01_cms_views.down.sql
+          test "$(psql -h localhost -U postgres -d we_iso -tA -c "SELECT count(*) FROM information_schema.views WHERE table_name LIKE 'cms_%';")" = "0"
+          test "$(psql -h localhost -U postgres -d we_iso -tA -c 'SELECT count(*) FROM module_pages;')" = "6"
+      - name: Re-apply UP (idempotent round-trip)
+        run: psql -h localhost -U postgres -d we_iso -v ON_ERROR_STOP=1 -f db/cms_views/20261229_01_cms_views.up.sql
