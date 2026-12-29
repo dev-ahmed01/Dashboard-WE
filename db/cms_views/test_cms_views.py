@@ -39,11 +39,16 @@ def expect_error(conn, cur, sql, args, label, needle=None):
         bad(f'{label} (wrong error: {str(e).strip()})') if needle and needle not in str(e) else ok(label)
 
 
+LOGIN_PW = 'cms_login_test_only_pw'
+
+
 def login_dsn(role):
-    # derive a libpq DSN for a different login role, reusing host/port/db
+    # derive a libpq DSN for a different login role, reusing host/port/db and a
+    # known test password (CI Postgres requires password auth; local socket is
+    # trust, where the password is simply ignored)
     parts = dict(kv.split('=', 1) for kv in DSN.split())
     parts['user'] = role
-    parts.pop('password', None)
+    parts['password'] = LOGIN_PW
     return ' '.join(f'{k}={v}' for k, v in parts.items())
 
 
@@ -109,7 +114,7 @@ def main():
 
     print('== 8. audit identity via a REAL restricted LOGIN role ==')
     cur.execute("DROP ROLE IF EXISTS cms_login")
-    cur.execute("CREATE ROLE cms_login LOGIN"); cur.execute("GRANT cms_editor TO cms_login"); conn.commit()
+    cur.execute(f"CREATE ROLE cms_login LOGIN PASSWORD '{LOGIN_PW}'"); cur.execute("GRANT cms_editor TO cms_login"); conn.commit()
     lconn = psycopg.connect(login_dsn('cms_login'), autocommit=False); lcur = lconn.cursor()
     ok('cms_login session identity') if q1(lcur, 'SELECT session_user') == 'cms_login' else bad('session_user wrong')
     lcur.execute("UPDATE cms_solution_pages SET hero_heading='By login' WHERE id=%s", (SOL,)); lconn.commit()
