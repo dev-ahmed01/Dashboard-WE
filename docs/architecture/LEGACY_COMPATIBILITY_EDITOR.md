@@ -157,3 +157,51 @@ production image/DB are unchanged, and cleans up — printing a single PASS/FAIL
 It exposes no secrets and is `bash -n`-checked in the `recover` CI job. Items
 marked SKIP (HTML parity, isolated publish) are the human-verified gates that
 remain before cutover.
+
+## Update — honest preview parity + contract determination
+
+The preview no longer reports a bare "missing markers" count that can read as a
+pass. `render_preview` returns a **coverage report** measured against the
+fields that actually have a saved page value:
+
+- `parity: ok` — every saved value's marker was found and substituted;
+- `parity: incomplete` — one or more saved values could not be placed (marker
+  absent, or a repeater we cannot render without the real contract) — listed in
+  `unresolved`;
+- `parity: unknown` — the page has **no** saved values, so a clean preview is
+  *not* evidence of correctness (this is why Properties/Legal showed "0 missing
+  markers": 0/8 and 0/7 pages had saved values — nothing was verified).
+
+Warnings are never suppressed, and the renderer never substitutes a generic
+layout. The editor surfaces the parity verdict beside the preview.
+
+### Why markers were "missing", and how the real contract is determined
+
+The current resolver assumes each field's `marker` is a literal token to
+replace. The Category (90) and Solution (81) "missing marker" counts indicate
+those templates bind fields by a different mechanism (e.g. an element attribute
+like `data-field="<key>"`, or a `tag`+`attr` selector) — so literal-marker
+substitution finds nothing. The real mechanism must be measured from the actual
+templates, not guessed.
+
+`ops/contabo/inspect_template_contract.py` does exactly that: given each page's
+original template HTML (from the isolated MinIO) and its `template_snapshot`
+fields, it reports, per field and in aggregate, which signal binds —
+`literal_marker`, `key_token`, `attr_value`, `tag_attr`, or `section_anchor` —
+and the `dominant_mechanism`. The release-gate runner (section 7) dumps the
+representative pages from the disposable clone and runs the inspector to produce
+`contract-report.json`. **Only after the inspector names the real mechanism is
+the renderer's resolver implemented to match it** — then parity is re-checked.
+Until then the renderer stays literal-marker + honest coverage, and legacy
+publishing stays disabled.
+
+### Access blocker (unresolved from the build sandbox)
+
+Determining the real contract requires the decrypted original templates + field
+metadata. They are **not reachable** from the build environment: the sandbox
+cannot SSH to Contabo, and the local recovery export (`WE-Recovery-20261227`) is
+age-encrypted (`database.dump.age`, `objects.tar.age`) — decrypting needs the
+private recovery key, a credential that is not handled here. So the inspector
+and the resolver fix must be run where the restore is already decrypted (the
+Contabo isolated restore), via the release-gate runner. This is the remaining
+blocker to accurate rendering and to any parity claim.
