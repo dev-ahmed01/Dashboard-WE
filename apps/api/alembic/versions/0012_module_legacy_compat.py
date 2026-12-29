@@ -35,6 +35,9 @@ COMPAT_COLUMNS = [
 
 
 def upgrade():
+    # Matches the revision already deployed in production: add the three
+    # compatibility columns only. It creates NO index (production's 0012 does
+    # not), and drops no legacy table. Idempotent + SQLite-safe.
     bind = op.get_bind()
     inspector = sa.inspect(bind)
     if 'module_pages' not in inspector.get_table_names():
@@ -43,21 +46,10 @@ def upgrade():
     for name, type_ in COMPAT_COLUMNS:
         if name not in existing:
             op.add_column('module_pages', sa.Column(name, type_, nullable=True))
-    index_names = {i['name'] for i in inspector.get_indexes('module_pages')}
-    if 'ix_module_pages_legacy_page_id' not in index_names:
-        op.create_index('ix_module_pages_legacy_page_id', 'module_pages', ['legacy_page_id'])
-    # Legacy tables are intentionally left intact -- no drops.
+    # Legacy tables are intentionally left intact -- no drops, no index.
 
 
 def downgrade():
-    # Reversible: drop only the compatibility columns we added. Legacy tables are
-    # never touched by this migration.
-    bind = op.get_bind()
-    inspector = sa.inspect(bind)
-    index_names = {i['name'] for i in inspector.get_indexes('module_pages')}
-    if 'ix_module_pages_legacy_page_id' in index_names:
-        op.drop_index('ix_module_pages_legacy_page_id', table_name='module_pages')
-    existing = {c['name'] for c in inspector.get_columns('module_pages')}
-    for name, _ in reversed(COMPAT_COLUMNS):
-        if name in existing:
-            op.drop_column('module_pages', name)
+    # Non-destructive no-op, matching production: the compatibility columns and
+    # all legacy data are preserved on downgrade so no legacy content is lost.
+    pass

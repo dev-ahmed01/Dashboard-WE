@@ -83,7 +83,9 @@ class ModulePage(Base):
     # Compatibility with preserved legacy CMS content (migration 0012). When
     # legacy_page_id is set, this module page is backed by a legacy pages row and
     # is locked against edit/delete/republish until a lossless conversion exists.
-    legacy_page_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)
+    # No index is declared: production's deployed 0012 created none, so the ORM
+    # must not assume one exists on the running database.
+    legacy_page_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
     seo: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     template_snapshot: Mapped[dict | None] = mapped_column(JSON, nullable=True)
 

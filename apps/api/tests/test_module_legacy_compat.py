@@ -75,9 +75,14 @@ def test_single_head_and_no_destructive_0012():
             downs[r.group(1)] = d.group(1).strip() if d and d.group(1).strip() != 'None' else None
     heads = set(revs) - {v for v in downs.values() if v}
     assert len(heads) == 1, f'expected a single migration head, found {[revs[h] for h in heads]}'
-    # The compat migration must not drop any legacy table.
+    # The compat migration must match production: no dropped tables, NO index,
+    # and a non-destructive (no-op) downgrade that keeps the compatibility data.
     compat_src = next(src for n, src in files.items() if 'module_legacy_compat' in n)
     assert 'drop_table' not in compat_src, 'compat migration must not drop tables'
+    assert 'create_index' not in compat_src, 'production 0012 creates no index'
+    down_body = compat_src.split('def downgrade')[1]
+    assert 'drop_column' not in down_body and 'drop_index' not in down_body, \
+        'downgrade must be non-destructive (production 0012 downgrade is a no-op)'
 
 
 def test_compat_columns_and_legacy_tables_exist():
@@ -175,3 +180,40 @@ def test_legacy_publication_snapshots_are_preserved(monkeypatch):
         assert db.execute(text('SELECT count(*) FROM publications')).scalar() == 5
         # no module_publications were created for legacy pages.
         assert db.scalar(select(func.count(ModulePublication.id))) == 0
+
+
+# ---------------------------------------------------------------- already-deployed DB
+
+def test_db_already_at_0012_needs_no_further_migration(tmp_path):
+    """A database already stamped at revision 0012 with the compatibility columns
+    present (production's state) is at head: the new API needs no further
+    migration, and no ix_module_pages_legacy_page_id index is created."""
+    import subprocess
+    import sqlite3
+    dbfile = tmp_path / 'stamped.sqlite'
+    env = {**os.environ, 'DATABASE_URL': f'sqlite:///{dbfile}'}
+    api_dir = Path(__file__).resolve().parents[1]
+    subprocess.run(['alembic', 'upgrade', 'head'], cwd=api_dir, env=env, check=True,
+                   capture_output=True, text=True)
+    cur = subprocess.run(['alembic', 'current'], cwd=api_dir, env=env, check=True,
+                         capture_output=True, text=True).stdout
+    head = subprocess.run(['alembic', 'heads'], cwd=api_dir, env=env, check=True,
+                          capture_output=True, text=True).stdout
+    assert '0012' in cur and '(head)' in cur, f'DB not at head after upgrade: {cur!r}'
+    assert '0012' in head
+    # Re-running upgrade is a no-op (already at head -> no further migration needed).
+    again = subprocess.run(['alembic', 'upgrade', 'head'], cwd=api_dir, env=env,
+                           capture_output=True, text=True)
+    assert again.returncode == 0
+
+    con = sqlite3.connect(dbfile)
+    cols = {r[1] for r in con.execute('PRAGMA table_info(module_pages)')}
+    idx = {r[1] for r in con.execute('PRAGMA index_list(module_pages)')}
+    assert {'legacy_page_id', 'seo', 'template_snapshot'} <= cols
+    assert 'ix_module_pages_legacy_page_id' not in idx, 'production 0012 creates no such index'
+    # all nine legacy tables still present
+    tables = {r[0] for r in con.execute("select name from sqlite_master where type='table'")}
+    for legacy in ('pages', 'templates', 'publications', 'template_revisions',
+                   'categories', 'shared_content', 'redirects', 'media', 'properties'):
+        assert legacy in tables
+    con.close()
