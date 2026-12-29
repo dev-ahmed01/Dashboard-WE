@@ -544,7 +544,19 @@ def legacy_preview(name: str, page_id: int, db: Session = Depends(get_db),
     if template_html is None:
         return {'available': False, 'reason': 'template_html_unavailable', 'html': None,
                 'warnings': [], 'object_key': object_key, 'archived': archived}
-    html, report = render_preview(template_html, snapshot, p.values or {})
+    # Match the original CMS render contract: global fields are resolved from
+    # the retained shared_content table, not from a page's saved values.
+    try:
+        global_values = dict(db.execute(
+            text('SELECT key, value FROM shared_content')
+        ).all())
+    except Exception:
+        db.rollback()
+        return {'available': False, 'reason': 'shared_content_unavailable',
+                'html': None, 'warnings': ['shared_content_unavailable'],
+                'object_key': object_key, 'archived': archived}
+    html, report = render_preview(template_html, snapshot, p.values or {},
+                                  shared=global_values)
     coverage = report.get('coverage', {})
     if html is None:
         return {'available': False, 'reason': 'render_failed', 'html': None,
