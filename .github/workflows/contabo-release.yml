@@ -26,6 +26,7 @@ jobs:
           bash -n ops/contabo/backup.sh
           bash -n ops/contabo/restore-drill.sh
           bash -n ops/contabo/smoke.sh
+          bash -n ops/contabo/pr66-final-release-gate.sh
           python3 -m py_compile apps/api/app/object_backup.py
       - name: Install disposable age encryption helper
         run: |
