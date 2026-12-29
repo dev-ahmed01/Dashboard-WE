@@ -52,6 +52,7 @@ export default function ModulesPanel({busy, isAdmin, action, api, json, notify, 
   const [adding, setAdding] = useState(false)
   const [locked, setLocked] = useState(false)          // legacy-backed page: read-only
   const [meta, setMeta] = useState<PageRow | null>(null) // full page (seo, template, legacy id)
+  const [origValues, setOrigValues] = useState<Record<string, unknown>>({}) // raw stored values
   const [archived, setArchived] = useState(false)        // backing legacy page is soft-deleted
   const [archivedPages, setArchivedPages] = useState<PageRow[]>([])
   const [showArchived, setShowArchived] = useState(false)
@@ -104,8 +105,10 @@ export default function ModulesPanel({busy, isAdmin, action, api, json, notify, 
       setLocked(!!d.page.legacy_locked); setArchived(!!d.page.legacy_archived); setMeta(d.page)
       // Preserve EVERY stored value, including keys that are no longer in the
       // module manifest (legacy fields); render complex values as readable JSON.
-      const keys = new Set<string>([...d.fields.map(f => f.name), ...Object.keys(d.page.values || {})])
-      setVals(Object.fromEntries([...keys].map(k => [k, toDisplay((d.page.values as Record<string, unknown>)?.[k])])))
+      const raw = (d.page.values || {}) as Record<string, unknown>
+      setOrigValues(raw)
+      const keys = new Set<string>([...d.fields.map(f => f.name), ...Object.keys(raw)])
+      setVals(Object.fromEntries([...keys].map(k => [k, toDisplay(raw[k])])))
     }).catch(() => {})
   }
   function back() { resetPageState() }
@@ -126,10 +129,21 @@ export default function ModulesPanel({busy, isAdmin, action, api, json, notify, 
       notify('Page created'); setAdding(false); refresh(); openPage(p.id)
     })
   }
+  // On save, keep nested objects/arrays exactly as stored -- never write back the
+  // JSON string we rendered for display, which would convert them to strings.
+  function buildSaveValues() {
+    const out: Record<string, unknown> = {}
+    for (const [k, v] of Object.entries(vals)) {
+      const orig = origValues[k]
+      if (orig !== null && typeof orig === 'object') out[k] = orig
+      else if (v !== '') out[k] = v
+    }
+    return out
+  }
   function save() {
     if (openId == null || locked) return
     action(async () => {
-      await api(`/api/modules/${sel}/pages/${openId}`, {method: 'PATCH', body: json({title, values: clean(vals)})})
+      await api(`/api/modules/${sel}/pages/${openId}`, {method: 'PATCH', body: json({title, values: buildSaveValues()})})
       notify('Saved'); refresh()
     })
   }
@@ -172,7 +186,7 @@ export default function ModulesPanel({busy, isAdmin, action, api, json, notify, 
             {!adding && locked && <div className="alert" role="status" style={{display: 'flex', gap: '8px', alignItems: 'flex-start', margin: '10px 0', padding: '12px 14px', border: `1px solid ${archived ? '#c0392b' : '#e0b000'}`, background: archived ? '#fdecea' : '#fff8e1', borderRadius: '8px', fontSize: '13px'}}>
               <Lock size={16} style={{flex: '0 0 auto', marginTop: '1px'}}/>
               {archived
-                ? <span><strong>Archived legacy page.</strong> Its backing legacy page is soft-deleted, so this is <strong>not live</strong> — the public URL returns 404. The record and its publication snapshots are preserved for reference; it is read-only and cannot be reactivated or republished.</span>
+                ? <span><strong>Archived legacy page.</strong> Its backing legacy page is soft-deleted, so this is <strong>not live</strong> and its public URL may no longer resolve. Any stored publication is a saved render snapshot, not proof the page is live. The record and snapshots are preserved for reference; it is read-only and cannot be reactivated or republished.</span>
                 : <span><strong>Protected legacy page.</strong> This page is backed by preserved legacy content and is read-only until it's migrated to native module fields. Its content, SEO, template information and publication snapshots are kept; editing, deleting and republishing are disabled.</span>}
             </div>}
             {!adding && <div className="detail-grid" style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))', gap: '10px', margin: '10px 0 16px', padding: '12px', border: '1px solid var(--line,#e5e5e5)', borderRadius: '8px', fontSize: '13px'}}>
@@ -181,7 +195,11 @@ export default function ModulesPanel({busy, isAdmin, action, api, json, notify, 
               <div><div className="small-label">STATUS</div><span className={`status ${status}`}>{status}</span></div>
               <div><div className="small-label">DB TABLE</div><code>{mod.table || '—'}</code></div>
               <div><div className="small-label">COLUMNS</div>{columns.length || mod.field_count}</div>
-              <div><div className="small-label">PUBLISHED</div>{pub?.is_published ? `v${pub.version}` : 'not yet'}</div>
+              <div><div className="small-label">{archived ? 'STORED SNAPSHOT' : 'PUBLISHED'}</div>{
+                pub?.is_published
+                  ? (archived ? `v${pub.version} · not live` : `v${pub.version}`)
+                  : 'not yet'
+              }</div>
               {pub?.is_published && <div><div className="small-label">STATIC FILE</div><code>{pub.public_path}</code></div>}
               {pub?.published_at && <div><div className="small-label">LAST PUBLISH</div>{new Date(pub.published_at).toLocaleString()}</div>}
             </div>}

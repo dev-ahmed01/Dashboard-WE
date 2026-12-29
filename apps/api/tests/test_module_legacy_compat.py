@@ -265,3 +265,44 @@ def test_archived_legacy_page_excluded_from_active_and_in_archived_view(monkeypa
     with SessionLocal() as db:
         assert db.execute(text('SELECT count(*) FROM pages WHERE deleted_at IS NOT NULL')).scalar() == 1
         assert db.scalar(select(func.count(ModulePage.id)).where(ModulePage.deleted_at.is_(None))) == 2
+
+
+def test_archival_lookup_failure_returns_500_not_fail_open(monkeypatch):
+    monkeypatch.setattr(main, 'ObjectStore', FakeStore)
+    _we_main(monkeypatch)
+    _reset()
+    with SessionLocal() as db:
+        _seed_one_legacy(db, 81, 'managed-office/2-person-office', deleted=True)
+        _seed_one_legacy(db, 42, 'legacy-office', deleted=False)
+        db.execute(text('DROP TABLE pages'))  # simulate a broken archival lookup
+        db.commit()
+    with TestClient(main.app) as client:
+        h = _login(client)
+        # Fail CLOSED: refuse rather than silently treat archived pages as active.
+        assert client.get('/api/modules/city/pages', headers=h).status_code == 500
+        assert client.get('/api/modules/city/pages/archived', headers=h).status_code == 500
+        assert client.get('/api/modules', headers=h).status_code == 500
+        assert client.get('/api/modules/city', headers=h).status_code == 500
+
+
+def test_archival_status_is_consistent_across_endpoints(monkeypatch):
+    monkeypatch.setattr(main, 'ObjectStore', FakeStore)
+    _we_main(monkeypatch)
+    _reset()
+    with SessionLocal() as db:
+        archived_id = _seed_one_legacy(db, 81, 'managed-office/2-person-office', deleted=True)
+        _seed_one_legacy(db, 42, 'legacy-office', deleted=False)
+        _seed_one_legacy(db, 43, 'another', deleted=False)
+    with TestClient(main.app) as client:
+        h = _login(client)
+        # module counts exclude the archived page (2 active, not 3)
+        mods = client.get('/api/modules', headers=h).json()
+        city = next(m for m in mods if m['name'] == 'city')
+        assert city['page_count'] == 2
+        assert client.get('/api/modules/city', headers=h).json()['page_count'] == 2
+        # detail + legacy metadata agree the page is archived; snapshots are flagged
+        detail = client.get(f'/api/modules/city/pages/{archived_id}', headers=h).json()
+        meta = client.get(f'/api/modules/city/pages/{archived_id}/legacy', headers=h).json()
+        assert detail['page']['legacy_archived'] is True
+        assert meta['legacy_archived'] is True and meta['module_page']['legacy_archived'] is True
+        assert meta['publications_are_snapshots'] is True

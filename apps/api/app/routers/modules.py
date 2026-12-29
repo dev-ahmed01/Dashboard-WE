@@ -21,7 +21,7 @@ import httpx
 from fastapi import APIRouter, Depends
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
-from sqlalchemy import func, select, text
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from ..config import get_settings
@@ -143,12 +143,18 @@ def _guard_legacy(p: ModulePage) -> None:
 def _archived_legacy_ids(db: Session) -> set:
     """IDs of legacy `pages` rows that are soft-deleted (deleted_at set). A module
     page whose legacy_page_id is in this set is backed by an archived legacy page
-    -- its record is kept but it is not live on the public site."""
+    -- its record is kept but it is not live on the public site.
+
+    This does NOT fail open: if the archival lookup errors, we raise a controlled
+    500 rather than returning an empty set, which would mislabel archived pages as
+    active (and could expose a dead page as live)."""
     try:
         rows = db.execute(text('SELECT id FROM pages WHERE deleted_at IS NOT NULL')).scalars().all()
-        return set(rows)
     except Exception:
-        return set()  # pages table absent (shouldn't happen: it is preserved)
+        db.rollback()
+        fail(500, 'Could not determine legacy archival status; refusing to list '
+                  'pages to avoid presenting archived pages as active')
+    return set(rows)
 
 
 def _page_json(p: ModulePage, legacy_archived: bool = False) -> dict:
@@ -204,22 +210,31 @@ def sync_modules(db: Session = Depends(get_db), user: User = Depends(admin)):
     return {'synced': len(mods)}
 
 
+def _active_counts(db: Session) -> dict:
+    """Per-module count of ACTIVE pages -- archived legacy pages are excluded, so
+    the sidebar/module counts stay consistent with the active listing."""
+    archived = _archived_legacy_ids(db)
+    rows = db.execute(select(ModulePage.module_name, ModulePage.legacy_page_id)
+                      .where(ModulePage.deleted_at.is_(None))).all()
+    counts: dict = {}
+    for mod_name, lpid in rows:
+        if lpid is not None and lpid in archived:
+            continue
+        counts[mod_name] = counts.get(mod_name, 0) + 1
+    return counts
+
+
 @router.get('/api/modules')
 def list_modules(db: Session = Depends(get_db), _: User = Depends(current_user)):
     specs = _module_specs(db)  # live from WE main
-    counts = dict(db.execute(
-        select(ModulePage.module_name, func.count(ModulePage.id))
-        .where(ModulePage.deleted_at.is_(None))
-        .group_by(ModulePage.module_name)).all())
+    counts = _active_counts(db)
     return [_spec_json(s, counts.get(name, 0)) for name, s in sorted(specs.items())]
 
 
 @router.get('/api/modules/{name}')
 def get_module(name: str, db: Session = Depends(get_db), _: User = Depends(current_user)):
     spec = _require_spec(db, name)  # live from WE main
-    count = db.scalar(select(func.count(ModulePage.id)).where(
-        ModulePage.module_name == name, ModulePage.deleted_at.is_(None))) or 0
-    return _spec_json(spec, count)
+    return _spec_json(spec, _active_counts(db).get(name, 0))
 
 
 @router.get('/api/modules/{name}/pages')
@@ -376,6 +391,7 @@ def legacy_metadata(name: str, page_id: int, db: Session = Depends(get_db),
         fail(404, 'Page not found')
     if not _is_legacy_backed(p):
         fail(404, 'Not a legacy-backed page')
+    archived = p.legacy_page_id in _archived_legacy_ids(db)
     row = db.execute(text(
         'SELECT id, title, slug, status, published_version, "values", seo, template_snapshot '
         'FROM pages WHERE id = :id'), {'id': p.legacy_page_id}).mappings().first()
@@ -383,9 +399,13 @@ def legacy_metadata(name: str, page_id: int, db: Session = Depends(get_db),
         'SELECT version, slug, published_at FROM publications '
         'WHERE page_id = :id ORDER BY version DESC'), {'id': p.legacy_page_id}).mappings().all()
     return {
-        'module_page': _page_json(p),
+        'module_page': _page_json(p, legacy_archived=archived),
         'legacy_page': dict(row) if row else None,
+        'legacy_archived': archived,
+        # These are stored render snapshots -- their existence does NOT verify the
+        # page is live on the public website.
         'publications': [dict(x) for x in pubs],
+        'publications_are_snapshots': True,
         'locked': True,
         'note': LEGACY_LOCK_MESSAGE,
     }

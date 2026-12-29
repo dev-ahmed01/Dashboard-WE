@@ -9,6 +9,7 @@ const MODULE = {name: 'city', label: 'City', singleton: false, table: 'city_page
 const ACTIVE = [
   {id: 2, module: 'city', title: 'Legacy Office', slug: 'legacy-office', values: {}, status: 'published', legacy_locked: true, legacy_archived: false, legacy_page_id: 42},
   {id: 3, module: 'city', title: 'Fresh Page', slug: 'fresh', values: {}, status: 'draft', legacy_locked: false, legacy_archived: false, legacy_page_id: null},
+  {id: 4, module: 'city', title: 'JSON Page', slug: 'json-page', values: {}, status: 'draft', legacy_locked: false, legacy_archived: false, legacy_page_id: null},
 ]
 // Archived list: module page 1 -> legacy page 81 (soft-deleted), the production case.
 const ARCHIVED = [
@@ -26,6 +27,10 @@ const DETAIL: Record<number, unknown> = {
     fields: MODULE.admin_form, columns: [], publication: {is_published: true, version: 3, public_path: 'city/legacy-office/index.html', published_at: '2026-12-01T00:00:00Z', bytes: 10, html: '<h1>x</h1>'}},
   3: {page: {id: 3, module: 'city', title: 'Fresh Page', slug: 'fresh', status: 'draft',
       legacy_locked: false, legacy_archived: false, legacy_page_id: null, seo: null, template_snapshot: null, values: {hero_heading: 'Hi'}},
+    fields: MODULE.admin_form, columns: [], publication: {is_published: false, version: 0, public_path: null, published_at: null, bytes: 0, html: null}},
+  4: {page: {id: 4, module: 'city', title: 'JSON Page', slug: 'json-page', status: 'draft',
+      legacy_locked: false, legacy_archived: false, legacy_page_id: null, seo: null, template_snapshot: null,
+      values: {hero_heading: 'Hi', meta: {a: 1, b: [2, 3]}}},
     fields: MODULE.admin_form, columns: [], publication: {is_published: false, version: 0, public_path: null, published_at: null, bytes: 0, html: null}},
 }
 
@@ -62,7 +67,7 @@ describe('ModulesPanel archived + legacy compatibility', () => {
     const row = (await screen.findByText(/2 Person Office/)).closest('.list-row') as HTMLElement
     fireEvent.click(within(row).getByText('View'))
     expect(await screen.findByText(/Archived legacy page/i)).toBeTruthy()
-    expect(screen.getByText(/not live/i)).toBeTruthy()
+    expect(screen.getAllByText(/not live/i).length).toBeGreaterThan(0)
     expect(screen.queryByText('Publish')).toBeNull()
     expect(screen.queryByText('Republish')).toBeNull()
     expect(screen.queryByText('Save')).toBeNull()
@@ -92,6 +97,22 @@ describe('ModulesPanel archived + legacy compatibility', () => {
     const inputs = Array.from(document.querySelectorAll('input, textarea')) as (HTMLInputElement | HTMLTextAreaElement)[]
     expect(inputs.length).toBeGreaterThan(0)
     expect(inputs.every(el => !el.readOnly)).toBe(true)
+  })
+
+  it('saving a non-legacy page preserves nested JSON objects (never stringified)', async () => {
+    const api = renderPanel()
+    const row = (await screen.findByText('JSON Page')).closest('.list-row') as HTMLElement
+    fireEvent.click(within(row).getByText('Open'))
+    await screen.findByText('Save')
+    fireEvent.click(screen.getByText('Save'))
+    await waitFor(() => {
+      const patch = api.mock.calls.find((c: unknown[]) => typeof c[0] === 'string'
+        && /\/pages\/4$/.test(c[0] as string) && (c[1] as RequestInit)?.method === 'PATCH')
+      expect(patch).toBeTruthy()
+      const body = JSON.parse((patch![1] as RequestInit).body as string)
+      expect(body.values.meta).toEqual({a: 1, b: [2, 3]})
+      expect(typeof body.values.meta).toBe('object')
+    })
   })
 
   it('new page is editable and publishable', async () => {
