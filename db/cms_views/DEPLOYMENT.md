@@ -12,9 +12,11 @@ Verification suite: `test_cms_views.py` (dev/CI). Seeder (dev/CI only):
 - Trigger functions (`INSTEAD OF UPDATE`) that merge edits into
   `module_pages.values`, plus helper functions, the `cms_edit_audit` table, two
   additive indexes, and the restricted `cms_editor` role.
-- `cms_generate_named_view(module, view_name)` → DDL for a read-only
-  one-column-per-field view (e.g. `id | title | hero_heading | … | status`),
-  with column names derived from the real `template_snapshot`.
+- Editable **named-column** views `cms_<module>_pages` (e.g. `cms_solution_pages`,
+  `cms_category_pages`), built by `cms_build_named_view()` from the real
+  `template_snapshot`: one typed column per editable field
+  (`id | title | hero_heading | … | status`), edited as plain columns (not a
+  JSON object) through a generic validated `INSTEAD OF UPDATE` trigger.
 
 No new content tables, no duplicated page content, no column additions to base
 tables, no change to URLs / publication history / legacy data.
@@ -53,8 +55,17 @@ the same `up.sql` to `workspace_module_candidate_20261228`, create the
 `cms_adminer` login, and verify via `db.workspacebyemlen.co.uk`. The
 Push-to-Live workflow is untouched (these views never write published HTML).
 
+## Security hardening
+All SECURITY DEFINER functions set an explicit `search_path = pg_catalog, public`.
+PUBLIC EXECUTE is revoked on every `cms_*` function; the editing role is granted
+EXECUTE only on the read-helpers its views reference. The audit trail records the
+real DB **login** identity (`session_user`), never the function owner or a CMS
+user. Verified with a real restricted **LOGIN** role (not just `SET ROLE`): it
+edits through the views, its edits are audited under its own name, and it is
+denied all direct base-table writes/deletes and the admin build functions.
+
 ## Verified (isolated Postgres 16, this build)
-Full suite 27/27: field mapping; saved-vs-default-vs-shared resolution; typed
+Full suite 34/34: field mapping; saved-vs-default-vs-shared resolution; typed
 merge preserving unrelated keys/types; type/shared/unknown/archived rejection;
 clear-key; optimistic concurrency (stale write → 0 rows); `cms_editor` can edit
 via views but cannot touch base tables; snapshot/SEO/publication preserved;
