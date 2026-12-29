@@ -4,13 +4,12 @@ Extracted from the former monolithic app/main.py (Stage 4 modularization,
 behaviour-preserving -- see docs/architecture/MAIN_ROUTER_SPLIT.md).
 """
 from fastapi import APIRouter, Depends
-from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from ..config import get_settings
 from ..db import get_db
 from ..models import User
-from ..security import admin, current_user, issue_token, verify_password
+from ..security import current_user, issue_token, verify_password
 from ..deps import audit, fail, Login, ChangePassword
 
 router = APIRouter()

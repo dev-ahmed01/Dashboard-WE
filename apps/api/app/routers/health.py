@@ -7,7 +7,7 @@ from functools import lru_cache
 from pathlib import Path
 from alembic.config import Config as AlembicConfig
 from alembic.script import ScriptDirectory
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException
 from sqlalchemy import text
 from ..db import SessionLocal
 from ..storage import ObjectStore
