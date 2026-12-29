@@ -137,3 +137,17 @@ describe('LegacyEditor', () => {
     expect(await screen.findByText(/Preview unavailable/i)).toBeTruthy()
     expect(screen.getByText(/never falls back to a generic layout/i)).toBeTruthy()
   })
+
+  it('preview reports parity INCOMPLETE when saved values are not placed', async () => {
+    const api = vi.fn(async (path: string) => {
+      if (path.endsWith('/legacy-editor')) return EDITOR
+      if (path.endsWith('/legacy-preview')) return {available: true, html: '<h1>x</h1>', warnings: ['marker_not_found:section_1_field_1'],
+        coverage: {saved_fields: 1, placed: 0, unresolved: [{key: 'section_1_field_1', reason: 'marker_not_found'}], parity: 'incomplete'}}
+      return {}
+    })
+    renderEditor(api as never)
+    await screen.findByDisplayValue('Saved heading')
+    fireEvent.click(screen.getByText('Preview draft'))
+    expect(await screen.findByText(/parity: INCOMPLETE/i)).toBeTruthy()
+    expect(screen.getByText(/not placed by this template/i)).toBeTruthy()
+  })

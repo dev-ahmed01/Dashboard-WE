@@ -7,7 +7,8 @@ type SchemaField = {
   mode?: string | null; global_key?: string | null; section_id?: string | null
   default?: unknown; has_saved: boolean; value: unknown
 }
-type PreviewResult = {available: boolean; html: string | null; reason?: string; warnings: string[]; note?: string}
+type Coverage = {saved_fields: number; placed: number; unresolved: {key: string; reason: string}[]; parity: 'ok' | 'incomplete' | 'unknown'}
+type PreviewResult = {available: boolean; html: string | null; reason?: string; warnings: string[]; note?: string; coverage?: Coverage}
 type SchemaSection = {id: string; name: string; order: number; fields: SchemaField[]}
 type EditorSchema = {
   name?: string | null; version?: number | null; object_key?: string | null
@@ -200,7 +201,15 @@ export default function LegacyEditor({moduleName, pageId, busy, api, json, notif
 
     {preview && (preview.available
       ? <div style={{marginTop: '14px'}}>
-          <div className="small-label">DRAFT PREVIEW — original template, not live{preview.warnings.length ? ` · partial (${preview.warnings.length} field(s) not fully rendered)` : ''}</div>
+          {(() => {
+            const cov = preview.coverage
+            const parity = cov?.parity || 'unknown'
+            const color = parity === 'ok' ? '#1a7f37' : parity === 'incomplete' ? '#c0392b' : '#b8860b'
+            const msg = parity === 'ok' ? `verified — all ${cov?.placed} saved value(s) placed`
+              : parity === 'incomplete' ? `NOT verified — ${cov?.unresolved.length} saved value(s) not placed by this template (${(cov?.unresolved || []).map(u => u.key).join(', ')})`
+              : 'not verifiable — this page has no saved values to place, so a clean preview does not prove parity'
+            return <div className="small-label" style={{color}}>DRAFT PREVIEW — original template, not live · parity: {parity.toUpperCase()} — {msg}</div>
+          })()}
           <iframe title="Legacy draft preview" srcDoc={preview.html || ''} sandbox="" style={{width: '100%', height: '460px', marginTop: '6px', border: '1px solid var(--line,#e5e5e5)', borderRadius: '8px', background: '#fff'}}/>
         </div>
       : <div className="alert" role="status" style={{marginTop: '12px', padding: '12px 14px', border: '1px solid #e0b000', background: '#fff8e1', borderRadius: '8px', fontSize: '13px'}}>
