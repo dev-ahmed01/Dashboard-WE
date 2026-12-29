@@ -113,9 +113,11 @@ def fetch_template_html(object_key):
     if not key:
         return None
     try:
-        from .object_backup import _settings, _storage  # defensive: optional dep
-        bucket = _settings()['bucket']
-        body = _storage().get_object(Bucket=bucket, Key=key)['Body'].read()
+        # Use the same object store as the rest of the app. object_backup._storage()
+        # returns (client, bucket), not a client; treating it as one made every
+        # real MinIO preview fail silently with template_html_unavailable.
+        from .storage import ObjectStore
+        body = ObjectStore().get(key)
         return body.decode('utf-8', 'replace')
     except Exception:
         return None
