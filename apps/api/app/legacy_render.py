@@ -80,50 +80,98 @@ def _resolve(field: dict, values: dict, shared: dict | None):
 
 
 def render_preview(template_html, snapshot, values, shared=None):
-    """Return (html, report). html is None (fail safe) when the template is
-    missing/empty.
+    """Preview saved values using the ORIGINAL CMS field binding contract.
 
-    `report` carries a HONEST coverage result, not a pass/fail that can be
-    faked by absence of data. For every field that HAS a saved page value we
-    record whether its marker was actually found and substituted:
+    Imported Workspace templates annotate DOM elements with each field's
+    `marker` attribute (`data-we-field` or `data-we-link-field`) equal to
+    its `key`. This is documented and implemented by the historical CMS
+    `template_engine.render` (Git history: 86dcd3e), not literal token
+    substitution. The original engine also applies repeater and design
+    overrides, preserving button icons, HTML structure and safe links.
 
-      coverage = {
-        saved_fields,            # page fields that have a saved value
-        placed,                  # of those, actually substituted into the HTML
-        unresolved: [{key,reason}],   # saved values the template did NOT place
-        parity: 'ok'|'incomplete'|'unknown',
-      }
-
-    parity is 'unknown' when there is nothing to place (saved_fields == 0) -- a
-    page with no saved values is NOT evidence of correct rendering. It is
-    'incomplete' whenever any saved value could not be placed (marker not found,
-    or a repeater we cannot render without the real template contract), and only
-    'ok' when every saved value was placed. Warnings are never suppressed.
+    A limited literal-token fallback exists for older/synthetic templates
+    without annotated DOM bindings, but it is NEVER assumed to establish
+    visual HTML parity. The coverage report is field placement only.
     """
     warnings = []
+    empty_coverage = {'saved_fields': 0, 'placed': 0,
+                      'unresolved': [], 'parity': 'unknown'}
     if not template_html or not isinstance(template_html, str):
         return None, {'warnings': ['template_unavailable'],
-                      'coverage': {'saved_fields': 0, 'placed': 0, 'unresolved': [], 'parity': 'unknown'}}
-    out = template_html
-    values = values or {}
+                      'coverage': empty_coverage,
+                      'binding': 'unavailable'}
+    if not isinstance(snapshot, dict) or not isinstance(snapshot.get('fields'), list):
+        return None, {'warnings': ['template_schema_unavailable'],
+                      'coverage': empty_coverage,
+                      'binding': 'unavailable'}
+
+    values = values if isinstance(values, dict) else {}
+    fields = snapshot['fields']
     saved = placed = 0
     unresolved = []
-    for f in (snapshot or {}).get('fields') or []:
+
+    # Inspect actual annotated attributes. A field's marker is an ATTRIBUTE
+    # NAME, not a placeholder string to replace in the HTML.
+    from bs4 import BeautifulSoup
+    soup = BeautifulSoup(template_html, 'html.parser')
+    bindings = {}
+    for f in fields:
         key = f.get('key')
+        if not key:
+            continue
+        marker = f.get('marker') or 'data-we-field'
+        bindings[key] = soup.find(attrs={marker: key}) is not None
+
+    if any(bindings.values()):
+        supported_attrs = {'text', 'href', 'data-we-link', 'icon_src',
+                           'class', 'src'}
+        for f in fields:
+            key = f.get('key')
+            if not key or key not in values or is_shared(f):
+                continue
+            saved += 1
+            if not bindings.get(key):
+                unresolved.append({'key': key, 'reason': 'dom_field_not_found'})
+                warnings.append('dom_field_not_found:%s' % key)
+            elif f.get('attr') not in supported_attrs:
+                unresolved.append({'key': key, 'reason': 'unsupported_dom_attr'})
+                warnings.append('unsupported_dom_attr:%s' % key)
+            else:
+                placed += 1
+        try:
+            from .template_engine import render as original_cms_render
+            out = original_cms_render(template_html, fields, values, shared or {})
+        except Exception:
+            return None, {'warnings': warnings + ['dom_render_failed'],
+                          'coverage': {'saved_fields': saved, 'placed': 0,
+                                       'unresolved': unresolved, 'parity': 'incomplete'},
+                          'binding': 'annotated_dom'}
+        parity = ('unknown' if saved == 0 else
+                  'incomplete' if unresolved else 'ok')
+        return out, {'warnings': warnings,
+                     'coverage': {'saved_fields': saved, 'placed': placed,
+                                  'unresolved': unresolved, 'parity': parity},
+                     'binding': 'annotated_dom',
+                     'note': 'Field-binding coverage, not visual HTML parity'}
+
+    # Backward-compatible fallback for templates with explicit literal tokens.
+    # It must not silently claim the approved layout was reproduced.
+    out = template_html
+    for f in fields:
+        key = f.get('key')
+        if not key:
+            continue
         marker = f.get('marker') or ('{{%s}}' % key)
-        has_saved = (key in values) and not is_shared(f)
+        has_saved = key in values and not is_shared(f)
         if has_saved:
             saved += 1
-        found = bool(marker) and marker in out
-        if not found:
+        if not marker or marker not in out:
             if has_saved:
-                unresolved.append({'key': key, 'reason': 'marker_not_found'})
-                warnings.append('marker_not_found:%s' % key)
+                unresolved.append({'key': key, 'reason': 'literal_marker_not_found'})
+                warnings.append('literal_marker_not_found:%s' % key)
             continue
         val, _used_default = _resolve(f, values, shared)
         if (f.get('kind') or '').lower() in ('repeater', 'list') and isinstance(val, (list, dict)):
-            # Cannot render a repeater faithfully without the real template's
-            # repeat contract -> report it as unresolved, never a silent pass.
             warnings.append('repeater_unrendered:%s' % key)
             if has_saved:
                 unresolved.append({'key': key, 'reason': 'repeater_contract_unknown'})
@@ -134,7 +182,9 @@ def render_preview(template_html, snapshot, values, shared=None):
     parity = 'unknown' if saved == 0 else ('ok' if not unresolved else 'incomplete')
     return out, {'warnings': warnings,
                  'coverage': {'saved_fields': saved, 'placed': placed,
-                              'unresolved': unresolved, 'parity': parity}}
+                              'unresolved': unresolved, 'parity': parity},
+                 'binding': 'literal_token',
+                 'note': 'Fallback field-binding coverage, not visual HTML parity'}
 
 
 def fetch_template_html(object_key):
