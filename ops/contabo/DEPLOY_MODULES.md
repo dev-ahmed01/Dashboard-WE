@@ -31,29 +31,21 @@ docker compose --env-file .env.production -f compose.production.yaml build
 docker compose --env-file .env.production -f compose.production.yaml up -d db minio
 ```
 
-## 3. Apply the schema migration (creates the module tables)
+## 3. Apply the migration — migrates content, then drops the legacy tables
+> ⚠️ DESTRUCTIVE. Migration `0012` copies every live page into `module_pages`
+> (module mapped from the page's template category) and then **drops** the legacy
+> tables: `pages`, `templates`, `publications`, `template_revisions`,
+> `categories`, `shared_content`, `redirects`, `media`, `properties`. The step-1
+> backup is your only way back. Confirm the backup before running this.
 ```
 docker compose --env-file .env.production -f compose.production.yaml \
   run --rm api alembic upgrade head
 ```
-This creates `modules`, `module_pages`, `module_publications`. It does not touch
-existing tables.
-
-## 4. Backfill existing content into the new format
-Dry run first — it reports what it would copy and changes nothing:
-```
-docker compose --env-file .env.production -f compose.production.yaml \
-  run --rm api python -m app.backfill_modules --dry-run
-```
-Check the `by module` line looks right (note: Location pages default to the
-`city` module; country pages, if any, are counted so you can reclassify them in
-the admin afterward). Then run it for real:
-```
-docker compose --env-file .env.production -f compose.production.yaml \
-  run --rm api python -m app.backfill_modules
-```
-It only INSERTs into the new tables, skips any slug already present, and carries
-each published page's latest frozen HTML across — so it is safe to re-run.
+This creates `modules`/`module_pages`/`module_publications` if missing, copies
+existing page content into `module_pages` (soft-deleted pages are skipped;
+Location pages map to the `city` module — reclassify country pages in the admin
+afterward), and removes the legacy page-CMS tables. The copy skips slugs already
+present, so it is safe if a prior migration partly ran.
 
 ## 5. Bring up the new API + web
 ```

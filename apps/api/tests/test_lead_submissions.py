@@ -11,9 +11,9 @@ os.environ.setdefault('APP_ENVIRONMENT', 'development')
 from fastapi.testclient import TestClient
 from app.db import Base, engine
 from app import main
-from app.routers import health, official, media, pages, templates as templates_router
+from app.routers import health
 
-OBJECT_STORE_MODULES = (main, health, official, media, pages, templates_router)
+OBJECT_STORE_MODULES = (main, health)
 
 
 class FakeStore:

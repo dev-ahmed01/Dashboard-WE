@@ -1,11 +1,36 @@
 """Optional administrator username alias: local preview sign-in without schema changes."""
-from sqlalchemy import select
+import os
+import tempfile
+from pathlib import Path
 
-from tests.test_persona_qa import client
+os.environ.setdefault('DATABASE_URL', 'sqlite:///' + str(Path(tempfile.gettempdir()) / 'emlen_admin_login_test.sqlite'))
+os.environ.setdefault('JWT_SECRET', 'test_only_long_random_jwt_secret_for_admin_login_tests')
+os.environ.setdefault('ADMIN_EMAIL', 'owner@example.test')
+os.environ.setdefault('ADMIN_PASSWORD', 'local_test_only_password_12345')
+os.environ.setdefault('APP_ENVIRONMENT', 'development')
+
+import pytest
+from sqlalchemy import select
+from fastapi.testclient import TestClient
+
 from app import main
-from app.db import SessionLocal
+from app.db import Base, SessionLocal, engine
 from app.models import User
 from app.security import hasher
+
+
+class _FakeStore:
+    def __init__(self): pass
+    def ensure_bucket(self): pass
+
+
+@pytest.fixture
+def client(monkeypatch):
+    monkeypatch.setattr(main, 'ObjectStore', _FakeStore)
+    Base.metadata.drop_all(engine)
+    Base.metadata.create_all(engine)
+    with TestClient(main.app) as c:
+        yield c
 
 
 def test_admin_username_alias_and_existing_email_login(client, monkeypatch):
