@@ -92,3 +92,68 @@ renderer exists:
   sandbox has no production/VPS/object-storage access, so those counts are
   exercised here against seeded fixtures of the same shape
   (`tests/test_module_legacy_compat.py`, `tests/test_legacy_editor.py`).
+
+## Update — concurrency, field modes, preview, publish gating
+
+**Atomic concurrency.** `PATCH …/legacy` takes a row-level lock
+(`SELECT … FOR UPDATE`) before re-checking the optimistic token *under the
+lock*, so a concurrent editor blocks until the first commit and is then
+rejected with **409** — no lost update. On SQLite (tests) writes are serialized
+anyway. A PostgreSQL-gated integration test (`test_concurrent_saves_one_wins_one_409`)
+asserts exactly one of two simultaneous saves wins; a deterministic
+stale-token test covers the sequential case on any backend.
+
+**Single source of truth.** The legacy page-CMS routers/UI were removed in PR
+#63; `main.py` registers only health/auth/users/leads/modules, and no route
+mutates the legacy `pages`/`publications` tables. `module_pages` is the sole
+authoritative draft representation; the legacy rows are preserved, read-only
+source data. `test_legacy_source_rows_are_immutable_on_save` asserts the legacy
+`pages` row and publication count are unchanged after a compat save.
+
+**Field modes & type safety.** Each field's `mode` is honored:
+`page`/`content` (and unset) are editable per-page; `static`, `global`,
+`shared`, any `global_key`, and unknown modes are **read-only** (editing them
+would change content shown on other pages) — a submitted shared/static key is
+rejected **422**. Submitted values are type-checked server-side against the
+field kind (number→number, boolean→bool, repeater/list→array/object,
+text/html/link/image→string); a mismatch is **422**. Unknown keys stay
+read-only. `null` clears a field; nested values keep their exact JSON type.
+
+**Original-template preview (fail-safe).** `GET …/legacy-preview` renders an
+authenticated DRAFT from the page's original template HTML
+(`template_snapshot.object_key` in object storage) via `app/legacy_render.py`:
+each field's `marker` is replaced with its resolved value — text HTML-escaped,
+html/richtext sanitized (script/iframe/handlers/`javascript:` stripped),
+structured values not injected. The object key is validated against path
+traversal and bounded to `templates/*.html`. If the template or a marker is
+unavailable it **fails safe** (`available:false` + reason, no HTML) and never
+falls back to a generic layout. Preview changes no public content.
+
+> The marker contract (field `marker` token, `{{key}}` fallback) is provisional
+> and must be validated against the real templates on the server via the
+> release-gate runner before Push-to-Live is considered.
+
+**SEO editing.** The editor exposes title/description/canonical; other stored
+SEO keys are preserved untouched. SEO is written only when explicitly edited.
+
+**Publishing stays gated.** Saving writes the draft only. No legacy Push-to-Live
+control exists; a stored publication is labelled a snapshot, not verified-live.
+Enabling it requires template-parity rendering verified on the server and
+confirmation of the real WE publish pipeline (the static site is built from
+source and deployed over SSH — a DB publication record is not proof of live
+content). The archived *2 Person Office* page stays archived.
+
+## Release-gate runner
+
+`ops/contabo/pr66-final-release-gate.sh` is a self-contained, server-side
+validator. It is read-only w.r.t. production (verifies the API still targets
+`workspace_module_candidate_20261228` and never plain `workspace`), clones the
+isolated restore into a **disposable** DB, verifies preserved records
+(82/81/1, legacy refs, snapshots, the 9 legacy tables, archived id 81),
+confirms alembic is at `0012`, checks the 35 original MinIO templates, runs the
+backend compat + concurrency suite against the clone, leaves manual markers for
+representative HTML-parity comparison and isolated publish, confirms the
+production image/DB are unchanged, and cleans up — printing a single PASS/FAIL.
+It exposes no secrets and is `bash -n`-checked in the `recover` CI job. Items
+marked SKIP (HTML parity, isolated publish) are the human-verified gates that
+remain before cutover.
